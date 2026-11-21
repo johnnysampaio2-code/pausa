@@ -1,0 +1,969 @@
+<!doctype html><html><head><meta charset=utf8><link rel="manifest" href="manifest.json"><meta name="theme-color" content="#16120e"><meta name="apple-mobile-web-app-capable" content="yes"><meta name="mobile-web-app-capable" content="yes"><meta name="apple-mobile-web-app-status-bar-style" content="black-translucent"><meta name="apple-mobile-web-app-title" content="Pausa"><link rel="apple-touch-icon" href="icon-192.png"><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}html{scroll-padding-top:env(safe-area-inset-top,0px)}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif;background:#fff;color:#000}img{max-width:100%}[hidden]:not([hidden=until-found i]){display:none!important}</style></head><body>
+<title>Pausa do Johnny</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@500&display=swap">
+<style>
+/* Layout: uma coluna estreita tipo caderno de couro; sessão em tela cheia com o círculo que respira no centro. Tema único escuro, por escolha. */
+:root{
+  --bg:#16120e; --surface:#211a14; --surface2:#2b221a; --line:#3b2f25;
+  --fg:#efe4d6; --muted:#a8998a; --accent:#c98a4f; --leather:#7a4e2d;
+  --good:#8fae7a; --warn:#d6a24a; --weak:#c46a55;
+  --f-display:"Fraunces",Georgia,serif; --f-body:"Inter",system-ui,sans-serif; --f-mono:"JetBrains Mono",ui-monospace,monospace;
+  color-scheme:dark;
+}
+[hidden]{display:none!important}
+html,body{height:100%}
+body{background:var(--bg);color:var(--fg);font-family:var(--f-body);font-size:15px;line-height:1.5;
+  padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px))}
+.wrap{max-width:560px;margin:0 auto;padding-block:20px 48px;display:flex;flex-direction:column;gap:22px}
+h1,h2,h3{font-family:var(--f-display);font-weight:600;text-wrap:balance;margin:0}
+h1{font-size:30px;letter-spacing:-.01em}
+h2{font-size:19px}
+h3{font-size:17px}
+p{margin:0}
+.muted{color:var(--muted)}
+.eyebrow{font-size:11px;letter-spacing:.12em;text-transform:uppercase;color:var(--accent);font-weight:600}
+header{display:flex;flex-direction:column;gap:6px}
+.today{background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px;display:flex;flex-direction:column;gap:12px}
+.today-top{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.count{font-family:var(--f-mono);font-size:22px;color:var(--accent);font-variant-numeric:tabular-nums}
+.slots{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}
+.slot{display:flex;flex-direction:column;gap:4px;align-items:center;padding:10px 6px;border-radius:10px;background:var(--surface2);border:1px solid transparent}
+.slot.done{border-color:var(--leather)}
+.slot input{background:transparent;border:0;color:var(--fg);font-family:var(--f-mono);font-size:15px;text-align:center;width:100%;min-width:0}
+.slot span{font-size:12px;color:var(--muted)}
+.slot.done span{color:var(--accent)}
+.list{display:flex;flex-direction:column;gap:10px}
+.card{display:grid;grid-template-columns:1fr auto;gap:6px 12px;align-items:center;text-align:left;width:100%;
+  background:transparent;border:0;border-bottom:1px solid var(--line);color:inherit;font:inherit;padding:14px 2px;cursor:pointer}
+.card:focus-visible,button:focus-visible,select:focus-visible{outline:2px solid var(--accent);outline-offset:2px;border-radius:8px}
+.card .meta{grid-column:1/-1;display:flex;gap:8px;flex-wrap:wrap;align-items:center;font-size:13px;color:var(--muted)}
+.card .go{font-family:var(--f-mono);font-size:13px;color:var(--accent);white-space:nowrap}
+.card .desc{grid-column:1/-1;font-size:14px;color:var(--muted)}
+.pill{font-size:11px;padding:2px 8px;border-radius:999px;border:1px solid currentColor;font-weight:600;letter-spacing:.02em}
+.ev-good{color:var(--good)} .ev-mid{color:var(--warn)} .ev-weak{color:var(--weak)} .ev-faith{color:var(--accent)}
+.opts{display:flex;gap:16px;flex-wrap:wrap;font-size:14px;color:var(--muted)}
+.opts label{display:flex;gap:8px;align-items:center;cursor:pointer}
+.opts input{accent-color:var(--accent);width:18px;height:18px}
+.note{font-size:13px;color:var(--muted);border-top:1px solid var(--line);padding-top:14px}
+
+/* Sessão */
+.session{position:fixed;inset:0;background:var(--bg);z-index:20;display:flex;flex-direction:column;
+  padding:calc(env(safe-area-inset-top,0px) + 16px) max(16px,env(safe-area-inset-right,0px)) calc(env(safe-area-inset-bottom,0px) + 20px) max(16px,env(safe-area-inset-left,0px))}
+.s-top{display:flex;justify-content:space-between;align-items:center;gap:12px}
+.s-title{font-family:var(--f-display);font-size:18px}
+.btn{font:inherit;font-weight:600;border-radius:999px;padding:12px 22px;cursor:pointer;border:1px solid var(--line);background:var(--surface);color:var(--fg)}
+.btn.primary{background:var(--accent);border-color:var(--accent);color:#1b130c}
+.btn.ghost{background:transparent;padding:8px 14px}
+.stage{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:26px;text-align:center;min-height:0}
+.orb-box{width:min(68vw,300px);aspect-ratio:1;max-width:100%;position:relative;display:grid;place-items:center}
+.ring{position:absolute;inset:0;border-radius:50%;border:1px solid var(--line)}
+.orb{width:100%;height:100%;border-radius:50%;
+  background:radial-gradient(circle at 38% 32%,#d9a06a 0%,var(--accent) 30%,var(--leather) 70%,#4a2f1b 100%);
+  transform:scale(.45);box-shadow:0 0 60px rgba(201,138,79,.18)}
+.orb-num{position:absolute;font-family:var(--f-mono);font-size:30px;color:#1b130c;font-variant-numeric:tabular-nums}
+.phase{font-family:var(--f-display);font-size:26px;min-height:1.3em}
+.sub{color:var(--muted);max-width:34ch;min-height:3em}
+.s-bottom{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.clock{font-family:var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
+.setup{display:flex;flex-direction:column;gap:18px;max-width:420px;margin:0 auto;width:100%;overflow-y:auto}
+.setup .why{font-size:14px;color:var(--muted)}
+.warn{border:1px solid var(--weak);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;flex-direction:column;gap:6px}
+.warn strong{color:var(--weak)}
+.choice{display:flex;gap:8px;flex-wrap:wrap}
+.choice button{font:inherit;font-family:var(--f-mono);padding:8px 14px;border-radius:999px;border:1px solid var(--line);background:transparent;color:var(--fg);cursor:pointer}
+.choice button[aria-pressed="true"]{border-color:var(--accent);color:var(--accent)}
+.verse{font-family:var(--f-display);font-size:20px;line-height:1.45;max-width:30ch}
+.ref{font-size:13px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
+@media (prefers-reduced-motion:reduce){.orb{transition:none}}
+.tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs button{flex:1;min-width:0;font:inherit;font-weight:600;font-size:13px;padding:9px 4px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.tabs button[aria-selected="true"]{background:var(--surface2);color:var(--fg)}
+.panel{display:flex;flex-direction:column;gap:22px}
+.day{font-family:var(--f-mono);font-size:12px;color:var(--accent);letter-spacing:.04em}
+.alert{border:1px solid var(--warn);color:var(--fg);border-radius:12px;padding:12px 14px;font-size:14px}
+.alert b{color:var(--warn)}
+/* Corrida */
+.big{font-family:var(--f-mono);font-size:min(22vw,96px);line-height:1;font-variant-numeric:tabular-nums}
+.seg{font-family:var(--f-display);font-size:30px}
+.seg.forte{color:var(--accent)}
+.bar{width:100%;max-width:420px;height:6px;border-radius:999px;background:var(--surface2);overflow:hidden}
+.bar i{display:block;height:100%;background:var(--accent);width:0}
+.nextup{color:var(--muted);font-size:14px}
+.blocks{display:flex;gap:3px;width:100%;max-width:420px}
+.blocks span{flex:1;height:14px;border-radius:3px;background:var(--surface2)}
+.blocks span.f{background:var(--leather)}
+.blocks span.now{outline:2px solid var(--fg);outline-offset:1px}
+.blocks span.past{opacity:.35}
+/* Força */
+.ex-list{display:flex;flex-direction:column;gap:0;width:100%;max-width:460px;text-align:left;overflow-y:auto}
+.ex{display:flex;flex-direction:column;gap:6px;padding:14px 0;border-bottom:1px solid var(--line)}
+.ex-head{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.ex-head b{font-family:var(--f-display);font-weight:600;font-size:17px}
+.ex-head span{font-family:var(--f-mono);font-size:13px;color:var(--accent);white-space:nowrap}
+.ex p{font-size:14px;color:var(--muted)}
+.sets{display:flex;gap:8px}
+.sets button{width:40px;height:40px;border-radius:50%;border:1px solid var(--line);background:transparent;color:var(--muted);font:inherit;font-family:var(--f-mono);cursor:pointer}
+.sets button.on{background:var(--leather);border-color:var(--leather);color:var(--fg)}
+.rest{position:sticky;bottom:0;background:var(--surface);border:1px solid var(--line);border-radius:12px;padding:10px 14px;display:flex;justify-content:space-between;align-items:center;gap:10px}
+/* Registro */
+form.log{display:flex;flex-direction:column;gap:16px;width:100%;max-width:440px;text-align:left;overflow-y:auto}
+.field{display:flex;flex-direction:column;gap:6px}
+.field label{font-size:14px;font-weight:600}
+.field small{color:var(--muted);font-size:13px}
+.field input[type=number],.field textarea,.field select,.field input[type=text]{font:inherit;background:var(--surface);color:var(--fg);border:1px solid var(--line);border-radius:10px;padding:10px 12px;width:100%;box-sizing:border-box}
+.field textarea{min-height:84px;resize:vertical}
+.rpe{display:flex;align-items:center;gap:12px}
+.rpe input{flex:1;accent-color:var(--accent)}
+.rpe output{font-family:var(--f-mono);font-size:22px;color:var(--accent);min-width:2ch;text-align:right}
+.entries{display:flex;flex-direction:column}
+.entry{padding:12px 0;border-bottom:1px solid var(--line);display:flex;flex-direction:column;gap:4px}
+.entry-top{display:flex;justify-content:space-between;gap:10px;font-size:14px}
+.entry-top b{font-weight:600}
+.entry-top span{font-family:var(--f-mono);color:var(--muted);font-size:13px;white-space:nowrap}
+.entry p{font-size:14px;color:var(--muted)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;font-family:var(--f-mono);font-size:12px;color:var(--muted)}
+.chips span{border:1px solid var(--line);border-radius:999px;padding:1px 8px}
+.chips .pain{border-color:var(--weak);color:var(--weak)}
+/* Bike */
+.bike-start{display:flex;flex-direction:column;gap:12px;background:var(--surface);border:1px solid var(--line);border-radius:14px;padding:16px}
+.bike-start .btn{align-self:stretch}
+.steps{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:12px;overflow:hidden}
+.steps div{display:grid;grid-template-columns:72px 1fr;gap:12px;padding:10px 14px;border-top:1px solid var(--line);font-size:14px}
+.steps div:first-child{border-top:0}
+.steps b{font-family:var(--f-mono);font-weight:500;font-size:13px;color:var(--good)}
+.steps .hard b{color:var(--accent)}
+details.fold{border-bottom:1px solid var(--line);padding:4px 2px 14px}
+details.fold summary{cursor:pointer;list-style:none;display:flex;justify-content:space-between;align-items:baseline;gap:12px;padding:10px 0 4px}
+details.fold summary::-webkit-details-marker{display:none}
+details.fold summary h3{font-size:17px}
+details.fold summary span{font-family:var(--f-mono);font-size:13px;color:var(--accent)}
+details.fold[open] summary span{transform:rotate(90deg)}
+.fold-body{display:flex;flex-direction:column;gap:12px;font-size:14px}
+.fold-body ul{margin:0;padding-left:18px;display:flex;flex-direction:column;gap:5px}
+.fold-body h4{margin:4px 0 0;font-size:14px;font-weight:600}
+.cite{font-size:12px;color:var(--muted);border-top:1px dashed var(--line);padding-top:6px}
+.cite a{color:var(--accent)}
+.study{display:flex;flex-direction:column;gap:6px}
+.wk{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.wk div{background:var(--surface);border:1px solid var(--line);border-radius:8px;padding:6px 2px;text-align:center;font-size:11px;line-height:1.25;color:var(--muted)}
+.wk div b{display:block;font-family:var(--f-mono);font-weight:500;font-size:12px;color:var(--fg)}
+.wk .r{border-color:var(--accent)} .wk .r b{color:var(--accent)}
+.redbox{border:1px solid var(--weak);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.redbox strong{color:var(--weak)}
+.yelbox{border:1px solid var(--warn);border-radius:12px;padding:12px 14px;display:flex;flex-direction:column;gap:6px}
+.yelbox strong{color:var(--warn)}
+.ck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
+.ck input{accent-color:var(--accent);width:18px;height:18px;flex:0 0 auto;margin-top:2px}
+blockquote.ps{margin:0;font-family:var(--f-display);font-size:17px;line-height:1.45}
+blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;font-size:12px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
+</style>
+
+<div class="wrap" id="home">
+  <header>
+    <span class="eyebrow" id="eyebrow">Pausa de desaceleração</span>
+    <h1>Respira, Johnny.</h1>
+    <p class="muted" id="tagline">Escolha uma prática. Sente, solte os ombros e siga o círculo.</p>
+  </header>
+
+  <nav class="tabs" role="tablist">
+    <button role="tab" id="t-pausas" aria-selected="true">Pausas</button>
+    <button role="tab" id="t-treinos" aria-selected="false">Treinos</button>
+    <button role="tab" id="t-bike" aria-selected="false">Bike</button>
+    <button role="tab" id="t-atm" aria-selected="false">ATM</button>
+    <button role="tab" id="t-registro" aria-selected="false">Registro</button>
+  </nav>
+
+  <div class="panel" id="p-atm" hidden>
+    <section class="bike-start" aria-label="Rotina da mandíbula">
+      <div class="today-top"><h2>Mandíbula solta</h2><span class="count" style="font-size:15px">≈ 6 min</span></div>
+      <p class="muted" style="font-size:14px">Posição de descanso o dia todo: <b style="color:var(--fg)">lábios juntos, dentes separados, língua apoiada no céu da boca.</b></p>
+      <div class="steps">
+        <div><b>1</b><span><strong>Exercícios:</strong> abrir devagar com a língua no céu da boca, lados, alongamento leve.</span></div>
+        <div><b>2</b><span><strong>Automassagem:</strong> masseter (bochecha) e têmpora.</span></div>
+        <div class="hard"><b>3</b><span><strong>Respiração lenta</strong> com a mandíbula solta.</span></div>
+      </div>
+      <button class="btn primary" id="atmGo">Começar rotina guiada</button>
+      <button class="btn" id="atmTcc">TCC da mandíbula · 4 min</button>
+      <p class="muted" style="font-size:13px">Regra da dor: pode sentir um leve repuxar. Se a dor passar de 3 em 10 ou piorar depois, diminua a amplitude. Faça 1 a 2 vezes por dia.</p>
+    </section>
+
+    <details class="fold">
+      <summary><h3>Entenda a DTM</h3><span>›</span></summary>
+      <div class="fold-body">
+        <p>DTM (disfunção temporomandibular) é dor ou travamento na articulação da mandíbula, perto do ouvido, e nos músculos de mastigar. É comum e, na maioria das pessoas, melhora com cuidados simples, sem cirurgia.</p>
+        <ul>
+          <li><b>Músculo cansado</b> é a causa mais frequente, mais que problema na articulação.</li>
+          <li><b>Apertar os dentes</b> de dia, sem perceber, sobrecarrega o músculo. Os dentes só deveriam se tocar ao engolir e mastigar.</li>
+          <li><b>Estresse e ansiedade</b> aumentam o apertar e deixam a dor mais sensível. Por isso a TCC entra no tratamento.</li>
+          <li><b>Estalo sem dor</b> é comum e, sozinho, não pede tratamento.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>Exercícios e alongamento</h3><span>›</span></summary>
+      <div class="fold-body">
+        <ul>
+          <li><b>Abrir controlado:</b> língua no céu da boca, abra devagar até onde a língua não sai do lugar. Feche. 10 vezes.</li>
+          <li><b>Lados:</b> dentes levemente separados, leve o queixo para a direita e para a esquerda, devagar. 10 vezes.</li>
+          <li><b>Alongamento leve:</b> abra até sentir um leve repuxar e segure 15 segundos. Pode ajudar com dois dedos nos dentes de baixo, sem forçar. 3 vezes.</li>
+          <li><b>Postura:</b> recolha o queixo, como fazendo papada, alongando a nuca. Segure 5 segundos. 10 vezes. Bom entre clientes.</li>
+        </ul>
+        <p class="muted">O ideal é aprender com fisioterapeuta ou fonoaudiólogo e repetir em casa. Na diretriz da BMJ, o exercício supervisionado tem recomendação forte.</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>Automassagem e calor</h3><span>›</span></summary>
+      <div class="fold-body">
+        <ul>
+          <li><b>Masseter:</b> morda de leve para achar o músculo na bochecha. Solte a mordida. Faça círculos lentos com dois dedos, 1 minuto cada lado.</li>
+          <li><b>Temporal:</b> nas têmporas, círculos lentos, 1 minuto.</li>
+          <li>Pressão confortável, de "dor boa". Nunca aperte até doer forte.</li>
+        </ul>
+        <div class="yelbox"><strong>Extra de conforto: compressa morna</strong>
+          <span>10 a 15 minutos no rosto, antes da massagem. Toalha morna, nunca quente demais. Ajuda a relaxar, mas não tem recomendação própria nos estudos.</span></div>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>TCC da mandíbula</h3><span>›</span></summary>
+      <div class="fold-body">
+        <p>Na diretriz da BMJ, TCC com relaxamento é um dos tratamentos com <b>maior efeito</b> na dor crônica de ATM. Relaxamento sozinho não teve o mesmo resultado. O pacote tem 3 passos:</p>
+        <ul>
+          <li><b>1. Perceber:</b> a cada pausa do app, pergunte "meus dentes estão se tocando?". Se sim, solte. Note em que situações aperta (cliente difícil, trânsito, tela).</li>
+          <li><b>2. Reestruturar:</b> troque "essa dor nunca vai passar" por "é um músculo sobrecarregado, e músculo melhora com cuidado". Note o pensamento de ameaça e volte ao próximo passo útil.</li>
+          <li><b>3. Relaxar:</b> respiração lenta (4 entra, 6 sai) com lábios juntos, dentes separados, língua no céu da boca.</li>
+        </ul>
+        <p class="muted">Liga com suas pausas: as 3 pausas do dia viram também 3 checagens de apertar os dentes.</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>Prova científica</h3><span>›</span></summary>
+      <div class="fold-body">
+        <div class="study">
+          <h4>Diretriz BMJ 2023 <span class="pill ev-good">forte</span></h4>
+          <p>Baseada em 153 estudos com 8.713 pessoas com dor de ATM há mais de 3 meses. <b>Forte a favor:</b> TCC com relaxamento, exercício e alongamento da mandíbula, terapia manual, exercício de postura e o cuidado básico (exercício em casa, educação, automassagem). <b>Contra:</b> placa de mordida, laser, aparelho de choque (TENS), e relaxamento ou biofeedback sozinhos. Exercício e TCC quase não têm efeito colateral sério.</p>
+          <p class="cite">Busse J.W. et al. (2023). <i>BMJ</i> 383:e076227. <a href="https://www.bmj.com/content/bmj/383/bmj-2023-076227.full.pdf" target="_blank" rel="noopener">BMJ</a> · <a href="https://www.pubmed.gov/38101929/" target="_blank" rel="noopener">PubMed</a></p>
+        </div>
+        <div class="study">
+          <h4>Análise que embasa a diretriz <span class="pill ev-good">boa</span></h4>
+          <p>Comparou 59 tratamentos entre si. É de onde vêm os números da diretriz.</p>
+          <p class="cite">Yao L. et al. (2023). <i>BMJ</i> 383:e076226. <a href="https://pubmed.ncbi.nlm.nih.gov/38101924/" target="_blank" rel="noopener">PubMed</a></p>
+        </div>
+        <div class="study">
+          <h4>Exercício em casa como primeiro passo <span class="pill ev-weak">fraca</span></h4>
+          <p>24 estudos, 1.336 pessoas. Exercício em casa reduziu a dor, mas a certeza é muito baixa. Esta análise também achou benefício da placa e do laser, o que discorda da BMJ.</p>
+          <p class="cite">Yamaguchi Y. et al. (2025). <i>J Prosthodont Res</i> 69(2):173–180. <a href="https://www.jstage.jst.go.jp/article/jpr/69/2/69_JPR_D_23_00273/_article/-char/en" target="_blank" rel="noopener">J-STAGE</a></p>
+        </div>
+        <div class="study">
+          <h4>Revisão do seu PDF (ATM 1) <span class="pill ev-mid">moderada</span></h4>
+          <p>22 estudos de 2006 a 2016. Técnicas combinadas (exercício + outra técnica) funcionaram melhor que uma técnica só.</p>
+          <p class="cite">Sassi F.C. et al. (2018). <i>Audiol Commun Res</i> 23:e1871. <a href="https://doi.org/10.1590/2317-6431-2017-1871" target="_blank" rel="noopener">DOI</a></p>
+        </div>
+        <p class="muted">Calor: sem estudo forte próprio. Fica como conforto.</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>Quando procurar o dentista</h3><span>›</span></summary>
+      <div class="fold-body">
+        <p>Procure um <b>dentista especialista em DTM e dor orofacial</b>. Fisioterapeuta ou fonoaudiólogo com experiência em ATM ajudam nos exercícios.</p>
+        <div class="redbox"><strong>Procure logo</strong>
+          <ul>
+            <li>A boca travou aberta ou fechada.</li>
+            <li>Não consegue abrir a boca o suficiente para comer.</li>
+            <li>A mordida mudou de repente, os dentes não encaixam como antes.</li>
+            <li>Inchaço no rosto, febre, ou dormência no rosto.</li>
+            <li>Dor forte que piora rápido, ou dor de cabeça nova e intensa.</li>
+          </ul>
+        </div>
+        <div class="yelbox"><strong>Agende uma avaliação</strong>
+          <ul>
+            <li>Dor que não melhora em 2 a 3 semanas de cuidados.</li>
+            <li>Estalo que passou a doer.</li>
+            <li>Acorda com a mandíbula cansada ou dor de cabeça: pode ser apertar à noite.</li>
+          </ul>
+        </div>
+        <p class="muted">Antes de usar remédio ou suplemento para dor ou para relaxar, fale com seu psiquiatra por causa de interações.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="panel" id="p-treinos" hidden>
+    <div id="bodyAlert"></div>
+    <section class="list" id="runList" aria-label="Treinos"></section>
+    <div class="opts"><label><input type="checkbox" id="optVoz" checked> Voz falando as trocas</label></div>
+    <p class="note">Esforço em escala de 0 a 10. Leve (3 a 4): você conversa em frases inteiras. Forte (8): fala só 2 ou 3 palavras. Dor que muda seu jeito de correr, ou que volta em 2 treinos seguidos: pare e procure avaliação.</p>
+  </div>
+
+  <div class="panel" id="p-bike" hidden>
+    <section class="bike-start" aria-label="Treino de bike">
+      <div class="today-top"><h2>Bike forte · fôlego máximo</h2><span class="count" style="font-size:15px">≈ 53 min</span></div>
+      <div class="steps">
+        <div><b>15 min</b><span>Giro leve. Dá para conversar.</span></div>
+        <div class="hard"><b>5 ×</b><span><strong>3 min forte:</strong> só frases curtas, esforço 8 de 10. Duro, não no limite.<br><strong>3 min bem leve:</strong> pedal solto, recupera.</span></div>
+        <div><b>5–10 min</b><span>Leve para terminar. Nunca pare de repente.</span></div>
+      </div>
+      <label class="ck"><input type="checkbox" class="bk-ck" id="bk1"> Comi banana ou torrada há 30–40 min.</label>
+      <label class="ck"><input type="checkbox" class="bk-ck" id="bk2"> Água do lado.</label>
+      <label class="ck"><input type="checkbox" class="bk-ck" id="bk3"> Ventilador ligado. Na bike parada não tem vento e o corpo esquenta rápido.</label>
+      <label class="ck"><input type="checkbox" class="bk-ck" id="bk4"> Dormi bem e o coração ao acordar está no normal.</label>
+      <button class="btn primary" id="bikeGo">Começar com timer e voz</button>
+      <p class="muted" style="font-size:13px">Se o 5º forte parecer impossível, você pegou forte demais. Na próxima, alivie um pouco. No fim, o registro abre sozinho.</p>
+    </section>
+
+    <details class="fold">
+      <summary><h3>Prova científica</h3><span>›</span></summary>
+      <div class="fold-body">
+        <p>A ideia: esforços de 3 a 4 minutos perto do máximo deixam coração e pulmões bastante tempo no "topo". É isso que aumenta o fôlego máximo, a quantidade de oxigênio que o corpo consegue usar.</p>
+        <div class="study">
+          <h4>Tiros longos sobem o fôlego mais que treino moderado <span class="pill ev-mid">moderada</span></h4>
+          <p>40 homens jovens e ativos, 8 semanas. Quem fez 4 tiros de 4 min forte, 3 vezes por semana, melhorou o fôlego máximo em cerca de 7%. Quem só treinou moderado não melhorou de forma significativa. Estudo pequeno, mas muito citado.</p>
+          <p class="cite">Helgerud J. et al. (2007). <i>Med Sci Sports Exerc</i> 39(4):665–671. <a href="https://pubmed.ncbi.nlm.nih.gov/17414804/" target="_blank" rel="noopener">PubMed</a></p>
+        </div>
+        <div class="study">
+          <h4>A maior parte do treino deve ser leve <span class="pill ev-good">boa</span></h4>
+          <p>Atletas de resistência de elite fazem perto de 80% do treino leve e uns 20% forte. O forte rende porque o resto é leve. Por isso, só 1 treino desses por semana.</p>
+          <p class="cite">Seiler S. (2010). <i>Int J Sports Physiol Perform</i> 5(3):276–291. <a href="https://pubmed.ncbi.nlm.nih.gov/20861519/" target="_blank" rel="noopener">PubMed</a></p>
+        </div>
+        <div class="study">
+          <h4>Como montar os tiros <span class="pill ev-mid">moderada</span></h4>
+          <p>Revisão de dezenas de estudos: tiros de 2 a 5 min, com pausa leve de tempo parecido, estão entre as formas mais eficientes de passar minutos perto do máximo. 3 forte / 3 leve está dentro disso.</p>
+          <p class="cite">Buchheit M., Laursen P.B. (2013). <i>Sports Med</i> 43(5):313–338. <a href="https://pubmed.ncbi.nlm.nih.gov/23539308/" target="_blank" rel="noopener">PubMed</a></p>
+        </div>
+        <div class="study">
+          <h4>Comer antes do treino forte <span class="pill ev-mid">moderada</span></h4>
+          <p>Revisão de 46 estudos: treinar alimentado melhora o desempenho em esforços mais longos. Em esforços curtos, a diferença foi pequena. Depois da tontura de hoje, a banana é sobretudo segurança.</p>
+          <p class="cite">Aird T.P. et al. (2018). <i>Scand J Med Sci Sports</i> 28(5):1476–1493. <a href="https://pubmed.ncbi.nlm.nih.gov/29315892/" target="_blank" rel="noopener">PubMed</a></p>
+        </div>
+        <p class="muted">O que ainda não se sabe: se 3 min, 4 min ou tiros curtos são "o melhor". Os estudos que comparam formatos são pequenos e curtos. O sólido é: alguns minutos perto do máximo, 1 vez por semana, com o resto leve.</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>Regras</h3><span>›</span></summary>
+      <div class="fold-body">
+        <h4>Quando</h4>
+        <ul>
+          <li>Substitui o treino forte de <b>quinta</b>. Escolha bike ou tiros de corrida, nunca os dois.</li>
+          <li>No máximo <b>1 vez por semana</b>.</li>
+          <li><b>Nunca no sábado</b>, véspera do longão.</li>
+        </ul>
+        <h4>Antes</h4>
+        <ul>
+          <li>Dia leve: jejum pode seguir, se você se sente bem.</li>
+          <li>Dia forte: 1 banana ou 1 torrada com mel, 30–40 min antes. Um copo de água ao acordar.</li>
+          <li>Ventilador no rosto e no peito.</li>
+        </ul>
+        <h4>Durante</h4>
+        <ul>
+          <li>Água à mão. Goles nos 3 min leves.</li>
+          <li>Tontura, visão escurecendo ou enjoo: pedale bem leve, beba água. Se não passar em 2–3 min, desça com cuidado e sente.</li>
+        </ul>
+        <h4>Depois</h4>
+        <ul>
+          <li>Termine sempre girando leve. Parar de repente deixa o sangue nas pernas e dá tontura.</li>
+          <li>Água com uma pitada de sal.</li>
+          <li>Em até 1 hora: carboidrato + proteína. Ex.: ovos com pão e fruta, ou iogurte com aveia e banana.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>Sinais de alerta</h3><span>›</span></summary>
+      <div class="fold-body">
+        <div class="yelbox"><strong>Troque o forte por leve</strong>
+          <ul>
+            <li>Sono pior por 2–3 noites.</li>
+            <li>Coração ao acordar <b>5 ou mais batimentos acima</b> do normal por 2–3 dias.</li>
+            <li>Ansiedade ou irritação acima do normal na semana.</li>
+            <li>Pernas pesadas já no giro inicial.</li>
+          </ul>
+        </div>
+        <div class="redbox"><strong>Pare e procure médico</strong>
+          <ul>
+            <li>Tontura que volta em outros treinos.</li>
+            <li>Dor, aperto ou pressão no peito.</li>
+            <li>Falta de ar fora do comum para o esforço.</li>
+            <li>Coração disparado ou irregular sem motivo. Desmaio ou quase desmaio.</li>
+          </ul>
+        </div>
+        <p class="muted">A tontura de hoje provavelmente veio de jejum + calor + esforço forte. Se voltar mesmo comendo antes e com ventilador, faça uma avaliação médica antes de seguir com treino forte.</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>Dia de descanso</h3><span>›</span></summary>
+      <div class="fold-body">
+        <div class="wk">
+          <div><b>Seg</b>Leve + Força A</div><div><b>Ter</b>Leve</div><div><b>Qua</b>Força B + leve</div><div><b>Qui</b>Forte</div>
+          <div class="r"><b>Sex</b>Descanso</div><div><b>Sáb</b>Mobilidade</div><div><b>Dom</b>Longão</div>
+        </div>
+        <p><b>Sugestão: sexta, descanso completo.</b> Vem logo depois do dia mais duro, deixa as pernas inteiras para o longão e o sábado já é cheio com o treinamento das 9h às 12h.</p>
+        <h4>O que fazer</h4>
+        <ul>
+          <li>Caminhada leve de 20–30 min, se der vontade. Sem relógio.</li>
+          <li>10 min de mobilidade: panturrilha, quadril e pé.</li>
+          <li>Dormir cedo. Você chega às 20h: é a melhor noite da semana para isso.</li>
+          <li>Comer normal. O corpo se reconstrói no descanso.</li>
+        </ul>
+        <h4>E a MTB?</h4>
+        <ul>
+          <li>Pedal de MTB conta como treino. Um pedal longo ou com subidas fortes <b>não é descanso</b>.</li>
+          <li>Não faça MTB puxada no sábado, véspera do longão.</li>
+          <li>Se a MTB da semana foi forte, ela já é o seu treino forte. Não some com a bike forte de quinta.</li>
+          <li>Passeio bem leve, plano, conversando, pode entrar como dia leve.</li>
+        </ul>
+        <h4>Descanso como confiança</h4>
+        <p>Descanso não é tempo perdido. Deus fez o corpo para trabalhar e parar, e o sábado lembra que sua vida não depende do seu esforço.</p>
+        <blockquote class="ps">"Inútil vos será levantar de madrugada, repousar tarde, comer o pão de dores, pois assim dá ele aos seus amados o sono."<cite>Salmo 127.2</cite></blockquote>
+        <h4>Sinais de que precisa de mais um dia</h4>
+        <ul>
+          <li>Coração ao acordar 5+ acima do normal.</li>
+          <li>Dormiu mal 2 noites seguidas.</li>
+          <li>Pernas pesadas ou doloridas por mais de 2 dias.</li>
+          <li>Sem vontade nenhuma de treinar, o que não é seu normal.</li>
+          <li>Mais ansioso ou irritado. Resfriado começando.</li>
+        </ul>
+        <p class="muted">Um dia a mais de descanso quase nunca atrapalha. Dor que não passa em poucos dias: procure avaliação profissional.</p>
+      </div>
+    </details>
+  </div>
+
+  <div class="panel" id="p-registro" hidden>
+    <div class="today-top"><h2>Últimos treinos</h2><button class="btn ghost" id="newLog">Registrar</button></div>
+    <p class="muted" style="font-size:13px" id="logStatus">Carregando…</p>
+    <div class="entries" id="entries"></div>
+  </div>
+
+  <div class="panel" id="p-pausas">
+  <section class="today" aria-label="Pausas de hoje">
+    <div class="today-top">
+      <h2>Hoje</h2>
+      <span class="count" id="count">0 de 3</span>
+    </div>
+    <div class="slots" id="slots"></div>
+    <p class="muted" style="font-size:13px">Toque no horário para mudar. Cada pausa feita marca o próximo horário.</p>
+  </section>
+
+  <section class="list" id="list" aria-label="Práticas"></section>
+
+  <div class="opts">
+    <label><input type="checkbox" id="optSalmo"> Salmo no fim de cada pausa</label>
+    <label><input type="checkbox" id="optSom"> Som suave</label>
+    <label><input type="checkbox" id="optVib"> Vibrar (Android)</label>
+  </div>
+
+  <p class="note">Selos de evidência: <span class="ev-good">boa</span>, <span class="ev-mid">moderada</span>, <span class="ev-weak">fraca ou mista</span>. Se sentir tontura forte, dor no peito ou pânico, pare e respire normal.</p>
+  </div>
+</div>
+
+<div class="session" id="session" hidden>
+  <div class="s-top">
+    <span class="s-title" id="sTitle"></span>
+    <button class="btn ghost" id="sClose">Sair</button>
+  </div>
+  <div class="stage" id="stage"></div>
+  <div class="s-bottom" id="sBottom"></div>
+</div>
+
+<script>
+const $=s=>document.querySelector(s);
+const store={get(k,d){try{const v=localStorage.getItem(k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(k,JSON.stringify(v))}catch(e){}}};
+
+const SALMOS=[
+ ["Aquietai-vos e sabei que eu sou Deus.","Salmo 46.10"],
+ ["O Senhor é o meu pastor; nada me faltará. Ele me faz repousar em pastos verdejantes.","Salmo 23.1-2"],
+ ["Fiz calar e sossegar a minha alma, como a criança desmamada junto à mãe.","Salmo 131.2"],
+ ["Somente em Deus a minha alma descansa; dele vem a minha salvação.","Salmo 62.1"],
+ ["Volta, minha alma, ao teu sossego, pois o Senhor tem sido generoso para contigo.","Salmo 116.7"],
+ ["Em paz me deito e logo pego no sono, porque só tu, Senhor, me fazes repousar seguro.","Salmo 4.8"],
+ ["Lança o teu cuidado sobre o Senhor, e ele te susterá.","Salmo 55.22"]
+];
+
+const T={
+ lenta:{name:"Respiração lenta",when:"Ansiedade alta, antes de uma reunião difícil",dur:"3 a 10 min",ev:["good","Evidência boa"],
+  desc:"Inspira 4 segundos, solta 6. Cerca de 6 respirações por minuto.",
+  why:"Respirar devagar, com a saída mais longa que a entrada, ativa o freio do corpo (nervo vago). Revisões de estudos mostram queda de ansiedade e melhora da variação dos batimentos, um sinal de recuperação.",
+  kind:"pace",pattern:[["Inspire pelo nariz",4,1],["Solte devagar",6,0]],mins:[3,5,10],def:5},
+ suspiro:{name:"Suspiro duplo",when:"Entre um cliente e outro",dur:"1 a 5 min",ev:["mid","Evidência moderada"],
+  desc:"Duas inspirações pelo nariz, uma saída longa pela boca.",
+  why:"Um bom estudo de Stanford (Balban, 2023) comparou técnicas: 5 min por dia de suspiro duplo melhoraram o humor e baixaram a respiração em repouso mais que meditação. É um estudo só, por isso moderada.",
+  kind:"pace",pattern:[["Inspire pelo nariz",2.5,.82],["Mais um pouco",1,1],["Solte longo pela boca",6,0]],mins:[1,3,5],def:3},
+ ancora:{name:"Lançar âncora",when:"Mente presa em preocupação",dur:"2 min",ev:["mid","Evidência moderada"],
+  desc:"Exercício da terapia de aceitação (Russ Harris): notar, firmar os pés, voltar ao que importa.",
+  why:"A terapia de aceitação e compromisso tem boa evidência para ansiedade. Este exercício curto, isolado, foi pouco testado. Use como treino de flexibilidade, não para fazer o desconforto sumir.",
+  kind:"steps",steps:[
+   ["Note",30,"Diga por dentro: \"estou notando o pensamento de que...\". Nomeie a emoção sem brigar com ela."],
+   ["Firme o corpo",30,"Pés no chão. Costas na cadeira. Aperte as mãos devagar e solte. Sinta o peso do corpo."],
+   ["Abra os sentidos",30,"Cinco coisas que você vê. Três sons. O ar entrando. O pensamento pode ficar ali, junto."],
+   ["Volte ao valor",30,"Que tipo de profissional e de homem quero ser na próxima hora? Qual é o próximo passo pequeno?"]]},
+ salmo:{name:"Meditação no Salmo",when:"Fim da manhã, ou depois de um dia pesado",dur:"3 min",ev:["faith","Prática de fé"],
+  desc:"Um versículo curto, lido devagar, ruminado e devolvido em oração.",
+  why:"Na linha de Whitney e dos puritanos: ler, ruminar, responder. Há estudos sobre oração contemplativa e ansiedade, mas pequenos. Aqui o foco é comunhão, não técnica.",
+  kind:"steps",psalm:true,steps:[
+   ["Leia devagar",45,"Leia o versículo três vezes, mais lento a cada vez. Respire no ritmo da leitura."],
+   ["Rumine",60,"Que palavra pesa mais hoje? Repita só ela, junto com a respiração."],
+   ["Responda",45,"Fale com Deus sobre o que essa palavra toca agora. Simples e honesto."],
+   ["Descanse",30,"Fique em silêncio diante dele. Nada a produzir."]]},
+ wim:{name:"Wim Hof",when:"Só de manhã, sentado ou deitado. Nunca entre clientes",dur:"10 a 15 min",ev:["weak","Evidência fraca ou mista"],
+  desc:"30 respirações fundas, segura com o pulmão vazio, depois respira e segura 15 segundos.",
+  why:"O estudo mais citado (Kox, 2014) mostrou, em 12 homens treinados, menos inflamação diante de uma toxina. Revisões depois (2022 e 2024) acharam estudos pequenos e resultados mistos. Não há prova boa de ganho de desempenho na corrida nem de redução de ansiedade.",
+  warn:true,kind:"wim",rounds:[1,2,3],def:3},
+ atm:{name:"Mandíbula solta",ev:["good","Evidência boa"],kind:"steps",steps:[
+   ["Posição de descanso",20,"Lábios juntos, dentes separados, língua apoiada no céu da boca. Ombros soltos."],
+   ["Abrir controlado",45,"Língua no céu da boca. Abra devagar até onde a língua não sai do lugar. Feche. Repita, sem pressa."],
+   ["Para os lados",40,"Dentes levemente separados. Leve o queixo devagar para a direita, volta, depois para a esquerda."],
+   ["Alongamento leve",45,"Abra até sentir um leve repuxar e segure. Solte. Pode ajudar com dois dedos nos dentes de baixo, sem forçar."],
+   ["Queixo para trás",30,"Recolha o queixo, como fazendo papada. Segure 5 segundos, solte. Alonga a nuca."],
+   ["Massagem no masseter",60,"Morda de leve para achar o músculo na bochecha. Solte a mordida. Círculos lentos com dois dedos, os dois lados."],
+   ["Massagem na têmpora",45,"Círculos lentos nas têmporas. Pressão confortável."],
+   ["Respire solto",75,"Inspire 4 segundos pelo nariz, solte 6 devagar. Mandíbula pesada, dentes separados."]]},
+ atmTcc:{name:"TCC da mandíbula",ev:["good","Evidência boa"],kind:"steps",steps:[
+   ["Perceber",40,"Seus dentes estão se tocando agora? A língua está apertando? Só note. Se estiverem, solte."],
+   ["Onde aperta",40,"Em que momento de hoje você apertou mais? Cliente difícil, tela, trânsito, preocupação? Nomeie a situação."],
+   ["O pensamento",50,"Que pensamento vem junto com a dor? Ex.: \"isso nunca vai passar\". Diga: \"estou notando o pensamento de que...\"."],
+   ["Reestruturar",50,"Troque por algo verdadeiro e útil: \"é um músculo sobrecarregado; músculo melhora com cuidado e descanso\"."],
+   ["Relaxar",60,"Inspire 4, solte 6. Lábios juntos, dentes separados, língua no céu da boca. Deixe o rosto pesar."],
+   ["Próximo passo",30,"Qual é um sinal que vai te lembrar de soltar a mandíbula nas próximas horas? Escolha um."]]}
+};
+const ORDER=["suspiro","lenta","ancora","salmo","wim"];
+
+/* Home */
+const list=$("#list");
+ORDER.forEach(id=>{const t=T[id];const b=document.createElement("button");b.className="card";b.id="c-"+id;
+ b.innerHTML=`<h3>${t.name}</h3><span class="go">${t.dur} →</span>
+ <p class="desc">${t.desc}</p>
+ <div class="meta"><span class="pill ev-${t.ev[0]}">${t.ev[1]}</span><span>${t.when}</span></div>`;
+ b.onclick=()=>openSetup(id);list.appendChild(b)});
+
+const opts={salmo:$("#optSalmo"),som:$("#optSom"),vib:$("#optVib")};
+const saved=store.get("pz-opts",{salmo:false,som:false,vib:true});
+for(const k in opts){opts[k].checked=!!saved[k];opts[k].onchange=()=>store.set("pz-opts",{salmo:opts.salmo.checked,som:opts.som.checked,vib:opts.vib.checked})}
+
+const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
+let times=store.get("pz-times",["10:30","14:30","17:30"]);
+function renderToday(){
+ const done=store.get("pz-done-"+todayKey(),0);
+ $("#count").textContent=Math.min(done,99)+" de "+times.length;
+ const el=$("#slots");el.innerHTML="";
+ times.forEach((tm,i)=>{const s=document.createElement("div");s.className="slot"+(i<done?" done":"");
+  s.innerHTML=`<input type="time" id="slot${i}" value="${tm}" aria-label="Horário da pausa ${i+1}"><span>${i<done?"feita":"pendente"}</span>`;
+  s.querySelector("input").onchange=e=>{times[i]=e.target.value;store.set("pz-times",times)};el.appendChild(s)})}
+renderToday();
+function markDone(){const k="pz-done-"+todayKey();store.set(k,store.get(k,0)+1);renderToday()}
+
+/* Feedback: som e vibração */
+let ac=null;
+function cue(kind){
+ if(opts.vib.checked&&navigator.vibrate){try{navigator.vibrate(kind===0?60:30)}catch(e){}}
+ if(!opts.som.checked)return;
+ try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();const o=ac.createOscillator(),g=ac.createGain();
+  o.type="sine";o.frequency.value=kind===1?392:kind===0?294:330;g.gain.setValueAtTime(0,ac.currentTime);
+  g.gain.linearRampToValueAtTime(.08,ac.currentTime+.08);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+1.2);
+  o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1.3)}catch(e){}
+}
+let lock=null;async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request("screen");else if(lock){lock.release();lock=null}}catch(e){}}
+
+/* Sessão */
+const S=$("#session"),stage=$("#stage"),bottom=$("#sBottom");
+let raf=0,run=null;
+$("#sClose").onclick=closeSession;
+function closeSession(){cancelAnimationFrame(raf);clearInterval(tick);try{speechSynthesis.cancel()}catch(e){};run=null;wake(false);S.hidden=true;$("#home").hidden=false}
+function show(){stage.style.justifyContent="";S.hidden=false;$("#home").hidden=true;window.scrollTo(0,0)}
+
+function openSetup(id){
+ const t=T[id];show();$("#sTitle").textContent=t.name;
+ let pick=t.def||null;
+ const choices=t.mins||t.rounds;
+ stage.innerHTML=`<div class="setup">
+  <span class="pill ev-${t.ev[0]}" style="align-self:flex-start">${t.ev[1]}</span>
+  <p class="why">${t.why}</p>
+  ${t.warn?`<div class="warn"><strong>Antes de começar</strong>
+   <span>Sempre sentado ou deitado. Nunca na água, no banho, dirigindo ou em pé: pode desmaiar.</span>
+   <span>Respirar rápido e fundo pode trazer formigamento, tontura e sensações parecidas com pânico. Se vier pânico, pare e respire devagar. Se acontecer mais de uma vez, fale com seu psiquiatra.</span>
+   <span>Não faça perto da hora de dormir: ele ativa o corpo.</span></div>`:""}
+  ${choices?`<div><p class="muted" style="margin-bottom:8px">${t.mins?"Duração (minutos)":"Rodadas"}</p><div class="choice" id="choice"></div></div>`:""}
+ </div>`;
+ if(choices){const c=$("#choice");choices.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.setAttribute("aria-pressed",v===pick);
+  b.onclick=()=>{pick=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};c.appendChild(b)})}
+ bottom.innerHTML=`<span class="clock">${t.dur}</span><button class="btn primary" id="go">Começar</button>`;
+ $("#go").onclick=()=>{cue(2);start(id,pick)};
+}
+
+function orbStage(extra=""){
+ stage.innerHTML=`<div class="orb-box"><div class="ring"></div><div class="orb" id="orb"></div><span class="orb-num" id="num"></span></div>
+ <div class="phase" id="phase"></div><p class="sub" id="sub">${extra}</p>`;
+}
+const ease=x=>.5-.5*Math.cos(Math.PI*x);
+const fmt=s=>{s=Math.max(0,Math.round(s));return Math.floor(s/60)+":"+String(s%60).padStart(2,"0")};
+
+function start(id,pick){
+ const t=T[id];wake(true);
+ if(t.kind==="pace")return runPace(t,pick);
+ if(t.kind==="steps")return runSteps(t);
+ if(t.kind==="wim")return runWim(t,pick);
+}
+
+function runPace(t,mins){
+ orbStage("Ombros soltos. Barriga se mexe, peito quieto.");
+ bottom.innerHTML=`<span class="clock" id="clock"></span><button class="btn" id="stop">Encerrar</button>`;
+ $("#stop").onclick=()=>finish(t);
+ const total=mins*60,cyc=t.pattern.reduce((a,p)=>a+p[1],0);const t0=performance.now();let lastPh=-1,prev=t.pattern[t.pattern.length-1][2];
+ const me={};run=me;
+ (function loop(now){if(run!==me)return;
+  const el=(now-t0)/1000;if(el>=total)return finish(t);
+  let x=el%cyc,i=0;while(x>=t.pattern[i][1]){x-=t.pattern[i][1];i++}
+  const ph=t.pattern[i],from=i===0?t.pattern[t.pattern.length-1][2]:t.pattern[i-1][2];
+  if(i!==lastPh){lastPh=i;$("#phase").textContent=ph[0];cue(ph[2]>from?1:0)}
+  const sc=from+(ph[2]-from)*ease(x/ph[1]);$("#orb").style.transform=`scale(${.45+.55*sc})`;
+  $("#num").textContent=Math.ceil(ph[1]-x);$("#clock").textContent=fmt(total-el);
+  raf=requestAnimationFrame(loop)})(t0);
+}
+
+function runSteps(t){
+ const verse=SALMOS[Math.floor(Math.random()*SALMOS.length)];
+ const total=t.steps.reduce((a,s)=>a+s[1],0);
+ stage.innerHTML=`${t.psalm?`<p class="verse">${verse[0]}</p><span class="ref">${verse[1]}</span>`:`<div class="orb-box" style="width:min(44vw,180px)"><div class="ring"></div><div class="orb" id="orb"></div></div>`}
+  <div class="phase" id="phase"></div><p class="sub" id="sub"></p>`;
+ bottom.innerHTML=`<span class="clock" id="clock"></span><button class="btn" id="next">Próximo</button>`;
+ const t0=performance.now();let offset=0,lastI=-1;const me={};run=me;
+ $("#next").onclick=()=>{const el=(performance.now()-t0)/1000+offset;let acc=0;for(const s of t.steps){acc+=s[1];if(el<acc){offset+=acc-el;break}}};
+ (function loop(now){if(run!==me)return;
+  const el=(now-t0)/1000+offset;if(el>=total)return finish(t,t.psalm?verse:null);
+  let acc=0,i=0;while(el>=acc+t.steps[i][1]){acc+=t.steps[i][1];i++}
+  if(i!==lastI){lastI=i;$("#phase").textContent=t.steps[i][0];$("#sub").textContent=t.steps[i][2];cue(2)}
+  const o=$("#orb");if(o){const b=(el%10)/10;o.style.transform=`scale(${.55+.4*(b<.4?ease(b/.4):1-ease((b-.4)/.6))})`}
+  $("#clock").textContent=`${i+1}/${t.steps.length} · ${fmt(acc+t.steps[i][1]-el)}`;
+  raf=requestAnimationFrame(loop)})(t0);
+}
+
+function runWim(t,rounds){
+ orbStage();const me={};run=me;let r=1;const holds=[];
+ const setBtn=(label,fn)=>{bottom.innerHTML=`<span class="clock" id="clock"></span><button class="btn ${label?"primary":""}" id="act">${label||"Encerrar"}</button>`;$("#act").onclick=fn||(()=>finish(t,null,holds))};
+ function breathe(){
+  setBtn(null);let n=0;const inS=1.6,outS=1.4,cyc=inS+outS,t0=performance.now();$("#sub").textContent="Fundo pela barriga e peito. Solte sem forçar.";
+  (function loop(now){if(run!==me)return;const el=(now-t0)/1000;const k=Math.floor(el/cyc);
+   if(k>=30)return hold();
+   if(k!==n||el<.05){n=k;cue(1)}
+   const x=el%cyc,inh=x<inS;$("#phase").textContent=inh?"Inspire fundo":"Solte";
+   const sc=inh?ease(x/inS):1-ease((x-inS)/outS);$("#orb").style.transform=`scale(${.45+.55*sc})`;
+   $("#num").textContent=k+1;$("#clock").textContent=`Rodada ${r}/${rounds} · respiração ${k+1}/30`;
+   raf=requestAnimationFrame(loop)})(t0);
+ }
+ function hold(){
+  cue(0);const t0=performance.now();$("#phase").textContent="Solte tudo e segure";$("#sub").textContent="Pulmão vazio. Quando o corpo pedir ar, toque em Respirar. Não é competição.";
+  $("#orb").style.transform="scale(.45)";
+  setBtn("Respirar",()=>{holds.push((performance.now()-t0)/1000);recover()});
+  (function loop(now){if(run!==me)return;const el=(now-t0)/1000;$("#num").textContent=Math.floor(el);$("#clock").textContent=`Rodada ${r}/${rounds} · segurando`;raf=requestAnimationFrame(loop)})(t0);
+ }
+ function recover(){
+  cancelAnimationFrame(raf);cue(1);const t0=performance.now();$("#phase").textContent="Inspire fundo e segure";$("#sub").textContent="Segure 15 segundos, depois solte.";
+  $("#orb").style.transform="scale(1)";setBtn(null);
+  (function loop(now){if(run!==me)return;const el=(now-t0)/1000;if(el>=15){r++;cue(0);return r>rounds?finish(t,null,holds):breathe()}
+   $("#num").textContent=Math.ceil(15-el);$("#clock").textContent=`Rodada ${r}/${rounds} · recuperação`;raf=requestAnimationFrame(loop)})(t0);
+ }
+ breathe();
+}
+
+function finish(t,verse,holds){
+ cancelAnimationFrame(raf);run=null;wake(false);cue(2);markDone();
+ const v=verse||(opts.salmo.checked?SALMOS[Math.floor(Math.random()*SALMOS.length)]:null);
+ stage.innerHTML=`<span class="eyebrow">Pausa feita</span>
+  ${v&&!verse?`<p class="verse">${v[0]}</p><span class="ref">${v[1]}</span>`:`<h2 style="font-size:26px">Volte devagar.</h2>`}
+  ${holds&&holds.length?`<p class="sub">Tempo segurando: ${holds.map(h=>Math.round(h)+"s").join(" · ")}</p>`:`<p class="sub">Antes de levantar, uma respiração normal. Note como o corpo está agora.</p>`}`;
+ bottom.innerHTML=`<span class="clock">${t.name}</span><button class="btn primary" id="back">Voltar</button>`;
+ $("#back").onclick=closeSession;
+}
+
+/* ================= TREINOS ================= */
+var tick=0;
+const TABS={
+ pausas:["Pausa de desaceleração","Respira, Johnny.","Escolha uma prática. Sente, solte os ombros e siga o círculo."],
+ treinos:["Corrida e força","Treino de hoje","Cada treino tem cronômetro e voz. No fim, registre como foi."],
+ bike:["Bike · fôlego máximo","Treino forte na bike","Substitui o treino forte de quinta. Timer com voz, a ciência e o dia de descanso."],
+ atm:["ATM · mandíbula","Solte a mandíbula","Exercícios, automassagem e TCC para a dor na ATM, com a ciência de 2023."],
+ registro:["Diário de treino","Como você está indo","O que você registra aqui eu consigo ler para ajustar o plano."]};
+function tab(name){
+ for(const k in TABS){$("#t-"+k).setAttribute("aria-selected",k===name);$("#p-"+k).hidden=k!==name}
+ $("#eyebrow").textContent=TABS[name][0];document.querySelector("#home h1").textContent=TABS[name][1];$("#tagline").textContent=TABS[name][2];
+ store.set("pz-tab",name);
+}
+for(const k in TABS)$("#t-"+k).onclick=()=>tab(k);
+tab(store.get("pz-tab","pausas"));
+
+const DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
+const R={
+ tiros:{name:"Tiros",dows:[4],kind:"run",dur:"45 a 55 min",ev:["good","Evidência boa"],
+  desc:"O treino forte da semana. Sobe o seu fôlego máximo (o tal VO2 máx).",
+  why:"Tiros de 2 a 5 minutos em esforço forte são o estímulo mais estudado para subir o fôlego máximo (base do método Daniels). No modelo 80/20, este é o seu 20% forte: uma vez por semana basta. Suba de nível quando terminar com esforço 8 ou menos e sem dor.",
+  extra:"Em jejum, tiros costumam render menos. Se sentir fraqueza ou tontura, coma uma banana 30 a 60 min antes. Isso tem evidência moderada.",
+  levels:[["Nível 1 · 5 × 2 min",5,120,120],["Nível 2 · 5 × 3 min",5,180,120],["Nível 3 · 4 × 4 min",4,240,180],["Nível 4 · 5 × 4 min",5,240,180]]},
+ bike:{name:"Bike forte",dows:[],kind:"run",dur:"48 a 53 min",ev:["mid","Evidência moderada"],
+  desc:"5 × 3 min forte na bike, com 3 min bem leve entre eles.",
+  why:"15 min de giro leve. Depois 5 vezes: 3 min forte (só frases curtas, esforço 8 de 10) e 3 min bem leve. No fim, giro leve para terminar, sem parar de repente.",
+  extra:"Antes: banana ou torrada 30 a 40 min antes, água do lado e ventilador ligado. Se dormiu mal ou acordou com o coração mais acelerado que o normal, faça só giro leve.",
+  mins:[5,8,10],def:8,minsLabel:"Final leve (minutos)"},
+ leve:{name:"Corrida leve",dows:[1,2,3,5],kind:"run",dur:"30 a 60 min",ev:["good","Evidência boa"],
+  desc:"Esforço 3 a 4 de 10. Você consegue conversar em frases inteiras.",
+  why:"A maior parte do volume dos maratonistas é leve. Constrói base sem cansar o sistema nervoso. Se não consegue falar uma frase inteira, diminua, mesmo que pareça devagar demais. A cada 10 minutos a voz te lembra.",
+  mins:[30,40,50,60],def:40},
+ longao:{name:"Longão",dows:[0],kind:"run",dur:"60 a 120 min",ev:["good","Evidência boa"],
+  desc:"A corrida longa do domingo. Leve do começo ao fim.",
+  why:"Treina resistência e o uso de gordura como combustível. Aumente no máximo 10 a 15 minutos por semana. Acima de 75 minutos leve água e algum carboidrato.",
+  mins:[60,75,90,105,120],def:75},
+ forcaA:{name:"Força A",dows:[1],kind:"guide",dur:"30 min",ev:["good","Evidência boa"],
+  desc:"Circuito guiado: o app mostra cada exercício, o tempo e o que vem depois.",
+  why:"Força 2 vezes por semana melhora a economia de corrida (gasta menos energia no mesmo ritmo) e reduz lesão. Exercício com tempo passa sozinho. Exercício com repetições: faça e toque em Feito.",
+  plan:{
+   warm:[["Polichinelo leve","1 minuto",60,"Ritmo solto, só para esquentar."],["Agachamento sem peso","10 repetições",0,"Desça devagar, joelhos na direção dos pés."],["Ponte de glúteo","10 repetições",0,"Deitado, pés no chão. Suba o quadril e segure 1 segundo."],["Elevação de panturrilha","10 repetições",0,"Em pé, suba na ponta dos pés e desça devagar."]],
+   circuit:[["Agachamento ou afundo","10 por perna",0,"Tronco firme. Desça controlando, suba firme."],["Levantamento terra numa perna","8 por perna",0,"Incline o tronco à frente com a perna de trás subindo. Costas retas. Apoie a mão na parede se precisar."],["Flexão de braço","10 a 15",0,"Corpo em linha reta. Se ficar pesado, apoie os joelhos."],["Panturrilha numa perna no degrau","12 por perna",0,"Calcanhar desce abaixo do degrau, sobe até a ponta. Desce em 3 segundos."],["Prancha","30 a 40 segundos",40,"Corpo em linha, barriga firme, respire normal. Pode tocar Feito aos 30 s."],["Elevação do arco do pé","10 vezes, segurando 5 s",0,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."]],
+   rounds:3,rest:60,
+   cool:[["Alongar panturrilha","1 minuto cada perna",120,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 1 minuto."],["Alongar quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 1 minuto."],["Respiração lenta","1 minuto",60,"Inspira 4 segundos pelo nariz. Solta 6 segundos devagar."]]}},
+ forcaB:{name:"Força B",dows:[3],kind:"str",dur:"30 a 35 min",ev:["good","Evidência boa"],
+  desc:"Uma perna de cada vez, pés e quadril. Inclui exercícios para o pé plano.",
+  why:"Correr é saltar numa perna só, por isso o treino unilateral. O pé curto fortalece o arco do pé. Ele ajuda no pé plano, mas a evidência é moderada. Dor no pé ou na canela que persiste: procure avaliação.",
+  ex:[["Subida no banco",3,"8 cada perna",90,"Suba com a força da perna da frente, sem dar impulso com a de trás."],
+      ["Ponte de glúteo numa perna",3,"10 cada",60,"Quadril alinhado no alto. Segure 1 segundo."],
+      ["Panturrilha com joelho dobrado",3,"15",60,"Sentado com peso nos joelhos, ou em pé com os joelhos levemente dobrados. Trabalha o sóleo."],
+      ["Pé curto (arco do pé)",3,"10 × 5 s",45,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."],
+      ["Prancha lateral",3,"30 s cada lado",45,"Quadril alto, corpo em linha."],
+      ["Remada curvada",3,"10",60,"Tronco inclinado, costas retas. Puxe o halter até a costela."]]},
+ mobi:{name:"Mobilidade",dows:[6],kind:"str",dur:"15 min",ev:["mid","Evidência moderada"],
+  desc:"Sábado leve antes do treinamento. Solta quadril, panturrilha e pés.",
+  why:"Mobilidade ajuda a sentir o corpo mais solto. A evidência de que previne lesão é fraca. O valor maior é ser um dia de recuperação ativa.",
+  ex:[["Quadril 90/90",2,"8 trocas",30,"Sentado, uma perna à frente e outra ao lado, as duas dobradas em 90 graus. Gire de um lado ao outro."],
+      ["Flexor do quadril ajoelhado",2,"45 s cada",30,"Joelho no chão, contraia o glúteo e leve o quadril à frente."],
+      ["Panturrilha na parede",2,"45 s cada",30,"Calcanhar no chão, perna de trás reta. Depois com o joelho dobrado."],
+      ["Gato e camelo",2,"10",30,"De quatro apoios, arredonde e arqueie as costas, devagar com a respiração."],
+      ["Bolinha na sola do pé",1,"1 min cada",15,"Role uma bolinha sob o arco do pé, pressão confortável."]]}
+};
+const RORDER=["tiros","leve","longao","forcaA","forcaB","mobi"];
+function renderRunList(){
+ const dow=new Date().getDay(),el=$("#runList");el.innerHTML="";
+ const ids=[...RORDER].sort((a,b)=>(R[b].dows.includes(dow))-(R[a].dows.includes(dow)));
+ ids.forEach(id=>{const t=R[id],hoje=t.dows.includes(dow);const b=document.createElement("button");b.className="card";
+  b.innerHTML=`<h3>${t.name}</h3><span class="go">${t.dur} →</span><p class="desc">${t.desc}</p>
+  <div class="meta"><span class="day">${hoje?"HOJE":t.dows.map(d=>DIAS[d]).join(" · ")}</span><span class="pill ev-${t.ev[0]}">${t.ev[1]}</span></div>`;
+  b.onclick=()=>openTraining(id);el.appendChild(b)});
+}
+renderRunList();
+const optVoz=$("#optVoz");optVoz.checked=store.get("pz-voz",true);optVoz.onchange=()=>store.set("pz-voz",optVoz.checked);
+
+let ptVoice=null;
+function pickVoice(){try{const v=speechSynthesis.getVoices();ptVoice=v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null}catch(e){}}
+try{pickVoice();speechSynthesis.onvoiceschanged=pickVoice}catch(e){}
+function say(text){
+ if(!optVoz.checked)return;
+ try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="pt-BR";if(ptVoice)u.voice=ptVoice;u.rate=1.02;speechSynthesis.speak(u)}catch(e){}
+}
+
+function openTraining(id){
+ const t=R[id];show();$("#sTitle").textContent=t.name;
+ let pick=t.levels?store.get("pz-nivel",0):t.def;
+ const choices=t.levels?t.levels.map((l,i)=>[i,l[0]]):t.mins?t.mins.map(m=>[m,m+" min"]):null;
+ stage.innerHTML=`<div class="setup">
+  <span class="pill ev-${t.ev[0]}" style="align-self:flex-start">${t.ev[1]}</span>
+  <p class="why">${t.why}</p>
+  ${t.extra?`<div class="alert">${t.extra}</div>`:""}
+  ${choices?`<div><p class="muted" style="margin-bottom:8px">${t.levels?"Nível":t.minsLabel||"Duração"}</p><div class="choice" id="choice"></div></div>`:""}
+  ${t.levels?`<p class="muted" style="font-size:14px">Antes: 12 min de trote leve. Depois: 10 min leve para soltar.</p>`:""}
+  ${t.kind==="run"?`<p class="muted" style="font-size:13px">Deixe a tela ligada. Se ela bloquear, o tempo continua contando, mas a voz pode falhar.</p>`:""}
+ </div>`;
+ if(choices){const c=$("#choice");choices.forEach(([v,lab])=>{const b=document.createElement("button");b.textContent=lab;b.setAttribute("aria-pressed",v===pick);
+  b.onclick=()=>{pick=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};c.appendChild(b)})}
+ bottom.innerHTML=`<span class="clock">${t.dur}</span><button class="btn primary" id="go">Começar</button>`;
+ $("#go").onclick=()=>{wake(true);if(t.levels)store.set("pz-nivel",pick);t.kind==="run"?runTraining(id,pick):t.kind==="guide"?guideTraining(id):strTraining(id)};
+}
+
+function buildSegs(id,pick){
+ if(id==="tiros"){const [lab,n,on,off]=R.tiros.levels[pick];const s=[{l:"Aquecimento leve",s:720,k:"leve"}];
+  for(let i=0;i<n;i++){s.push({l:`Tiro ${i+1} de ${n}`,s:on,k:"forte"});if(i<n-1)s.push({l:"Trote",s:off,k:"trote"})}
+  s.push({l:"Desaquecimento leve",s:600,k:"leve"});return s}
+ if(id==="bike"){const s=[{l:"Giro leve",s:900,k:"leve",say:"Giro leve, quinze minutos. Dá para conversar."}];
+  for(let i=0;i<5;i++){s.push({l:`Forte ${i+1} de 5`,s:180,k:"forte",say:i===4?"Último forte. Três minutos. Firme, mas controlado.":`Forte ${i+1} de 5. Três minutos. Só frases curtas.`});
+   s.push({l:i<4?"Bem leve":"Bem leve · acabaram os fortes",s:180,k:"trote",say:i<4?"Bem leve. Pedal solto. Um gole de água.":"Acabaram os fortes. Bem leve, respira."})}
+  s.push({l:"Leve para terminar",s:pick*60,k:"leve",say:"Leve para terminar. Continue girando, não pare de repente."});return s}
+ return [{l:id==="longao"?"Longão leve":"Corrida leve",s:pick*60,k:"leve"}];
+}
+const SAY={forte:"Acelera. Esforço 8. Só duas ou três palavras.",trote:"Trote. Bem leve, recupera.",leve:"Leve. Você precisa conseguir conversar."};
+
+function runTraining(id,pick){
+ const t=R[id],segs=buildSegs(id,pick),total=segs.reduce((a,s)=>a+s.s,0);
+ const label=t.levels?t.levels[pick][0]:id==="bike"?`5 × 3 min · final ${pick} min`:pick+" min";
+ stage.innerHTML=`<div class="seg" id="seg"></div><div class="big" id="big">0:00</div><p class="nextup" id="nextup"></p>
+  ${segs.length>1?`<div class="blocks" id="blocks">${segs.map(s=>`<span class="${s.k==="forte"?"f":""}" style="flex:${s.s}"></span>`).join("")}</div>`:""}
+  <div class="bar"><i id="bar"></i></div><p class="clock" id="tot"></p>`;
+ bottom.innerHTML=`<button class="btn" id="pause">Pausar</button><button class="btn primary" id="end">Encerrar</button>`;
+ let t0=performance.now(),pausedAt=0,pausedTot=0,lastI=-1,said=new Set();
+ const elapsed=()=>((pausedAt||performance.now())-t0-pausedTot)/1000;
+ $("#pause").onclick=()=>{if(pausedAt){pausedTot+=performance.now()-pausedAt;pausedAt=0;$("#pause").textContent="Pausar";say("Continuando.")}else{pausedAt=performance.now();$("#pause").textContent="Continuar";say("Pausado.")}};
+ $("#end").onclick=()=>endRun(false);
+ function endRun(done){clearInterval(tick);wake(false);const el=elapsed();
+  say(done?"Treino concluído. Muito bem. Agora registre como foi.":"Treino encerrado.");
+  openLog({tipo:t.name,detalhe:label,minutos:Math.round(el/60),completo:done})}
+ say(segs[0].say||`${t.name}. ${segs[0].l}. ${SAY[segs[0].k]}`);
+ tick=setInterval(()=>{
+  const el=elapsed();if(el>=total)return endRun(true);
+  const key=(k)=>{if(said.has(k))return false;said.add(k);return true};
+  let acc=0,i=0;while(el>=acc+segs[i].s){acc+=segs[i].s;i++}
+  const sg=segs[i],left=acc+sg.s-el;
+  if(id==="bike"&&sg.k==="forte"&&left<=60.5&&left>59&&key(i+"-60"))say("Falta um minuto.");
+  if(i!==lastI){if(lastI>=0){say(sg.say||`${sg.l}. ${SAY[sg.k]}`);cue(sg.k==="forte"?1:0)}lastI=i;
+   $("#seg").textContent=sg.l;$("#seg").className="seg "+sg.k;
+   const nx=segs[i+1];$("#nextup").textContent=nx?`Depois: ${nx.l.toLowerCase()} · ${fmt(nx.s)}`:"Última parte";
+   const bl=$("#blocks");if(bl)[...bl.children].forEach((b,j)=>{b.classList.toggle("now",j===i);b.classList.toggle("past",j<i)})}
+  if(sg.k!=="leve"&&left<=30.5&&left>29&&sg.s>45&&key(i+"-30"))say("Trinta segundos.");
+  if(sg.k!=="leve"&&left<=3.2&&key(i+"-3"))cue(2);
+  if(segs.length===1){const m=Math.floor(el/60),every=id==="longao"?15:10;
+   if(m>0&&m%every===0&&key("m"+m)){let s=`${m} minutos.`;if(id==="longao"&&m>=45)s+=" Hora de um gole de água.";s+=" Teste da fala: consegue falar uma frase inteira?";say(s)}
+   if(left<=60.5&&left>59&&key("1min"))say("Falta um minuto.")}
+  $("#big").textContent=fmt(left);$("#bar").style.width=(el/total*100)+"%";
+  $("#tot").textContent=`${fmt(el)} de ${fmt(total)}${pausedAt?" · pausado":""}`;
+ },250);
+}
+
+function guideTraining(id){
+ const t=R[id],P=t.plan,steps=[];
+ P.warm.forEach(e=>steps.push({ph:"Aquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}));
+ for(let r=1;r<=P.rounds;r++){P.circuit.forEach(e=>steps.push({ph:`Volta ${r} de ${P.rounds}`,n:e[0],tg:e[1],s:e[2],tip:e[3]}));
+  if(r<P.rounds)steps.push({ph:"Descanso",n:"Descanso",tg:"1 minuto entre voltas",s:P.rest,tip:"Beba um gole de água. Respire devagar.",rest:true})}
+ P.cool.forEach(e=>steps.push({ph:"Desaquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}));
+ stage.innerHTML=`<span class="eyebrow" id="gPh"></span><div class="seg" id="gN"></div><p class="nextup" id="gTg" style="font-size:17px;color:var(--fg)"></p>
+  <div class="big" id="big">0:00</div><p class="sub" id="gTip"></p><p class="nextup" id="nextup"></p>
+  <div class="blocks" id="blocks">${steps.map(x=>`<span class="${x.rest?"":x.s?"f":""}"></span>`).join("")}</div><p class="clock" id="tot"></p>`;
+ bottom.innerHTML=`<button class="btn" id="gBack">Voltar</button><button class="btn" id="pause">Pausar</button><button class="btn primary" id="gDone">Feito</button>`;
+ const T0=performance.now();let i=0,stepStart=performance.now(),pausedAt=0,said=false;
+ const now=()=>pausedAt||performance.now();
+ function go(k){if(k<0)k=0;if(k>=steps.length)return end(true);i=k;stepStart=performance.now();said=false;if(pausedAt)pausedAt=stepStart;
+  const x=steps[i];$("#gPh").textContent=x.ph;$("#gN").textContent=x.n;$("#gN").className="seg"+(x.rest?"":" forte");$("#gTg").textContent=x.tg;$("#gTip").textContent=x.tip;
+  const nx=steps[i+1];$("#nextup").textContent=nx?`Depois: ${nx.n} · ${nx.tg}`:"Último exercício";
+  [...$("#blocks").children].forEach((b,j)=>{b.classList.toggle("now",j===i);b.classList.toggle("past",j<i)});
+  $("#gDone").textContent=x.rest?"Pular descanso":x.s?"Feito":"Feito";
+  say(`${x.ph==="Aquecimento"&&i===0?"Aquecimento. ":""}${x.rest?"Descanso, um minuto.":x.n+". "+x.tg+"."}`);cue(1)}
+ function end(done){clearInterval(tick);wake(false);say(done?"Treino concluído. Muito bem.":"Treino encerrado.");
+  openLog({tipo:t.name,detalhe:`guiado · ${Math.min(i+(done?1:0),steps.length)} de ${steps.length} etapas`,minutos:Math.round((performance.now()-T0)/60000),completo:done})}
+ $("#gDone").onclick=()=>go(i+1);$("#gBack").onclick=()=>go(i-1);
+ $("#pause").onclick=()=>{if(pausedAt){const d=performance.now()-pausedAt;stepStart+=d;pausedAt=0;$("#pause").textContent="Pausar"}else{pausedAt=performance.now();$("#pause").textContent="Continuar"}};
+ const ex=document.createElement("button");ex.className="btn ghost";ex.textContent="Encerrar";ex.onclick=()=>end(false);
+ clearInterval(tick);go(0);
+ tick=setInterval(()=>{const x=steps[i],el=(now()-stepStart)/1000;
+  if(x.s){const left=x.s-el;
+   if(x.s>=120&&!said&&el>=x.s/2){said=true;say("Troca de lado.")}
+   if(left<=0)return go(i+1);$("#big").textContent=fmt(left)}
+  else $("#big").textContent=fmt(el);
+  $("#tot").textContent=`Etapa ${i+1} de ${steps.length} · total ${fmt((performance.now()-T0)/1000)}${pausedAt?" · pausado":""}`},250);
+}
+
+function strTraining(id){
+ const t=R[id];const done=t.ex.map(e=>Array(e[1]).fill(false));
+ stage.style.justifyContent="flex-start";
+ stage.innerHTML=`<div class="ex-list" id="exList">${t.ex.map((e,i)=>`<div class="ex">
+  <div class="ex-head"><b>${e[0]}</b><span>${e[1]} × ${e[2]}</span></div><p>${e[4]}</p>
+  <div class="sets">${Array.from({length:e[1]},(_,j)=>`<button data-i="${i}" data-j="${j}" aria-label="Série ${j+1} de ${e[0]}">${j+1}</button>`).join("")}</div></div>`).join("")}
+  <div class="rest" id="rest" hidden><span id="restTxt"></span><button class="btn ghost" id="restSkip">Pular</button></div></div>`;
+ bottom.innerHTML=`<span class="clock" id="strCount">0 de ${done.flat().length} séries</span><button class="btn primary" id="end">Terminar</button>`;
+ const t0=performance.now();let restEnd=0;
+ const upd=()=>{$("#strCount").textContent=`${done.flat().filter(Boolean).length} de ${done.flat().length} séries`};
+ $("#exList").onclick=e=>{const b=e.target.closest(".sets button");if(!b)return;const i=+b.dataset.i,j=+b.dataset.j;
+  done[i][j]=!done[i][j];b.classList.toggle("on",done[i][j]);upd();
+  if(done[i][j]){const r=t.ex[i][3];restEnd=performance.now()+r*1000;$("#rest").hidden=false;say(`Descanso. ${r} segundos.`)}};
+ $("#restSkip").onclick=()=>{restEnd=0;$("#rest").hidden=true};
+ clearInterval(tick);
+ tick=setInterval(()=>{if(!restEnd)return;const l=(restEnd-performance.now())/1000;
+  if(l<=0){restEnd=0;$("#rest").hidden=true;cue(1);say("Descanso acabou. Próxima série.");return}
+  $("#restTxt").textContent="Descanso: "+fmt(l)},250);
+ $("#end").onclick=()=>{clearInterval(tick);wake(false);stage.style.justifyContent="";
+  const n=done.flat().filter(Boolean).length,tot=done.flat().length;
+  openLog({tipo:t.name,detalhe:`${n} de ${tot} séries`,minutos:Math.round((performance.now()-t0)/60000),completo:n===tot})};
+}
+
+/* ================= REGISTRO ================= */
+let db=null,logs=[];
+function openLog(base){
+ show();$("#sTitle").textContent="Como foi?";stage.style.justifyContent="flex-start";
+ const last=logs[0]||{};
+ stage.innerHTML=`<form class="log" id="logForm">
+  <p class="muted">${base.tipo} · ${base.detalhe} · ${base.minutos} min${base.completo?"":" · parcial"}</p>
+  <div class="field"><label for="f-rpe">Esforço do treino (0 a 10)</label>
+   <div class="rpe"><input type="range" id="f-rpe" min="0" max="10" step="1" value="${base.tipo==="Tiros"?8:5}"><output id="o-rpe"></output></div>
+   <small>3 a 4: conversa fácil. 6: frases curtas. 8: duas ou três palavras. 10: limite.</small></div>
+  <div class="field"><label for="f-sente">Como se sentiu durante o treino?</label>
+   <textarea id="f-sente" placeholder="Pernas pesadas no começo, soltou depois do 2º tiro..."></textarea></div>
+  <div class="field"><label for="f-sono">Horas de sono na última noite</label><input type="number" id="f-sono" inputmode="decimal" step="0.5" min="0" max="14" placeholder="ex.: 6.5"></div>
+  <div class="field"><label for="f-fc">Batimentos ao acordar (opcional)</label><input type="number" id="f-fc" inputmode="numeric" min="30" max="120" placeholder="${last.fcRepouso||"ex.: 52"}">
+   <small>Deitado, antes de levantar. Pelo relógio, ou conte 30 segundos e multiplique por 2.</small></div>
+  <div class="field"><label for="f-dor">Alguma dor?</label><select id="f-dor">
+   <option value="nenhuma">Nenhuma</option><option value="leve-sumiu">Leve, sumiu no treino</option><option value="leve-ficou">Leve, continua depois</option><option value="forte">Forte, ou mudou meu jeito de correr</option></select></div>
+  <div class="field" id="f-onde-w" hidden><label for="f-onde">Onde?</label><input type="text" id="f-onde" placeholder="ex.: canela direita"></div>
+  <p class="muted" id="saveMsg" style="font-size:13px"></p>
+ </form>`;
+ const rpe=$("#f-rpe"),o=$("#o-rpe");o.textContent=rpe.value;rpe.oninput=()=>o.textContent=rpe.value;
+ $("#f-dor").onchange=e=>{$("#f-onde-w").hidden=e.target.value==="nenhuma"};
+ bottom.innerHTML=`<button class="btn" id="skip">Pular</button><button class="btn primary" id="save">Salvar</button>`;
+ $("#skip").onclick=()=>{stage.style.justifyContent="";closeSession()};
+ $("#save").onclick=async()=>{
+  const num=v=>v===""?null:Number(v);
+  const rec={ts:Date.now(),data:new Date().toLocaleDateString("pt-BR"),diaSemana:DIAS[new Date().getDay()],...base,
+   esforco:+rpe.value,sentiu:$("#f-sente").value.trim(),sonoHoras:num($("#f-sono").value),fcRepouso:num($("#f-fc").value),
+   dor:$("#f-dor").value,dorOnde:$("#f-onde").value.trim()};
+  $("#save").disabled=true;$("#saveMsg").textContent="Salvando…";
+  const ok=await saveLog(rec);
+  if(!ok)$("#saveMsg").textContent="Salvo só neste celular.";
+  stage.style.justifyContent="";closeSession();tab("registro");
+ };
+}
+async function saveLog(rec){
+ const id="t"+rec.ts;
+ if(db){try{await db.collection("treinos").doc(id).set(rec);return true}catch(e){}}
+ const loc=store.get("pz-logs",[]);loc.unshift(rec);store.set("pz-logs",loc.slice(0,60));if(!db)renderLogs(loc,false);return false;
+}
+const DOR={"nenhuma":"","leve-sumiu":"dor leve, sumiu","leve-ficou":"dor leve, continua","forte":"dor forte"};
+function renderLogs(list,cloud){
+ logs=list;
+ $("#logStatus").textContent=cloud?"Salvo na nuvem. Eu consigo ler e ajustar com você.":"Salvo neste celular (versão offline).";
+ const el=$("#entries");el.innerHTML="";
+ if(!list.length){el.innerHTML=`<p class="muted" style="padding:12px 0">Nenhum treino registrado ainda. Ao terminar um treino, a tela de registro abre sozinha. Também dá para tocar em Registrar.</p>`}
+ list.slice(0,20).forEach(r=>{const d=document.createElement("div");d.className="entry";
+  d.innerHTML=`<div class="entry-top"><b></b><span></span></div><div class="chips"></div><p></p>`;
+  d.querySelector("b").textContent=`${r.tipo} · ${r.detalhe||""}`;
+  d.querySelector(".entry-top span").textContent=`${r.diaSemana||""} ${r.data||""}`;
+  const ch=d.querySelector(".chips");const add=(t,c)=>{const s=document.createElement("span");s.textContent=t;if(c)s.className=c;ch.appendChild(s)};
+  add(`esforço ${r.esforco}`);if(r.minutos!=null)add(`${r.minutos} min`);if(r.sonoHoras!=null)add(`sono ${r.sonoHoras}h`);
+  if(r.fcRepouso)add(`acordou ${r.fcRepouso} bpm`);if(DOR[r.dor])add(DOR[r.dor]+(r.dorOnde?": "+r.dorOnde:""),"pain");
+  d.querySelector("p").textContent=r.sentiu||"";el.appendChild(d)});
+ renderBodyAlert();
+}
+function renderBodyAlert(){
+ const el=$("#bodyAlert");el.innerHTML="";const r=logs[0];if(!r)return;const msgs=[];
+ const prev=logs.slice(1,15).map(x=>x.fcRepouso).filter(Boolean);
+ if(r.fcRepouso&&prev.length>=3){const m=prev.reduce((a,b)=>a+b,0)/prev.length;
+  if(r.fcRepouso>=m+5)msgs.push(`Seus batimentos ao acordar estavam ${Math.round(r.fcRepouso-m)} acima do seu normal. Sinal de cansaço acumulado: troque os tiros por corrida leve hoje.`)}
+ if(r.sonoHoras!=null&&r.sonoHoras<6)msgs.push("Dormiu menos de 6 horas no último registro. Prefira treino leve e curto hoje.");
+ if(r.dor==="forte"||r.dor==="leve-ficou")msgs.push("Você registrou dor que continua. Se repetir no próximo treino, procure avaliação antes de forçar.");
+ if(msgs.length)el.innerHTML=`<div class="alert"><b>Atenção</b><br>${msgs.join("<br>")}</div>`;
+}
+$("#bikeGo").onclick=()=>openTraining("bike");
+$("#atmGo").onclick=()=>{show();$("#sTitle").textContent=T.atm.name;wake(true);runSteps(T.atm)};
+$("#atmTcc").onclick=()=>{show();$("#sTitle").textContent=T.atmTcc.name;wake(true);runSteps(T.atmTcc)};
+$("#newLog").onclick=()=>openLog({tipo:"Treino",detalhe:"registro manual",minutos:0,completo:true});
+
+document.querySelectorAll(".bk-ck").forEach(c=>{const k="pz-bk-"+todayKey()+"-"+c.id;c.checked=store.get(k,false);c.onchange=()=>store.set(k,c.checked)});
+renderLogs(store.get("pz-logs",[]),false);
+$("#logStatus").textContent="Conectando…";
+(async()=>{
+ const timer=setTimeout(()=>{if(!db)renderLogs(store.get("pz-logs",[]),false)},10000);
+ try{db=await window.claude?.use?.("db")}catch(e){db=null}
+ clearTimeout(timer);
+ if(!db){renderLogs(store.get("pz-logs",[]),false);return}
+ db.collection("treinos").orderBy("ts","desc").limit(40).onSnapshot(s=>renderLogs(s.docs.map(d=>d.data()),true),()=>renderLogs(store.get("pz-logs",[]),false));
+})();
+</script>
+<script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
+
+
+</body></html>
