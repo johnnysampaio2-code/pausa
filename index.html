@@ -295,6 +295,16 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
 
   <div class="panel" id="p-treinos" hidden>
     <div id="bodyAlert"></div>
+    <section class="bike-start" aria-label="Antes e depois da corrida">
+      <div class="today-top"><h2>Antes e depois da corrida</h2></div>
+      <div class="steps">
+        <div><b>Antes</b><span><strong>Quadril, gira para dentro e para fora:</strong> 20 vezes cada lado.</span></div>
+        <div class="hard"><b>Depois</b><span><strong>Lateral do quadril:</strong> 2 × 30 s cada lado.<br><strong>Coluna + lateral do tronco:</strong> pernas caem para um lado, 2 × 30 s cada lado.</span></div>
+      </div>
+      <button class="btn primary" id="preGo">Antes da corrida · ≈ 2 min</button>
+      <button class="btn" id="posGo">Depois da corrida · ≈ 4 min</button>
+      <p class="muted" style="font-size:13px">Alongar é para sentir um puxar leve, nunca dor. Dor que não passa ou que muda seu jeito de correr: procure avaliação.</p>
+    </section>
     <section class="list" id="runList" aria-label="Treinos"></section>
     <div class="opts"><label><input type="checkbox" id="optVoz" checked> Voz falando as trocas</label></div>
     <p class="note">Esforço em escala de 0 a 10. Leve (3 a 4): você conversa em frases inteiras. Forte (8): fala só 2 ou 3 palavras. Dor que muda seu jeito de correr, ou que volta em 2 treinos seguidos: pare e procure avaliação.</p>
@@ -733,6 +743,24 @@ const R={
       ["Pé curto (arco do pé)",3,"10 × 5 s",45,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."],
       ["Prancha lateral",3,"30 s cada lado",45,"Quadril alto, corpo em linha."],
       ["Remada curvada",3,"10",60,"Tronco inclinado, costas retas. Puxe o halter até a costela."]]},
+ pre:{name:"Antes da corrida",dows:[],kind:"guide",noLog:true,dur:"≈ 2 min",ev:["mid","Evidência moderada"],
+  desc:"Mobilidade de quadril antes de correr.",
+  why:"Movimento ativo antes de correr aquece a articulação e deixa a passada mais solta. Ajuda a se sentir pronto. Que previna lesão, a prova ainda é fraca. Conte as repetições e toque em Feito.",
+  plan:{steps:[
+   ["Quadril: lado direito","20 vezes, alternando",0,"Sentado no chão, mãos apoiadas atrás, joelhos dobrados e pés mais afastados que o quadril. Deixe os dois joelhos caírem para a direita: um gira para dentro, o outro para fora. Volte ao centro. Devagar, sem forçar.","Antes"],
+   ["Quadril: lado esquerdo","20 vezes, alternando",0,"Agora os dois joelhos caem para a esquerda e voltam. Mesmo ritmo. Se preferir, alterne direita e esquerda até somar 20 de cada lado.","Antes"]]}},
+ pos:{name:"Depois da corrida",dows:[],kind:"guide",noLog:true,dur:"≈ 4 min",ev:["weak","Evidência fraca"],
+  desc:"Alongamento de quadril e coluna depois de correr.",
+  why:"Alongar depois de correr dá sensação de corpo solto e ajuda a desacelerar. Os estudos mostram efeito pequeno na dor muscular do dia seguinte e não mostram proteção clara contra lesão. Vale pelo conforto. O tempo corre sozinho e a voz avisa a troca.",
+  plan:{steps:[
+   ["Lateral do quadril: direito","1ª vez · 30 segundos",30,"Sentado: perna esquerda esticada, cruze o pé direito por cima e abrace o joelho direito, puxando para o ombro esquerdo. Deitado puxa mais: de costas, cruze o tornozelo direito sobre o joelho esquerdo e puxe a coxa esquerda para o peito.","Depois"],
+   ["Lateral do quadril: esquerdo","1ª vez · 30 segundos",30,"Troque: agora alonga o lado esquerdo. Puxar leve, respiração solta.","Depois"],
+   ["Lateral do quadril: direito","2ª vez · 30 segundos",30,"De novo o lado direito. Tente ir um pouco mais fundo, sem dor.","Depois"],
+   ["Lateral do quadril: esquerdo","2ª vez · 30 segundos",30,"De novo o lado esquerdo.","Depois"],
+   ["Coluna: pernas para a direita","1ª vez · 30 segundos",30,"Deitado de costas, braços abertos. Joelhos dobrados e juntos. Deixe as duas pernas caírem para a direita. Ombros no chão. Sinta a lateral do tronco abrir. Solte o ar devagar.","Depois"],
+   ["Coluna: pernas para a esquerda","1ª vez · 30 segundos",30,"Volte devagar ao centro e deixe as pernas caírem para a esquerda.","Depois"],
+   ["Coluna: pernas para a direita","2ª vez · 30 segundos",30,"De novo para a direita. Pode virar a cabeça para o lado oposto.","Depois"],
+   ["Coluna: pernas para a esquerda","2ª vez · 30 segundos",30,"De novo para a esquerda. Respire devagar.","Depois"]]}},
  mobi:{name:"Mobilidade",dows:[6],kind:"str",dur:"15 min",ev:["mid","Evidência moderada"],
   desc:"Sábado leve antes do treinamento. Solta quadril, panturrilha e pés.",
   why:"Mobilidade ajuda a sentir o corpo mais solto. A evidência de que previne lesão é fraca. O valor maior é ser um dia de recuperação ativa.",
@@ -752,6 +780,7 @@ function renderRunList(){
   b.onclick=()=>openTraining(id);el.appendChild(b)});
 }
 renderRunList();
+$("#preGo").onclick=()=>openTraining("pre");$("#posGo").onclick=()=>openTraining("pos");
 const optVoz=$("#optVoz");optVoz.checked=store.get("pz-voz",true);optVoz.onchange=()=>store.set("pz-voz",optVoz.checked);
 
 let ptVoice=null;
@@ -829,10 +858,11 @@ function runTraining(id,pick){
 
 function guideTraining(id){
  const t=R[id],P=t.plan,steps=[];
- P.warm.forEach(e=>steps.push({ph:"Aquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}));
+ if(P.steps)P.steps.forEach(e=>steps.push({ph:e[4],n:e[0],tg:e[1],s:e[2],tip:e[3]}));
+ else{P.warm.forEach(e=>steps.push({ph:"Aquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}));
  for(let r=1;r<=P.rounds;r++){P.circuit.forEach(e=>steps.push({ph:`Volta ${r} de ${P.rounds}`,n:e[0],tg:e[1],s:e[2],tip:e[3]}));
   if(r<P.rounds)steps.push({ph:"Descanso",n:"Descanso",tg:"1 minuto entre voltas",s:P.rest,tip:"Beba um gole de água. Respire devagar.",rest:true})}
- P.cool.forEach(e=>steps.push({ph:"Desaquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}));
+ P.cool.forEach(e=>steps.push({ph:"Desaquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}))}
  stage.innerHTML=`<span class="eyebrow" id="gPh"></span><div class="seg" id="gN"></div><p class="nextup" id="gTg" style="font-size:17px;color:var(--fg)"></p>
   <div class="big" id="big">0:00</div><p class="sub" id="gTip"></p><p class="nextup" id="nextup"></p>
   <div class="blocks" id="blocks">${steps.map(x=>`<span class="${x.rest?"":x.s?"f":""}"></span>`).join("")}</div><p class="clock" id="tot"></p>`;
@@ -845,7 +875,9 @@ function guideTraining(id){
   [...$("#blocks").children].forEach((b,j)=>{b.classList.toggle("now",j===i);b.classList.toggle("past",j<i)});
   $("#gDone").textContent=x.rest?"Pular descanso":x.s?"Feito":"Feito";
   say(`${x.ph==="Aquecimento"&&i===0?"Aquecimento. ":""}${x.rest?"Descanso, um minuto.":x.n+". "+x.tg+"."}`);cue(1)}
- function end(done){clearInterval(tick);wake(false);say(done?"Treino concluído. Muito bem.":"Treino encerrado.");
+ function end(done){clearInterval(tick);wake(false);
+  if(t.noLog){say(done?(id==="pre"?"Pronto. Boa corrida.":"Pronto. Bom descanso."):"Encerrado.");return closeSession()}
+  say(done?"Treino concluído. Muito bem.":"Treino encerrado.");
   openLog({tipo:t.name,detalhe:`guiado · ${Math.min(i+(done?1:0),steps.length)} de ${steps.length} etapas`,minutos:Math.round((performance.now()-T0)/60000),completo:done})}
  $("#gDone").onclick=()=>go(i+1);$("#gBack").onclick=()=>go(i-1);
  $("#pause").onclick=()=>{if(pausedAt){const d=performance.now()-pausedAt;stepStart+=d;pausedAt=0;$("#pause").textContent="Pausar"}else{pausedAt=performance.now();$("#pause").textContent="Continuar"}};
