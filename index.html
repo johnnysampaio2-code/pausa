@@ -78,7 +78,7 @@ header{display:flex;flex-direction:column;gap:6px}
 .ref{font-size:13px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){.orb{transition:none}}
 .tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
-.tabs button{flex:1;min-width:0;font:inherit;font-weight:600;font-size:13px;padding:9px 4px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer}
+.tabs button{flex:1;min-width:0;font:inherit;font-weight:600;font-size:12.5px;padding:9px 2px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--surface2);color:var(--fg)}
 .panel{display:flex;flex-direction:column;gap:22px}
 .day{font-family:var(--f-mono);font-size:12px;color:var(--accent);letter-spacing:.04em}
@@ -157,6 +157,9 @@ details.fold[open] summary span{transform:rotate(90deg)}
 .ck{display:flex;gap:10px;align-items:flex-start;font-size:14px}
 .ck input{accent-color:var(--accent);width:18px;height:18px;flex:0 0 auto;margin-top:2px}
 blockquote.ps{margin:0;font-family:var(--f-display);font-size:17px;line-height:1.45}
+.session.dark{background:#000}
+.session.dark .s-title,.session.dark .btn{color:#6d6258;border-color:#2a231d}
+.nidra-line{font-family:var(--f-display);font-size:21px;line-height:1.5;color:#8c7f71;max-width:28ch;min-height:4.5em}
 blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;font-size:12px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase;margin-top:6px}
 </style>
 
@@ -172,6 +175,7 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
     <button role="tab" id="t-treinos" aria-selected="false">Treinos</button>
     <button role="tab" id="t-bike" aria-selected="false">Bike</button>
     <button role="tab" id="t-atm" aria-selected="false">ATM</button>
+    <button role="tab" id="t-nidra" aria-selected="false">Nidra</button>
     <button role="tab" id="t-registro" aria-selected="false">Registro</button>
   </nav>
 
@@ -307,7 +311,7 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
     </section>
     <section class="list" id="runList" aria-label="Treinos"></section>
     <div class="opts"><label><input type="checkbox" id="optVoz" checked> Voz falando as trocas</label></div>
-    <p class="note">Esforço em escala de 0 a 10. Leve (3 a 4): você conversa em frases inteiras. Forte (8): fala só 2 ou 3 palavras. Dor que muda seu jeito de correr, ou que volta em 2 treinos seguidos: pare e procure avaliação.</p>
+    <p class="note"><b style="color:var(--fg)">Pouco tempo?</b> Ao abrir um treino, toque em "Quanto tempo você tem?" e escolha a versão curta. O app corta o meio do treino e mantém o aquecimento e o final leve.<br><br>Esforço em escala de 0 a 10. Leve (3 a 4): você conversa em frases inteiras. Forte (8): fala só 2 ou 3 palavras. Dor que muda seu jeito de correr, ou que volta em 2 treinos seguidos: pare e procure avaliação.</p>
   </div>
 
   <div class="panel" id="p-bike" hidden>
@@ -323,6 +327,7 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
       <label class="ck"><input type="checkbox" class="bk-ck" id="bk3"> Ventilador ligado. Na bike parada não tem vento e o corpo esquenta rápido.</label>
       <label class="ck"><input type="checkbox" class="bk-ck" id="bk4"> Dormi bem e o coração ao acordar está no normal.</label>
       <button class="btn primary" id="bikeGo">Começar com timer e voz</button>
+      <p class="muted" style="font-size:13px"><b style="color:var(--fg)">Pouco tempo?</b> Na próxima tela escolha 20 ou 30 min. O treino encolhe, mas mantém o giro leve no começo e no fim.</p>
       <p class="muted" style="font-size:13px">Se o 5º forte parecer impossível, você pegou forte demais. Na próxima, alivie um pouco. No fim, o registro abre sozinho.</p>
     </section>
 
@@ -444,6 +449,63 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
     </details>
   </div>
 
+  <div class="panel" id="p-nidra" hidden>
+    <section class="bike-start" aria-label="Yoga nidra">
+      <div class="today-top"><h2>Antes de dormir</h2><span class="count" style="font-size:15px" id="nidraMinN">≈ 18 min</span></div>
+      <p class="muted" style="font-size:14px">Deitado, luz apagada, olhos fechados. Uma voz leva sua atenção pelo corpo, pela respiração e por um Salmo, até o sono. No fim ela não te acorda: só silencia.</p>
+      <button class="btn primary" id="nidraNoite">Começar na cama</button>
+      <button class="btn" id="nidraDia">Pausa profunda de dia · <span id="nidraMinD">10 min</span></button>
+      <div class="opts" style="flex-direction:column;gap:10px">
+        <label><input type="checkbox" id="optRuido"> Ruído suave de fundo (tipo chuva longe)</label>
+      </div>
+      <p class="muted" style="font-size:13px"><b style="color:var(--fg)">No iPhone:</b> tire do modo silencioso, volume baixo, ligue o Não Perturbe. O app deixa a tela escura e acesa. Se a tela apagar sozinha, a voz para: toque na tela e em Continuar.</p>
+    </section>
+
+    <details class="fold">
+      <summary><h3>Como usar no plano do sono</h3><span>›</span></summary>
+      <div class="fold-body">
+        <ul>
+          <li><b>Horário de acordar fixo</b> (6h a 6h30), até no domingo. É isso que mais acerta o relógio do corpo.</li>
+          <li>Faça <b>já na cama</b>, quando bater o sono. Não use para "forçar" o sono: o objetivo é soltar o esforço.</li>
+          <li><b>Não dormiu em uns 20 minutos?</b> Saia da cama, luz baixa, algo calmo (leitura em papel). Volte só com sono. A cama fica ligada a dormir, não a ficar acordado.</li>
+          <li>Nos dias que você chega tarde (ter e qui), faça mesmo assim: 18 min de relaxamento valem mais que 18 min de celular.</li>
+          <li><b>Versão de dia</b> (10 min): bom para a pausa de desaceleração. Evite depois das 17h se atrapalhar o sono da noite. Nunca dirigindo.</li>
+        </ul>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>O que é yoga nidra</h3><span>›</span></summary>
+      <div class="fold-body">
+        <p>É um relaxamento guiado, deitado. A atenção passa rápido por cada parte do corpo, depois pela respiração e por sensações opostas (pesado e leve, quente e fresco). O corpo desliga, a mente fica num ponto entre acordado e dormindo.</p>
+        <p>O nome vem do yoga. Aqui ficou só a técnica de relaxamento. No lugar do mantra entra uma frase de fé: Salmo 4.8, 23 e 121. Meditar na Palavra para descansar, na linha de Whitney e dos puritanos.</p>
+        <p class="muted">Também chamam de NSDR (descanso profundo sem sono). É o mesmo tipo de prática.</p>
+      </div>
+    </details>
+
+    <details class="fold">
+      <summary><h3>Prova científica</h3><span>›</span></summary>
+      <div class="fold-body" id="nidraSci">
+<div class="study">
+          <h4>Muitos estudos, qualidade baixa <span class="pill ev-mid">moderada</span></h4>
+          <p>Revisão de 73 estudos, 5.201 pessoas. Yoga nidra baixou estresse, ansiedade e tristeza. Mas a maioria dos estudos é fraca, e os autores dizem que o efeito real deve ser menor que o medido.</p>
+          <p class="cite">Ghai S. et al. (2025). <i>Ann N Y Acad Sci</i>. <a href="https://pubmed.ncbi.nlm.nih.gov/41327816/" target="_blank" rel="noopener">PubMed</a></p>
+        </div>
+        <div class="study">
+          <h4>Estudo bem feito, efeito pequeno <span class="pill ev-mid">moderada</span></h4>
+          <p>362 pessoas, 2 meses, online. 11 e 30 minutos por dia reduziram estresse um pouco. O sono melhorou na versão de 30 min; na de 11 min, quase. Efeito pequeno, mas real.</p>
+          <p class="cite">Moszeik E.N. et al. (2025). <i>Stress and Health</i>. <a href="https://pmc.ncbi.nlm.nih.gov/articles/PMC12080877/" target="_blank" rel="noopener">PMC</a></p>
+        </div>
+        <div class="study">
+          <h4>Relaxamento dentro da TCC para insônia <span class="pill ev-good">boa</span></h4>
+          <p>O tratamento de primeira escolha para insônia é a TCC-I. O relaxamento é uma das peças, junto com horário fixo e sair da cama quando não dorme. Sozinho, ajuda menos que o pacote completo.</p>
+          <p class="cite">Diretriz da Academia Americana de Medicina do Sono (Edinger et al., 2021). Base da biblioteca do projeto: Bacelar, <i>Insônia</i>.</p>
+        </div>
+        <p class="muted">Resumo honesto: ajuda a desacelerar e pode ajudar a dormir, com efeito de pequeno a moderado. Não substitui o plano do sono.</p>
+      </div>
+    </details>
+  </div>
+
   <div class="panel" id="p-registro" hidden>
     <div class="today-top"><h2>Últimos treinos</h2><button class="btn ghost" id="newLog">Registrar</button></div>
     <p class="muted" style="font-size:13px" id="logStatus">Carregando…</p>
@@ -464,7 +526,8 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
 
   <div class="opts">
     <label><input type="checkbox" id="optSalmo"> Salmo no fim de cada pausa</label>
-    <label><input type="checkbox" id="optSom"> Som suave</label>
+    <label><input type="checkbox" id="optVoz2"> Voz: puxa, segura, solta</label>
+    <label><input type="checkbox" id="optSom"> Bipe nas trocas</label>
     <label><input type="checkbox" id="optVib"> Vibrar (Android)</label>
   </div>
 
@@ -499,11 +562,15 @@ const T={
  lenta:{name:"Respiração lenta",when:"Ansiedade alta, antes de uma reunião difícil",dur:"3 a 10 min",ev:["good","Evidência boa"],
   desc:"Inspira 4 segundos, solta 6. Cerca de 6 respirações por minuto.",
   why:"Respirar devagar, com a saída mais longa que a entrada, ativa o freio do corpo (nervo vago). Revisões de estudos mostram queda de ansiedade e melhora da variação dos batimentos, um sinal de recuperação.",
-  kind:"pace",pattern:[["Inspire pelo nariz",4,1],["Solte devagar",6,0]],mins:[3,5,10],def:5},
+  kind:"pace",pattern:[["Inspire pelo nariz",4,1,"Puxa"],["Solte devagar",6,0,"Solta"]],mins:[3,5,10],def:5},
+ quadrada:{name:"Respiração quadrada",when:"Antes de algo que exige foco. Também à noite, para desacelerar",dur:"2 a 5 min",ev:["weak","Evidência fraca"],
+  desc:"Puxa 4, segura 4, solta 4, segura 4. A voz guia cada troca.",
+  why:"Usada por militares e atletas para baixar a ativação. Os estudos são poucos e pequenos, por isso fraca. O efeito vem sobretudo de respirar devagar. Se segurar o ar der aflição, use a Respiração lenta.",
+  kind:"pace",pattern:[["Puxe o ar",4,1,"Puxa"],["Segure cheio",4,1,"Segura"],["Solte o ar",4,0,"Solta"],["Segure vazio",4,0,"Segura"]],mins:[2,3,5],def:3},
  suspiro:{name:"Suspiro duplo",when:"Entre um cliente e outro",dur:"1 a 5 min",ev:["mid","Evidência moderada"],
   desc:"Duas inspirações pelo nariz, uma saída longa pela boca.",
   why:"Um bom estudo de Stanford (Balban, 2023) comparou técnicas: 5 min por dia de suspiro duplo melhoraram o humor e baixaram a respiração em repouso mais que meditação. É um estudo só, por isso moderada.",
-  kind:"pace",pattern:[["Inspire pelo nariz",2.5,.82],["Mais um pouco",1,1],["Solte longo pela boca",6,0]],mins:[1,3,5],def:3},
+  kind:"pace",pattern:[["Inspire pelo nariz",2.5,.82,"Puxa"],["Mais um pouco",1,1,"Mais"],["Solte longo pela boca",6,0,"Solta"]],mins:[1,3,5],def:3},
  ancora:{name:"Lançar âncora",when:"Mente presa em preocupação",dur:"2 min",ev:["mid","Evidência moderada"],
   desc:"Exercício da terapia de aceitação (Russ Harris): notar, firmar os pés, voltar ao que importa.",
   why:"A terapia de aceitação e compromisso tem boa evidência para ansiedade. Este exercício curto, isolado, foi pouco testado. Use como treino de flexibilidade, não para fazer o desconforto sumir.",
@@ -541,7 +608,7 @@ const T={
    ["Relaxar",60,"Inspire 4, solte 6. Lábios juntos, dentes separados, língua no céu da boca. Deixe o rosto pesar."],
    ["Próximo passo",30,"Qual é um sinal que vai te lembrar de soltar a mandíbula nas próximas horas? Escolha um."]]}
 };
-const ORDER=["suspiro","lenta","ancora","salmo","wim"];
+const ORDER=["suspiro","lenta","quadrada","ancora","salmo","wim"];
 
 /* Home */
 const list=$("#list");
@@ -551,9 +618,9 @@ ORDER.forEach(id=>{const t=T[id];const b=document.createElement("button");b.clas
  <div class="meta"><span class="pill ev-${t.ev[0]}">${t.ev[1]}</span><span>${t.when}</span></div>`;
  b.onclick=()=>openSetup(id);list.appendChild(b)});
 
-const opts={salmo:$("#optSalmo"),som:$("#optSom"),vib:$("#optVib")};
-const saved=store.get("pz-opts",{salmo:false,som:false,vib:true});
-for(const k in opts){opts[k].checked=!!saved[k];opts[k].onchange=()=>store.set("pz-opts",{salmo:opts.salmo.checked,som:opts.som.checked,vib:opts.vib.checked})}
+const opts={salmo:$("#optSalmo"),som:$("#optSom"),vib:$("#optVib"),voz:$("#optVoz2")};
+const saved=store.get("pz-opts",{salmo:false,som:false,vib:true,voz:true});if(saved.voz===undefined)saved.voz=true;
+for(const k in opts){opts[k].checked=!!saved[k];opts[k].onchange=()=>store.set("pz-opts",{salmo:opts.salmo.checked,som:opts.som.checked,vib:opts.vib.checked,voz:opts.voz.checked})}
 
 const todayKey=()=>{const d=new Date();return d.getFullYear()+"-"+(d.getMonth()+1)+"-"+d.getDate()};
 let times=store.get("pz-times",["10:30","14:30","17:30"]);
@@ -577,13 +644,35 @@ function cue(kind){
   g.gain.linearRampToValueAtTime(.08,ac.currentTime+.08);g.gain.exponentialRampToValueAtTime(.0001,ac.currentTime+1.2);
   o.connect(g).connect(ac.destination);o.start();o.stop(ac.currentTime+1.3)}catch(e){}
 }
+/* Guia da respiração: voz e bipe. No iPhone o som só libera depois de um toque, por isso unlockAudio() roda no botão Começar. */
+function getAC(){try{ac=ac||new (window.AudioContext||window.webkitAudioContext)();if(ac.state==="suspended")ac.resume()}catch(e){}return ac}
+function unlockAudio(){
+ try{if(navigator.audioSession)navigator.audioSession.type="playback"}catch(e){}
+ const a=getAC();try{const b=a.createBuffer(1,1,22050),src=a.createBufferSource();src.buffer=b;src.connect(a.destination);src.start(0)}catch(e){}
+ try{const u=new SpeechSynthesisUtterance(" ");u.volume=0;speechSynthesis.speak(u)}catch(e){}
+}
+let ptV=null;function voicePT(){try{const v=speechSynthesis.getVoices();ptV=v.find(x=>/pt[-_]BR/i.test(x.lang)&&/Luciana|Felipe|Premium|Enhanced|Aprimorad/i.test(x.name))||v.find(x=>/pt[-_]BR/i.test(x.lang))||v.find(x=>/^pt/i.test(x.lang))||null}catch(e){}}
+try{voicePT();speechSynthesis.addEventListener("voiceschanged",voicePT)}catch(e){}
+function speak(text,rate=1,onend){
+ try{const u=new SpeechSynthesisUtterance(text);u.lang="pt-BR";if(ptV)u.voice=ptV;u.rate=rate;u.pitch=.95;if(onend){u.onend=onend;u.onerror=onend}speechSynthesis.speak(u);return true}catch(e){if(onend)setTimeout(onend,50);return false}
+}
+function tone(f1,f2,dur,at=0,vol=.12){const a=getAC();if(!a)return;const t=a.currentTime+at,o=a.createOscillator(),g=a.createGain();
+ o.type="sine";o.frequency.setValueAtTime(f1,t);o.frequency.exponentialRampToValueAtTime(f2,t+dur);
+ g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(vol,t+.05);g.gain.setValueAtTime(vol,t+dur*.6);g.gain.exponentialRampToValueAtTime(.0001,t+dur+.25);
+ o.connect(g).connect(a.destination);o.start(t);o.stop(t+dur+.3)}
+/* kind: "in" sobe, "hold" dois toques iguais, "out" desce */
+function breathCue(kind,word){
+ if(opts.vib.checked&&navigator.vibrate){try{navigator.vibrate(kind==="out"?60:30)}catch(e){}}
+ if(opts.som.checked){try{if(kind==="in")tone(330,520,.6);else if(kind==="out")tone(520,300,.8);else{tone(440,440,.12);tone(440,440,.12,.22)}}catch(e){}}
+ if(opts.voz.checked&&word)speak(word,1.05);
+}
 let lock=null;async function wake(on){try{if(on&&navigator.wakeLock)lock=await navigator.wakeLock.request("screen");else if(lock){lock.release();lock=null}}catch(e){}}
 
 /* Sessão */
 const S=$("#session"),stage=$("#stage"),bottom=$("#sBottom");
 let raf=0,run=null;
 $("#sClose").onclick=closeSession;
-function closeSession(){cancelAnimationFrame(raf);clearInterval(tick);try{speechSynthesis.cancel()}catch(e){};run=null;wake(false);S.hidden=true;$("#home").hidden=false}
+function closeSession(){stopNidra();cancelAnimationFrame(raf);clearInterval(tick);try{speechSynthesis.cancel()}catch(e){};run=null;wake(false);S.hidden=true;$("#home").hidden=false}
 function show(){stage.style.justifyContent="";S.hidden=false;$("#home").hidden=true;window.scrollTo(0,0)}
 
 function openSetup(id){
@@ -602,7 +691,7 @@ function openSetup(id){
  if(choices){const c=$("#choice");choices.forEach(v=>{const b=document.createElement("button");b.textContent=v;b.setAttribute("aria-pressed",v===pick);
   b.onclick=()=>{pick=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};c.appendChild(b)})}
  bottom.innerHTML=`<span class="clock">${t.dur}</span><button class="btn primary" id="go">Começar</button>`;
- $("#go").onclick=()=>{cue(2);start(id,pick)};
+ $("#go").onclick=()=>{unlockAudio();cue(2);start(id,pick)};
 }
 
 function orbStage(extra=""){
@@ -629,7 +718,7 @@ function runPace(t,mins){
   const el=(now-t0)/1000;if(el>=total)return finish(t);
   let x=el%cyc,i=0;while(x>=t.pattern[i][1]){x-=t.pattern[i][1];i++}
   const ph=t.pattern[i],from=i===0?t.pattern[t.pattern.length-1][2]:t.pattern[i-1][2];
-  if(i!==lastPh){lastPh=i;$("#phase").textContent=ph[0];cue(ph[2]>from?1:0)}
+  if(i!==lastPh){lastPh=i;$("#phase").textContent=ph[0];breathCue(ph[2]>from?"in":ph[2]<from?"out":"hold",ph[3])}
   const sc=from+(ph[2]-from)*ease(x/ph[1]);$("#orb").style.transform=`scale(${.45+.55*sc})`;
   $("#num").textContent=Math.ceil(ph[1]-x);$("#clock").textContent=fmt(total-el);
   raf=requestAnimationFrame(loop)})(t0);
@@ -659,22 +748,22 @@ function runWim(t,rounds){
   setBtn(null);let n=0;const inS=1.6,outS=1.4,cyc=inS+outS,t0=performance.now();$("#sub").textContent="Fundo pela barriga e peito. Solte sem forçar.";
   (function loop(now){if(run!==me)return;const el=(now-t0)/1000;const k=Math.floor(el/cyc);
    if(k>=30)return hold();
-   if(k!==n||el<.05){n=k;cue(1)}
+   if(k!==n||el<.05){n=k;breathCue("in",k===0&&r===1?"Puxa fundo, solta":null)}
    const x=el%cyc,inh=x<inS;$("#phase").textContent=inh?"Inspire fundo":"Solte";
    const sc=inh?ease(x/inS):1-ease((x-inS)/outS);$("#orb").style.transform=`scale(${.45+.55*sc})`;
    $("#num").textContent=k+1;$("#clock").textContent=`Rodada ${r}/${rounds} · respiração ${k+1}/30`;
    raf=requestAnimationFrame(loop)})(t0);
  }
  function hold(){
-  cue(0);const t0=performance.now();$("#phase").textContent="Solte tudo e segure";$("#sub").textContent="Pulmão vazio. Quando o corpo pedir ar, toque em Respirar. Não é competição.";
+  breathCue("out","Solta tudo e segura");const t0=performance.now();$("#phase").textContent="Solte tudo e segure";$("#sub").textContent="Pulmão vazio. Quando o corpo pedir ar, toque em Respirar. Não é competição.";
   $("#orb").style.transform="scale(.45)";
   setBtn("Respirar",()=>{holds.push((performance.now()-t0)/1000);recover()});
   (function loop(now){if(run!==me)return;const el=(now-t0)/1000;$("#num").textContent=Math.floor(el);$("#clock").textContent=`Rodada ${r}/${rounds} · segurando`;raf=requestAnimationFrame(loop)})(t0);
  }
  function recover(){
-  cancelAnimationFrame(raf);cue(1);const t0=performance.now();$("#phase").textContent="Inspire fundo e segure";$("#sub").textContent="Segure 15 segundos, depois solte.";
+  cancelAnimationFrame(raf);breathCue("in","Puxa fundo e segura");const t0=performance.now();$("#phase").textContent="Inspire fundo e segure";$("#sub").textContent="Segure 15 segundos, depois solte.";
   $("#orb").style.transform="scale(1)";setBtn(null);
-  (function loop(now){if(run!==me)return;const el=(now-t0)/1000;if(el>=15){r++;cue(0);return r>rounds?finish(t,null,holds):breathe()}
+  (function loop(now){if(run!==me)return;const el=(now-t0)/1000;if(el>=15){r++;breathCue("out","Solta");return r>rounds?finish(t,null,holds):breathe()}
    $("#num").textContent=Math.ceil(15-el);$("#clock").textContent=`Rodada ${r}/${rounds} · recuperação`;raf=requestAnimationFrame(loop)})(t0);
  }
  breathe();
@@ -697,6 +786,7 @@ const TABS={
  treinos:["Corrida e força","Treino de hoje","Cada treino tem cronômetro e voz. No fim, registre como foi."],
  bike:["Bike · fôlego máximo","Treino forte na bike","Substitui o treino forte de quinta. Timer com voz, a ciência e o dia de descanso."],
  atm:["ATM · mandíbula","Solte a mandíbula","Exercícios, automassagem e TCC para a dor na ATM, com a ciência de 2023."],
+ nidra:["Yoga nidra · sono","Descanse, Johnny.","Relaxamento guiado por voz, deitado. Para pegar no sono ou para uma pausa profunda de dia."],
  registro:["Diário de treino","Como você está indo","O que você registra aqui eu consigo ler para ajustar o plano."]};
 function tab(name){
  for(const k in TABS){$("#t-"+k).setAttribute("aria-selected",k===name);$("#p-"+k).hidden=k!==name}
@@ -721,11 +811,11 @@ const R={
  leve:{name:"Corrida leve",dows:[1,2,3,5],kind:"run",dur:"30 a 60 min",ev:["good","Evidência boa"],
   desc:"Esforço 3 a 4 de 10. Você consegue conversar em frases inteiras.",
   why:"A maior parte do volume dos maratonistas é leve. Constrói base sem cansar o sistema nervoso. Se não consegue falar uma frase inteira, diminua, mesmo que pareça devagar demais. A cada 10 minutos a voz te lembra.",
-  mins:[30,40,50,60],def:40},
+  mins:[20,30,40,50,60],def:40},
  longao:{name:"Longão",dows:[0],kind:"run",dur:"60 a 120 min",ev:["good","Evidência boa"],
   desc:"A corrida longa do domingo. Leve do começo ao fim.",
   why:"Treina resistência e o uso de gordura como combustível. Aumente no máximo 10 a 15 minutos por semana. Acima de 75 minutos leve água e algum carboidrato.",
-  mins:[60,75,90,105,120],def:75},
+  mins:[45,60,75,90,105,120],def:75,short45:true},
  forcaA:{name:"Força A",dows:[1],kind:"guide",dur:"30 min",ev:["good","Evidência boa"],
   desc:"Circuito guiado: o app mostra cada exercício, o tempo e o que vem depois.",
   why:"Força 2 vezes por semana melhora a economia de corrida (gasta menos energia no mesmo ritmo) e reduz lesão. Exercício com tempo passa sozinho. Exercício com repetições: faça e toque em Feito.",
@@ -791,39 +881,63 @@ function say(text){
  try{speechSynthesis.cancel();const u=new SpeechSynthesisUtterance(text);u.lang="pt-BR";if(ptVoice)u.voice=ptVoice;u.rate=1.02;speechSynthesis.speak(u)}catch(e){}
 }
 
+/* Versão curta: o treino encolhe mantendo aquecimento e final leve */
+const SHORT={tiros:[30,20],bike:[30,20],forcaA:[20,15],forcaB:[20,15],mobi:[10]};
+const FULLMIN={forcaA:30,forcaB:30,mobi:15};
+function shortInfo(id,pick,tm){
+ const t=R[id];
+ if(t.kind==="run"){const sg=buildSegs(id,pick,tm),tot=Math.round(sg.reduce((a,x)=>a+x.s,0)/60),nf=sg.filter(x=>x.k==="forte").length;
+  return `Começo leve ${Math.round(sg[0].s/60)} min · ${nf} ${id==="bike"?"fortes de 3 min":nf===1?"tiro":"tiros"} · final leve ${Math.round(sg[sg.length-1].s/60)} min · total ≈ ${tot} min`}
+ if(id==="forcaA")return tm==="full"?"Aquecimento, 3 voltas do circuito e alongamento final.":tm===20?"Aquecimento curto, 2 voltas do circuito e alongamento final mais curto.":"Aquecimento curto, 2 voltas só com os 4 exercícios mais importantes para a corrida e alongamento final curto.";
+ if(id==="forcaB")return tm==="full"?"6 exercícios, 3 séries cada.":tm===20?"6 exercícios, 2 séries cada.":"Só os 4 mais importantes para a corrida e o pé (subida, ponte, panturrilha, arco do pé), 2 séries cada.";
+ if(id==="mobi")return tm==="full"?"5 exercícios, 2 séries.":"5 exercícios, 1 série cada.";
+ return "";
+}
 function openTraining(id){
  const t=R[id];show();$("#sTitle").textContent=t.name;
- let pick=t.levels?store.get("pz-nivel",0):t.def;
+ let pick=t.levels?store.get("pz-nivel",0):t.def;let tm="full";const SH=SHORT[id];
  const choices=t.levels?t.levels.map((l,i)=>[i,l[0]]):t.mins?t.mins.map(m=>[m,m+" min"]):null;
  stage.innerHTML=`<div class="setup">
   <span class="pill ev-${t.ev[0]}" style="align-self:flex-start">${t.ev[1]}</span>
   <p class="why">${t.why}</p>
   ${t.extra?`<div class="alert">${t.extra}</div>`:""}
-  ${choices?`<div><p class="muted" style="margin-bottom:8px">${t.levels?"Nível":t.minsLabel||"Duração"}</p><div class="choice" id="choice"></div></div>`:""}
-  ${t.levels?`<p class="muted" style="font-size:14px">Antes: 12 min de trote leve. Depois: 10 min leve para soltar.</p>`:""}
+  ${SH?`<div><p class="muted" style="margin-bottom:8px">Quanto tempo você tem?</p><div class="choice" id="tmChoice"></div><p class="muted" style="font-size:14px;margin-top:8px" id="tmInfo"></p></div>`:""}
+  ${choices?`<div id="choiceW"><p class="muted" style="margin-bottom:8px">${t.levels?"Nível":t.minsLabel||"Quanto tempo você tem?"}</p><div class="choice" id="choice"></div></div>`:""}
+  ${id==="longao"?`<p class="muted" style="font-size:13px">Com pouco tempo, 45 min leve já ajuda. Só não conta como longão de verdade: no domingo seguinte não aumente o tempo.</p>`:""}
   ${t.kind==="run"?`<p class="muted" style="font-size:13px">Deixe a tela ligada. Se ela bloquear, o tempo continua contando, mas a voz pode falhar.</p>`:""}
  </div>`;
  if(choices){const c=$("#choice");choices.forEach(([v,lab])=>{const b=document.createElement("button");b.textContent=lab;b.setAttribute("aria-pressed",v===pick);
-  b.onclick=()=>{pick=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b))};c.appendChild(b)})}
- bottom.innerHTML=`<span class="clock">${t.dur}</span><button class="btn primary" id="go">Começar</button>`;
- $("#go").onclick=()=>{wake(true);if(t.levels)store.set("pz-nivel",pick);t.kind==="run"?runTraining(id,pick):t.kind==="guide"?guideTraining(id):strTraining(id)};
+  b.onclick=()=>{pick=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));upTm()};c.appendChild(b)})}
+ function upTm(){if(!SH)return;$("#tmInfo").textContent=shortInfo(id,pick,tm);
+  if(id==="bike")$("#choiceW").hidden=tm!=="full";
+  $("#durClock").textContent=tm==="full"?t.dur:`≈ ${tm} min`}
+ bottom.innerHTML=`<span class="clock" id="durClock">${t.dur}</span><button class="btn primary" id="go">Começar</button>`;
+ if(SH){const c=$("#tmChoice");[["full",FULLMIN[id]?`Completo · ${FULLMIN[id]} min`:"Completo"],...SH.map(m=>[m,m+" min"])].forEach(([v,lab])=>{const b=document.createElement("button");b.textContent=lab;b.setAttribute("aria-pressed",v===tm);
+  b.onclick=()=>{tm=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));upTm()};c.appendChild(b)});upTm()}
+ $("#go").onclick=()=>{wake(true);if(t.levels)store.set("pz-nivel",pick);t.kind==="run"?runTraining(id,pick,tm):t.kind==="guide"?guideTraining(id,tm):strTraining(id,tm)};
 }
 
-function buildSegs(id,pick){
- if(id==="tiros"){const [lab,n,on,off]=R.tiros.levels[pick];const s=[{l:"Aquecimento leve",s:720,k:"leve"}];
+function buildSegs(id,pick,tm="full"){
+ if(id==="tiros"){const [lab,n0,on,off]=R.tiros.levels[pick];
+  const W=tm==="full"?720:tm>=30?480:360,C=tm==="full"?600:tm>=30?300:240;
+  const n=tm==="full"?n0:Math.max(2,Math.min(n0,Math.floor((tm*60-W-C+off)/(on+off))));
+  const s=[{l:"Aquecimento leve",s:W,k:"leve"}];
   for(let i=0;i<n;i++){s.push({l:`Tiro ${i+1} de ${n}`,s:on,k:"forte"});if(i<n-1)s.push({l:"Trote",s:off,k:"trote"})}
-  s.push({l:"Desaquecimento leve",s:600,k:"leve"});return s}
- if(id==="bike"){const s=[{l:"Giro leve",s:900,k:"leve",say:"Giro leve, quinze minutos. Dá para conversar."}];
-  for(let i=0;i<5;i++){s.push({l:`Forte ${i+1} de 5`,s:180,k:"forte",say:i===4?"Último forte. Três minutos. Firme, mas controlado.":`Forte ${i+1} de 5. Três minutos. Só frases curtas.`});
-   s.push({l:i<4?"Bem leve":"Bem leve · acabaram os fortes",s:180,k:"trote",say:i<4?"Bem leve. Pedal solto. Um gole de água.":"Acabaram os fortes. Bem leve, respira."})}
-  s.push({l:"Leve para terminar",s:pick*60,k:"leve",say:"Leve para terminar. Continue girando, não pare de repente."});return s}
+  s.push({l:"Desaquecimento leve",s:C,k:"leve"});return s}
+ if(id==="bike"){const W=tm==="full"?900:tm>=30?420:300,n=tm==="full"?5:tm>=30?3:2,F=tm==="full"?pick*60:tm>=30?300:180;
+  const s=[{l:"Giro leve",s:W,k:"leve",say:`Giro leve, ${W/60} minutos. Dá para conversar.`}];
+  for(let i=0;i<n;i++){s.push({l:`Forte ${i+1} de ${n}`,s:180,k:"forte",say:i===n-1?"Último forte. Três minutos. Firme, mas controlado.":`Forte ${i+1} de ${n}. Três minutos. Só frases curtas.`});
+   s.push({l:i<n-1?"Bem leve":"Bem leve · acabaram os fortes",s:180,k:"trote",say:i<n-1?"Bem leve. Pedal solto. Um gole de água.":"Acabaram os fortes. Bem leve, respira."})}
+  s.push({l:"Leve para terminar",s:F,k:"leve",say:"Leve para terminar. Continue girando, não pare de repente."});return s}
  return [{l:id==="longao"?"Longão leve":"Corrida leve",s:pick*60,k:"leve"}];
 }
 const SAY={forte:"Acelera. Esforço 8. Só duas ou três palavras.",trote:"Trote. Bem leve, recupera.",leve:"Leve. Você precisa conseguir conversar."};
 
-function runTraining(id,pick){
- const t=R[id],segs=buildSegs(id,pick),total=segs.reduce((a,s)=>a+s.s,0);
- const label=t.levels?t.levels[pick][0]:id==="bike"?`5 × 3 min · final ${pick} min`:pick+" min";
+function runTraining(id,pick,tm="full"){
+ const t=R[id],segs=buildSegs(id,pick,tm),total=segs.reduce((a,s)=>a+s.s,0);
+ const nf=segs.filter(x=>x.k==="forte").length;
+ let label=t.levels?t.levels[pick][0]:id==="bike"?(tm==="full"?`5 × 3 min · final ${pick} min`:`${nf} × 3 min`):pick+" min";
+ if(tm!=="full")label+=(t.levels?` · ${nf} tiros`:"")+` · versão ${tm} min`;
  stage.innerHTML=`<div class="seg" id="seg"></div><div class="big" id="big">0:00</div><p class="nextup" id="nextup"></p>
   ${segs.length>1?`<div class="blocks" id="blocks">${segs.map(s=>`<span class="${s.k==="forte"?"f":""}" style="flex:${s.s}"></span>`).join("")}</div>`:""}
   <div class="bar"><i id="bar"></i></div><p class="clock" id="tot"></p>`;
@@ -856,12 +970,18 @@ function runTraining(id,pick){
  },250);
 }
 
-function guideTraining(id){
- const t=R[id],P=t.plan,steps=[];
+function shortPlan(P,tm){
+ if(tm==="full"||!P.circuit)return P;
+ const cool=[["Alongar panturrilha","30 s cada perna",60,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 30 segundos."],["Alongar quadril","30 s cada lado",60,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 30 segundos."],P.cool[2]];
+ const circ=tm>=20?P.circuit:P.circuit.filter(e=>!/Flexão|Prancha/.test(e[0]));
+ return {warm:P.warm.slice(0,2),circuit:circ,rounds:2,rest:tm>=20?60:30,cool};
+}
+function guideTraining(id,tm="full"){
+ const t=R[id],P=shortPlan(t.plan,tm),steps=[];
  if(P.steps)P.steps.forEach(e=>steps.push({ph:e[4],n:e[0],tg:e[1],s:e[2],tip:e[3]}));
  else{P.warm.forEach(e=>steps.push({ph:"Aquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}));
  for(let r=1;r<=P.rounds;r++){P.circuit.forEach(e=>steps.push({ph:`Volta ${r} de ${P.rounds}`,n:e[0],tg:e[1],s:e[2],tip:e[3]}));
-  if(r<P.rounds)steps.push({ph:"Descanso",n:"Descanso",tg:"1 minuto entre voltas",s:P.rest,tip:"Beba um gole de água. Respire devagar.",rest:true})}
+  if(r<P.rounds)steps.push({ph:"Descanso",n:"Descanso",tg:P.rest>=60?"1 minuto entre voltas":P.rest+" segundos entre voltas",s:P.rest,tip:"Beba um gole de água. Respire devagar.",rest:true})}
  P.cool.forEach(e=>steps.push({ph:"Desaquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}))}
  stage.innerHTML=`<span class="eyebrow" id="gPh"></span><div class="seg" id="gN"></div><p class="nextup" id="gTg" style="font-size:17px;color:var(--fg)"></p>
   <div class="big" id="big">0:00</div><p class="sub" id="gTip"></p><p class="nextup" id="nextup"></p>
@@ -874,25 +994,27 @@ function guideTraining(id){
   const nx=steps[i+1];$("#nextup").textContent=nx?`Depois: ${nx.n} · ${nx.tg}`:"Último exercício";
   [...$("#blocks").children].forEach((b,j)=>{b.classList.toggle("now",j===i);b.classList.toggle("past",j<i)});
   $("#gDone").textContent=x.rest?"Pular descanso":x.s?"Feito":"Feito";
-  say(`${x.ph==="Aquecimento"&&i===0?"Aquecimento. ":""}${x.rest?"Descanso, um minuto.":x.n+". "+x.tg+"."}`);cue(1)}
+  say(`${x.ph==="Aquecimento"&&i===0?"Aquecimento. ":""}${x.rest?(x.s>=60?"Descanso, um minuto.":`Descanso, ${x.s} segundos.`):x.n+". "+x.tg+"."}`);cue(1)}
  function end(done){clearInterval(tick);wake(false);
   if(t.noLog){say(done?(id==="pre"?"Pronto. Boa corrida.":"Pronto. Bom descanso."):"Encerrado.");return closeSession()}
   say(done?"Treino concluído. Muito bem.":"Treino encerrado.");
-  openLog({tipo:t.name,detalhe:`guiado · ${Math.min(i+(done?1:0),steps.length)} de ${steps.length} etapas`,minutos:Math.round((performance.now()-T0)/60000),completo:done})}
+  openLog({tipo:t.name,detalhe:`guiado${tm==="full"?"":" · versão "+tm+" min"} · ${Math.min(i+(done?1:0),steps.length)} de ${steps.length} etapas`,minutos:Math.round((performance.now()-T0)/60000),completo:done})}
  $("#gDone").onclick=()=>go(i+1);$("#gBack").onclick=()=>go(i-1);
  $("#pause").onclick=()=>{if(pausedAt){const d=performance.now()-pausedAt;stepStart+=d;pausedAt=0;$("#pause").textContent="Pausar"}else{pausedAt=performance.now();$("#pause").textContent="Continuar"}};
  const ex=document.createElement("button");ex.className="btn ghost";ex.textContent="Encerrar";ex.onclick=()=>end(false);
  clearInterval(tick);go(0);
  tick=setInterval(()=>{const x=steps[i],el=(now()-stepStart)/1000;
   if(x.s){const left=x.s-el;
-   if(x.s>=120&&!said&&el>=x.s/2){said=true;say("Troca de lado.")}
+   if((x.s>=120||/cada/.test(x.tg))&&x.s>=60&&!said&&el>=x.s/2){said=true;say("Troca de lado.")}
    if(left<=0)return go(i+1);$("#big").textContent=fmt(left)}
   else $("#big").textContent=fmt(el);
   $("#tot").textContent=`Etapa ${i+1} de ${steps.length} · total ${fmt((performance.now()-T0)/1000)}${pausedAt?" · pausado":""}`},250);
 }
 
-function strTraining(id){
- const t=R[id];const done=t.ex.map(e=>Array(e[1]).fill(false));
+function strTraining(id,tm="full"){
+ const t0r=R[id];let exs=t0r.ex;
+ if(tm!=="full"){if(id==="forcaB"&&tm<20)exs=exs.slice(0,4);exs=exs.map(e=>[e[0],id==="mobi"?1:Math.min(2,e[1]),e[2],e[3],e[4]])}
+ const t={...t0r,ex:exs};const done=t.ex.map(e=>Array(e[1]).fill(false));
  stage.style.justifyContent="flex-start";
  stage.innerHTML=`<div class="ex-list" id="exList">${t.ex.map((e,i)=>`<div class="ex">
   <div class="ex-head"><b>${e[0]}</b><span>${e[1]} × ${e[2]}</span></div><p>${e[4]}</p>
@@ -911,7 +1033,7 @@ function strTraining(id){
   $("#restTxt").textContent="Descanso: "+fmt(l)},250);
  $("#end").onclick=()=>{clearInterval(tick);wake(false);stage.style.justifyContent="";
   const n=done.flat().filter(Boolean).length,tot=done.flat().length;
-  openLog({tipo:t.name,detalhe:`${n} de ${tot} séries`,minutos:Math.round((performance.now()-t0)/60000),completo:n===tot})};
+  openLog({tipo:t.name,detalhe:`${n} de ${tot} séries${tm==="full"?"":" · versão "+tm+" min"}`,minutos:Math.round((performance.now()-t0)/60000),completo:n===tot})};
 }
 
 /* ================= REGISTRO ================= */
@@ -982,6 +1104,112 @@ function renderBodyAlert(){
 $("#bikeGo").onclick=()=>openTraining("bike");
 $("#atmGo").onclick=()=>{show();$("#sTitle").textContent=T.atm.name;wake(true);runSteps(T.atm)};
 $("#atmTcc").onclick=()=>{show();$("#sTitle").textContent=T.atmTcc.name;wake(true);runSteps(T.atmTcc)};
+/* ================= YOGA NIDRA ================= */
+/* Roteiro: cada linha é [texto falado, pausa em segundos depois da fala]. A voz fala uma linha, espera a pausa, segue. */
+function sideParts(d,a){return["mão "+a+": o polegar","o indicador","o dedo médio","o anelar","o dedo mínimo","a palma da mão","as costas da mão","o punho","o antebraço","o cotovelo","o braço","o ombro "+d,"a axila","a cintura, do lado "+d,"o quadril","a coxa","o joelho","a canela","o tornozelo","o calcanhar","a sola do pé","o dedão do pé","o segundo dedo","o terceiro","o quarto","o dedinho do pé"]}
+function nidraScript(kind){
+ const noite=kind==="noite",L=[];const add=(t,p)=>L.push([t,noite?Math.round(p*1.5*10)/10:p]);
+ const verso=noite?"Em paz me deito e logo pego no sono, porque só tu, Senhor, me fazes repousar seguro.":"Aquietai-vos, e sabei que eu sou Deus.";
+ add(noite?"Deite de costas, ou na posição em que você costuma dormir. Braços soltos ao lado do corpo.":"Deite de costas, ou sente numa cadeira com apoio. Braços soltos.",4);
+ add("Deixe o celular de lado. Você só precisa ouvir.",3);
+ add("Feche os olhos.",3);
+ add("Faça três respirações lentas. Puxa pelo nariz... e solta devagar.",10);
+ add(noite?"Não há nada a fazer agora. Nada a resolver. O dia acabou.":"Por alguns minutos, não há nada a resolver. O resto do dia pode esperar.",5);
+ add("Pensamentos vão aparecer. Tudo bem. Note que vieram, e volte para a minha voz.",6);
+ add("Perceba os sons mais distantes. Sem nomear. Só ouvir.",noite?9:6);
+ add("Agora os sons mais perto.",noite?7:5);
+ add("Sinta o corpo inteiro deitado. O peso afundando.",7);
+ add("Os pontos de contato: a cabeça... as costas... o quadril... as pernas... os calcanhares.",7);
+ add("Solte a mandíbula. Lábios juntos, dentes separados.",5);
+ add("Agora uma frase para "+(noite?"esta noite":"este momento")+". Repita por dentro, três vezes, com calma.",2);
+ add(verso,12);
+ add("Agora vou nomear partes do corpo. Só leve a atenção até cada uma. Não precisa mexer.",3);
+ const pp=noite?2:1.6;
+ sideParts("direito","direita").forEach(t=>add(t,pp));
+ sideParts("esquerdo","esquerda").forEach(t=>add(t,pp));
+ ["as costas: o ombro direito","o ombro esquerdo","toda a coluna","as costas inteiras","o topo da cabeça","a testa","a sobrancelha direita","a sobrancelha esquerda","o espaço entre as sobrancelhas","o olho direito","o olho esquerdo","o nariz","as bochechas","a mandíbula, solta","os lábios","o queixo","a garganta","o peito","a barriga"].forEach(t=>add(t,pp));
+ add("A perna direita inteira... a perna esquerda inteira... as duas pernas juntas.",4);
+ add("O braço direito... o braço esquerdo... os dois braços.",4);
+ add("O corpo inteiro... o corpo inteiro... o corpo inteiro.",8);
+ add("Agora só observe a respiração. Sem mudar nada. O ar entra. O ar sai.",8);
+ add(noite?"Conte de trás para frente, uma respiração de cada vez. Vinte e sete... vinte e seis... até um. Se perder a conta, recomece. Não importa chegar ao fim.":"Conte de trás para frente, uma respiração de cada vez. De onze até um. Se perder a conta, recomece.",noite?80:40);
+ add("Agora sinta o corpo pesado. Muito pesado. Afundando.",10);
+ add("Braços pesados. Pernas pesadas. A cabeça pesada.",10);
+ add("Agora sinta o corpo leve. Leve, como se flutuasse um pouco.",12);
+ if(noite){
+  add("Agora sinta calor. Como sol de fim de tarde na pele.",10);
+  add("E agora frescor. Um vento fresco da noite no rosto.",10);
+  add("Imagine um campo verde, perto de águas tranquilas.",8);
+  add("O Senhor é o seu pastor. Ele te faz repousar.",10);
+  add("Você não precisa vigiar esta noite. Aquele que guarda você não dorme, nem cochila.",12);
+ }else{
+  add("Imagine águas tranquilas. Nada te apressa aqui.",10);
+ }
+ add("Volte à sua frase. Repita por dentro, devagar.",2);
+ add(verso,12);
+ if(noite){
+  add("Agora não há mais nada a fazer. Deixe a respiração ir sozinha.",8);
+  add("Se o sono vier, deixe vir. Se não vier, tudo bem. O corpo está descansando do mesmo jeito.",8);
+  add("Boa noite, Johnny.",2);
+ }else{
+  add("Comece a voltar. Respire um pouco mais fundo.",5);
+  add("Mexa os dedos das mãos e dos pés.",5);
+  add("Espreguice, se quiser. Quando estiver pronto, abra os olhos.",5);
+  add("Volte devagar.",1);
+ }
+ return L;
+}
+const estSec=L=>L.reduce((a,[t,p])=>a+t.length/12.5+p+.4,0);
+$("#nidraMinN").textContent="≈ "+Math.round(estSec(nidraScript("noite"))/60)+" min";
+$("#nidraMinD").textContent=Math.round(estSec(nidraScript("dia"))/60)+" min";
+const optRuido=$("#optRuido");optRuido.checked=store.get("pz-ruido",false);optRuido.onchange=()=>store.set("pz-ruido",optRuido.checked);
+
+/* Ruído marrom suave feito no próprio celular (sem arquivo, funciona offline) */
+let noise=null;
+function noiseOn(){const a=getAC();if(!a||noise)return;try{
+ const len=a.sampleRate*8,buf=a.createBuffer(1,len,a.sampleRate),d=buf.getChannelData(0);let last=0;
+ for(let i=0;i<len;i++){const w=Math.random()*2-1;last=(last+.02*w)/1.02;d[i]=last*3.2}
+ const src=a.createBufferSource();src.buffer=buf;src.loop=true;const f=a.createBiquadFilter();f.type="lowpass";f.frequency.value=900;
+ const g=a.createGain();g.gain.setValueAtTime(0,a.currentTime);g.gain.linearRampToValueAtTime(.18,a.currentTime+4);
+ src.connect(f).connect(g).connect(a.destination);src.start();noise={src,g}}catch(e){}}
+function noiseOff(fade=2){if(!noise)return;const a=ac,n=noise;noise=null;try{n.g.gain.cancelScheduledValues(a.currentTime);n.g.gain.setValueAtTime(n.g.gain.value,a.currentTime);n.g.gain.linearRampToValueAtTime(0,a.currentTime+fade);n.src.stop(a.currentTime+fade+.1)}catch(e){}}
+
+let nidra=null;
+function stopNidra(){if(!nidra)return;nidra.dead=true;clearTimeout(nidra.to);clearTimeout(nidra.safety);try{speechSynthesis.cancel()}catch(e){};noiseOff(1);nidra=null;S.classList.remove("dark")}
+function openNidra(kind){
+ unlockAudio();show();S.classList.add("dark");const noite=kind==="noite";
+ $("#sTitle").textContent=noite?"Yoga nidra · noite":"Pausa profunda";
+ const L=nidraScript(kind),total=estSec(L);
+ stage.innerHTML=`<p class="nidra-line" id="nLine"></p><p class="clock" id="nLeft" style="font-size:13px"></p>`;
+ bottom.innerHTML=`<span class="clock" id="nStep"></span><button class="btn ghost" id="nPause">Pausar</button>`;
+ const N={i:0,dead:false,paused:false,to:0,safety:0,t0:performance.now(),done:0};nidra=N;wake(true);
+ if(optRuido.checked)noiseOn();
+ const doneSec=()=>L.slice(0,N.i).reduce((a,[t,p])=>a+t.length/12.5+p+.4,0);
+ function next(){
+  if(N.dead||N.paused)return;
+  if(N.i>=L.length)return end();
+  const [txt,p]=L[N.i];$("#nLine").textContent=txt;
+  $("#nLeft").textContent="faltam ≈ "+Math.max(1,Math.round((total-doneSec())/60))+" min";
+  $("#nStep").textContent=(N.i+1)+"/"+L.length;
+  let fired=false;const go=()=>{if(fired||N.dead)return;fired=true;clearTimeout(N.safety);N.i++;N.to=setTimeout(next,p*1000)};
+  /* Se o aparelho não avisar o fim da fala, segue mesmo assim */
+  N.safety=setTimeout(go,(txt.length/9+4)*1000);
+  speak(txt,noite?.86:.92,go);
+ }
+ function end(){
+  $("#nLine").textContent=noite?"Boa noite.":"Volte devagar.";$("#nLeft").textContent="";
+  noiseOff(noite?45:4);wake(false);markDone();
+  bottom.innerHTML=`<span class="clock">${noite?"Durma bem":"Pausa feita"}</span><button class="btn" id="nBack">Voltar</button>`;
+  $("#nBack").onclick=closeSession;nidra=null;
+ }
+ $("#nPause").onclick=()=>{
+  if(!N.paused){N.paused=true;clearTimeout(N.to);clearTimeout(N.safety);try{speechSynthesis.cancel()}catch(e){};$("#nPause").textContent="Continuar"}
+  else{N.paused=false;unlockAudio();$("#nPause").textContent="Pausar";next()}};
+ next();
+}
+$("#nidraNoite").onclick=()=>openNidra("noite");
+$("#nidraDia").onclick=()=>openNidra("dia");
+
 $("#newLog").onclick=()=>openLog({tipo:"Treino",detalhe:"registro manual",minutos:0,completo:true});
 
 document.querySelectorAll(".bk-ck").forEach(c=>{const k="pz-bk-"+todayKey()+"-"+c.id;c.checked=store.get(k,false);c.onchange=()=>store.set(k,c.checked)});
