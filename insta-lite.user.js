@@ -3,6 +3,8 @@
 // @description  Instagram sem Reels, sem Explorar, só quem você segue, com pausa antes de entrar.
 // @version      1.0
 // @match        *://*.instagram.com/*
+// @downloadURL  https://johnnysampaio2-code.github.io/pausa/insta-lite.user.js
+// @updateURL    https://johnnysampaio2-code.github.io/pausa/insta-lite.user.js
 // @run-at       document-start
 // @inject-into  content
 // ==/UserScript==
