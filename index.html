@@ -78,6 +78,7 @@ header{display:flex;flex-direction:column;gap:6px}
 .ref{font-size:13px;color:var(--accent);letter-spacing:.06em;text-transform:uppercase}
 @media (prefers-reduced-motion:reduce){.orb{transition:none}}
 .tabs{display:flex;gap:4px;background:var(--surface);border:1px solid var(--line);border-radius:999px;padding:4px}
+.tabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));border-radius:18px}
 .tabs button{flex:1;min-width:0;font:inherit;font-weight:600;font-size:12.5px;padding:9px 2px;border-radius:999px;border:0;background:transparent;color:var(--muted);cursor:pointer}
 .tabs button[aria-selected="true"]{background:var(--surface2);color:var(--fg)}
 .panel{display:flex;flex-direction:column;gap:22px}
@@ -171,6 +172,7 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
   </header>
 
   <nav class="tabs" role="tablist">
+    <button role="tab" id="t-jornada" aria-selected="false">Jornada</button>
     <button role="tab" id="t-pausas" aria-selected="true">Pausas</button>
     <button role="tab" id="t-treinos" aria-selected="false">Treinos</button>
     <button role="tab" id="t-bike" aria-selected="false">Bike</button>
@@ -506,6 +508,8 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
     </details>
   </div>
 
+  <div class="panel" id="p-jornada" hidden></div>
+
   <div class="panel" id="p-registro" hidden>
     <div class="today-top"><h2>Últimos treinos</h2><button class="btn ghost" id="newLog">Registrar</button></div>
     <p class="muted" style="font-size:13px" id="logStatus">Carregando…</p>
@@ -787,6 +791,7 @@ const TABS={
  bike:["Bike · fôlego máximo","Treino forte na bike","Substitui o treino forte de quinta. Timer com voz, a ciência e o dia de descanso."],
  atm:["ATM · mandíbula","Solte a mandíbula","Exercícios, automassagem e TCC para a dor na ATM, com a ciência de 2023."],
  nidra:["Yoga nidra · sono","Descanse, Johnny.","Relaxamento guiado por voz, deitado. Para pegar no sono ou para uma pausa profunda de dia."],
+ jornada:["Jornada · hábitos","Sua jornada","Missões do dia, check-in da noite e a semana em números."],
  registro:["Diário de treino","Como você está indo","O que você registra aqui eu consigo ler para ajustar o plano."]};
 function tab(name){
  for(const k in TABS){$("#t-"+k).setAttribute("aria-selected",k===name);$("#p-"+k).hidden=k!==name}
@@ -1223,6 +1228,7 @@ $("#logStatus").textContent="Conectando…";
  db.collection("treinos").orderBy("ts","desc").limit(40).onSnapshot(s=>renderLogs(s.docs.map(d=>d.data()),true),()=>renderLogs(store.get("pz-logs",[]),false));
 })();
 </script>
+<script src="jornada.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 
 
