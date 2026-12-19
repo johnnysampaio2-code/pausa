@@ -1,6 +1,6 @@
 // Pausa do Johnny: guarda o app no celular para funcionar sem internet.
-const CACHE = "pausa-v4";
-const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
+const CACHE = "pausa-v7";
+const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "jornada.js", "xadrez-engine.js", "xadrez.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES)).then(() => self.skipWaiting()));
