@@ -42,6 +42,16 @@ st.textContent=`
 .xz-moves .n{font-family:var(--f-mono);color:var(--muted);font-size:12px}
 .xz-moves .san{font-family:var(--f-mono);font-weight:500}
 .xz-moves .c{grid-column:2;color:var(--muted)}
+.xz-chat{display:flex;flex-direction:column;gap:10px}
+.xz-log{display:flex;flex-direction:column;gap:8px;max-height:52vh;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.xz-msg{padding:9px 12px;border-radius:14px;font-size:14.5px;line-height:1.45;max-width:88%;white-space:pre-wrap;overflow-wrap:anywhere}
+.xz-msg.me{align-self:flex-end;background:var(--accent);color:#1b130c;border-bottom-right-radius:4px}
+.xz-msg.bot{align-self:flex-start;background:var(--surface2);border:1px solid var(--line);border-bottom-left-radius:4px}
+.xz-chips{display:flex;gap:6px;overflow-x:auto;padding-bottom:2px;-webkit-overflow-scrolling:touch}
+.xz-chips button{flex:none;font:inherit;font-size:13px;padding:7px 12px;border-radius:999px;border:1px solid var(--line);background:var(--bg);color:var(--fg);cursor:pointer}
+.xz-ask{display:grid;grid-template-columns:1fr auto;gap:8px}
+.xz-ask input{font:inherit;font-size:16px;background:var(--bg);color:var(--fg);border:1px solid var(--line);border-radius:999px;padding:10px 14px;min-width:0}
+.xz-ask .btn{padding:10px 16px}
 .xz-end{text-align:center;display:flex;flex-direction:column;gap:6px}
 .xz-end .big{font-family:var(--f-display);font-size:22px}
 `;
@@ -55,6 +65,13 @@ P.innerHTML=`
   <div class="xz-bar"><span id="xzMe"></span><span class="xz-caps" id="xzCapBot"></span></div>
   <div class="xz-coach" id="xzCoach" aria-live="polite"></div>
   <div class="xz-btns"><button class="btn" id="xzHint">Dica</button><button class="btn" id="xzUndo">Voltar lance</button><button class="btn" id="xzNewBtn">Nova partida</button></div>
+ </section>
+ <section class="bike-start xz-chat" aria-label="Pergunte ao treinador">
+  <div class="today-top"><h2>Pergunte ao treinador</h2><button class="btn ghost" id="xzChatClr" hidden>Limpar</button></div>
+  <div class="xz-log" id="xzLog" aria-live="polite"></div>
+  <div class="xz-chips" id="xzChips"></div>
+  <form class="xz-ask" id="xzAsk"><input id="xzQ" placeholder="Ex.: por que perdi o cavalo?" autocomplete="off" enterkeyhint="send"><button class="btn primary" id="xzSend">Enviar</button></form>
+  <p class="muted" style="font-size:12px" id="xzChatNote"></p>
  </section>
  <section class="bike-start" id="xzNew" hidden aria-label="Nova partida">
   <div class="today-top"><h2>Nova partida</h2><button class="btn ghost" id="xzNewX">Fechar</button></div>
@@ -314,6 +331,89 @@ $("#xzNewBtn").onclick=()=>{renderLv();$("#xzNew").hidden=false;$("#xzNew").scro
 $("#xzNewX").onclick=()=>{$("#xzNew").hidden=true};
 $("#xzExplain").onchange=e=>{X.explain=e.target.checked;save()};
 $("#xzGo").onclick=()=>{$("#xzNew").hidden=true;newGame();window.scrollTo({top:0,behavior:"smooth"})};
+
+/* ---------- chat: perguntar ao treinador ---------- */
+const CHIPS=["O que eu faço agora?","Por que meu lance foi ruim?","O que o computador está ameaçando?","Como o cavalo anda?","O que é roque?","Me ensina do jeito mais simples"];
+let chat=store.get("pz-xz-chat",[]),sample=null,busy=false;
+const saveChat=()=>store.set("pz-xz-chat",chat.slice(-30));
+function renderChat(){
+ const log=$("#xzLog");log.innerHTML="";
+ if(!chat.length){const d=document.createElement("div");d.className="xz-msg bot";d.textContent="Pode perguntar qualquer coisa: como uma peça anda, o que fazer agora, por que um lance foi ruim. Eu vejo o tabuleiro junto com você.";log.appendChild(d)}
+ chat.forEach(m=>{const d=document.createElement("div");d.className="xz-msg "+(m.r==="u"?"me":"bot");d.textContent=m.t;log.appendChild(d)});
+ log.scrollTop=log.scrollHeight;
+ $("#xzChatClr").hidden=!chat.length;
+}
+$("#xzChips").innerHTML=CHIPS.map(c=>`<button type="button">${c}</button>`).join("");
+$("#xzChips").querySelectorAll("button").forEach(b=>b.onclick=()=>ask(b.textContent));
+$("#xzAsk").onsubmit=e=>{e.preventDefault();const q=$("#xzQ").value.trim();if(q){$("#xzQ").value="";ask(q)}};
+$("#xzChatClr").onclick=()=>{chat=[];saveChat();renderChat()};
+const PNAME=p=>`${C.PT_NOME[p.toLowerCase()]}`;
+function boardText(s){
+ const list=w=>{const o=[];s.b.forEach((p,i)=>{if(p&&C.isW(p)===w)o.push(PNAME(p)+" "+C.sqName(i))});return o.join(", ")};
+ return `Brancas: ${list(true)}.\nPretas: ${list(false)}.`;
+}
+function context(){
+ const g=X.g,s=cur();
+ const me=sideName(g.meW),turn=s.w===g.meW?"vez do Johnny":"vez do computador";
+ const moves=g.moves.map(m=>`${m.n}${m.w?".":"..."} ${m.san}${m.mine?" (Johnny"+(m.g?", nota "+GL[m.g]:"")+")":" (computador)"}`).join(" ");
+ let eng="";
+ if(!g.over&&s.w===g.meW){const r=C.scoreMoves(s,2,true);if(r)eng="Melhores lances do Johnny agora, segundo o motor: "+r.slice(0,3).map(x=>`${C.san(s,x.m)} (${PNAME(x.m.piece)} ${C.sqName(x.m.from)}→${C.sqName(x.m.to)}, ${(x.v/100).toFixed(1)})`).join("; ")+".";}
+ const status=g.over?`Partida terminou: ${g.over.title}`:(C.inCheck(s)?"Quem joga está em xeque. ":"")+turn;
+ const lastC=coach.map(c=>c.who+": "+c.t.join(" ").replace(/<[^>]+>/g,"")).join(" | ");
+ return `POSIÇÃO ATUAL (fonte confiável; use só isto para falar do tabuleiro)
+Johnny joga de ${me}. Nível do computador: ${C.LEVELS[g.lvl].n}. ${status}.
+FEN: ${C.toFEN(s)}
+${boardText(s)}
+Lances da partida: ${moves||"nenhum ainda"}.
+${eng}
+Último comentário do treinador do app: ${lastC||"nenhum"}.`;
+}
+const SYS=`Você é o treinador de xadrez dentro do app "Pausa do Johnny". Johnny é adulto, sabe mexer as peças mas acha xadrez difícil. Responda em português do Brasil, simples e curto (no máximo 6 frases ou uma lista curta), passo a passo, como um professor paciente. Sem jargão; se usar um termo (garfo, cravada, roque), explique em uma frase. Nomeie casas e peças por extenso (ex.: "seu cavalo em f3"). Notação do app em português: R rei, D dama, T torre, B bispo, C cavalo. Quando falar da partida, baseie-se SOMENTE na posição e nos lances do motor que vêm em POSIÇÃO ATUAL; não invente peças nem casas. Se ele perguntar o que fazer, não só dê o lance: ensine a pergunta que leva até ele (o que o adversário quer, xeques, capturas, ameaças). Termine, quando fizer sentido, com uma dica prática para o próximo lance. Texto simples, sem markdown, sem asteriscos.`;
+async function ask(q){
+ if(busy)return;busy=true;$("#xzSend").disabled=true;
+ chat.push({r:"u",t:q});renderChat();
+ const bot={r:"b",t:"Pensando…"};chat.push(bot);renderChat();
+ const box=$("#xzLog").lastElementChild;
+ try{
+  if(!sample)throw{code:"offline"};
+  const hist=chat.slice(-12,-2).map(m=>({role:m.r==="u"?"user":"assistant",content:m.t}));
+  while(hist.length&&hist[0].role!=="user")hist.shift();
+  const msgs=hist.concat([{role:"user",content:SYS+"\n\n"+context()+"\n\nPERGUNTA DO JOHNNY: "+q}]);
+  const r=await sample(msgs,{cache:false,modelTier:"default",onText:({text})=>{bot.t=text;box.textContent=text;$("#xzLog").scrollTop=$("#xzLog").scrollHeight}});
+  bot.t=(r.text||"").trim()||"Não consegui responder agora. Tente de novo.";
+ }catch(e){
+  bot.t=e&&e.code==="rate_limited"?"Muitas perguntas seguidas. Espere um minutinho e tente de novo.":localAnswer(q)+(e&&e.code==="offline"?"\n\n(Sem conexão com o Claude aqui. No app online eu respondo qualquer pergunta.)":"");
+ }
+ busy=false;$("#xzSend").disabled=false;saveChat();renderChat();
+}
+/* respostas sem internet */
+function localAnswer(q){
+ const t=q.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g,"");const s=cur();
+ const A=[
+  [/amea/,()=>{const th=X.g.moves.length?coach.filter(c=>c.who==="Computador").map(c=>c.t.slice(1).join(" ")).join(" "):"";return th||"Olhe o último lance do computador: que casas a peça que mexeu ataca agora? Alguma peça sua está nessas casas sem proteção?"}],
+  [/por que|ruim|errei|erro/,()=>{const c=coach.find(c=>c.who==="Seu lance");return c?c.t.join(" ").replace(/<[^>]+>/g,""):"Faça um lance e eu explico."}],
+  [/faco|fazer|agora|jogar|lance/,()=>{if(X.g.over||s.w!==X.g.meW)return "Espere a sua vez.";const r=C.scoreMoves(s,2,true),b=r[0].m;return `Pense assim: 1) o que o computador quer? 2) você tem xeque ou captura boa? 3) alguma peça sua está solta? Uma boa opção agora: ${o_a(b.piece)} ${nome(b.piece)} de ${C.sqName(b.from)} para ${C.sqName(b.to)}, porque ${why(s,b)}.`}],
+  [/cavalo/,"O cavalo anda em L: duas casas numa direção e uma para o lado. É a única peça que pula por cima das outras. Dica: cavalo no centro alcança até 8 casas; no canto, só 2."],
+  [/bispo/,"O bispo anda na diagonal, quantas casas quiser, sem pular peças. Cada bispo fica sempre na mesma cor de casa."],
+  [/torre/,"A torre anda em linha reta, na horizontal ou vertical, quantas casas quiser. Fica forte com colunas abertas, sem peões na frente."],
+  [/dama|rainha/,"A dama anda como torre e bispo juntos: reta ou diagonal, quantas casas quiser. Vale 9. Por isso, não saia com ela cedo: vira alvo."],
+  [/en passant|passant/,"En passant: se um peão adversário anda duas casas e para do lado do seu peão, você pode capturá-lo como se ele tivesse andado só uma. Só vale no lance seguinte."],
+  [/peao|peoes/,"O peão anda uma casa para frente (duas na primeira vez) e captura na diagonal. Nunca volta. Chegando na última fileira, vira dama."],
+  [/roque/,"Roque: o rei anda duas casas para o lado da torre e a torre pula para o outro lado dele. Para fazer no app, toque no rei e depois duas casas ao lado. Regras: rei e torre sem ter mexido, nada entre eles, e o rei não pode estar em xeque nem passar por casa atacada."],
+  [/afog/,"Afogamento: quem tem a vez não está em xeque, mas não tem nenhum lance. É empate. Cuidado quando estiver ganhando: deixe sempre uma casa livre para o rei adversário."],
+  [/xeque.?mate|mate/,"Xeque-mate: o rei está atacado e não tem como escapar (nem fugir, nem bloquear, nem capturar o atacante). Fim de jogo."],
+  [/xeque/,"Xeque é quando o rei está sendo atacado. Três saídas: mover o rei, colocar uma peça na frente ou capturar quem dá o xeque."],
+  [/garfo/,"Garfo: uma peça ataca duas ao mesmo tempo. O adversário só salva uma. O cavalo é o melhor nisso."],
+  [/cravad/,"Cravada: uma peça sua não pode sair do lugar porque atrás dela tem outra mais valiosa (ou o rei) na mesma linha."],
+  [/vale|valor|pont/,"Valores: peão 1, cavalo 3, bispo 3, torre 5, dama 9. Use para decidir trocas: dar um cavalo (3) por uma torre (5) é bom negócio."],
+  [/simples|dificil|comec/,"Jeito simples de jogar bem: 1) antes de mexer, veja se o computador atacou alguma peça sua. 2) não deixe peça sem proteção. 3) no começo, peões do centro, depois cavalos e bispos, depois roque. 4) se estiver difícil, use o Nível 1 e a Dica."]
+ ];
+ for(const[re,a]of A)if(re.test(t))return typeof a==="function"?a():a;
+ return "Sem internet eu só sei o básico: como as peças andam, roque, xeque, mate, garfo, cravada, valores e o que fazer agora.";
+}
+renderChat();
+(async()=>{try{if(window.claude&&window.claude.use)sample=await window.claude.use("sample")}catch(e){}
+ $("#xzChatNote").textContent=sample?"Respostas do Claude. A primeira pergunta pede sua permissão.":"Sem conexão com o Claude: respondo o básico. No app online respondo qualquer pergunta.";})();
 
 /* ---------- abrir ---------- */
 if(!X.g)newGame();
