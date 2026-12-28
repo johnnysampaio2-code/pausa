@@ -69,6 +69,12 @@ header{display:flex;flex-direction:column;gap:6px}
 .clock{font-family:var(--f-mono);color:var(--muted);font-variant-numeric:tabular-nums}
 .setup{display:flex;flex-direction:column;gap:18px;max-width:420px;margin:0 auto;width:100%;overflow-y:auto}
 .setup .why{font-size:14px;color:var(--muted)}
+.fig{width:min(56vw,210px);height:auto;display:block;margin:0 auto}
+.fig polyline,.fig path.b{fill:none;stroke:var(--fg);stroke-width:3.4;stroke-linecap:round;stroke-linejoin:round}
+.fig .gr{stroke:var(--line);stroke-width:2;fill:none}.fig .hd{fill:var(--fg)}
+.fig .ar{stroke:var(--accent);stroke-width:2.2;fill:none;stroke-linecap:round;stroke-linejoin:round}
+.fig .st{fill:var(--surface2);stroke:var(--line)}.fig .bl{fill:var(--accent)}
+.stage.g{gap:12px;justify-content:flex-start;overflow-y:auto}.stage.g .big{font-size:min(15vw,64px)}
 .warn{border:1px solid var(--weak);border-radius:12px;padding:12px 14px;font-size:14px;display:flex;flex-direction:column;gap:6px}
 .warn strong{color:var(--weak)}
 .choice{display:flex;gap:8px;flex-wrap:wrap}
@@ -672,7 +678,7 @@ let lock=null;async function wake(on){try{if(on&&navigator.wakeLock)lock=await n
 const S=$("#session"),stage=$("#stage"),bottom=$("#sBottom");
 let raf=0,run=null;
 $("#sClose").onclick=closeSession;
-function closeSession(){stopNidra();cancelAnimationFrame(raf);clearInterval(tick);try{speechSynthesis.cancel()}catch(e){};run=null;wake(false);S.hidden=true;$("#home").hidden=false}
+function closeSession(){stage.classList.remove("g");stopNidra();cancelAnimationFrame(raf);clearInterval(tick);try{speechSynthesis.cancel()}catch(e){};run=null;wake(false);S.hidden=true;$("#home").hidden=false}
 function show(){stage.style.justifyContent="";S.hidden=false;$("#home").hidden=true;window.scrollTo(0,0)}
 
 function openSetup(id){
@@ -816,13 +822,13 @@ const R={
   desc:"A corrida longa do domingo. Leve do começo ao fim.",
   why:"Treina resistência e o uso de gordura como combustível. Aumente no máximo 10 a 15 minutos por semana. Acima de 75 minutos leve água e algum carboidrato.",
   mins:[45,60,75,90,105,120],def:75,short45:true},
- forcaA:{name:"Força A",dows:[1],kind:"guide",dur:"30 min",ev:["good","Evidência boa"],
+ forcaA:{name:"Força A",dows:[1],kind:"guide",dur:"40 min",ev:["good","Evidência boa"],
   desc:"Circuito guiado: o app mostra cada exercício, o tempo e o que vem depois.",
   why:"Força 2 vezes por semana melhora a economia de corrida (gasta menos energia no mesmo ritmo) e reduz lesão. Cada exercício tem um tempo e passa sozinho. Terminou as repetições antes? Respire até o tempo acabar. Se tocar em Feito, o treino fica mais curto.",
   plan:{
-   warm:[["Polichinelo leve","1 minuto",60,"Ritmo solto, só para esquentar."],["Agachamento sem peso","10 repetições",40,"Desça devagar, joelhos na direção dos pés."],["Ponte de glúteo","10 repetições",40,"Deitado, pés no chão. Suba o quadril e segure 1 segundo."],["Elevação de panturrilha","10 repetições",40,"Em pé, suba na ponta dos pés e desça devagar."]],
+   warm:[["Polichinelo leve","1 minuto e meio",90,"Ritmo solto, só para esquentar."],["Agachamento sem peso","10 repetições",40,"Desça devagar, joelhos na direção dos pés."],["Ponte de glúteo","10 repetições",40,"Deitado, pés no chão. Suba o quadril e segure 1 segundo."],["Elevação de panturrilha","10 repetições",40,"Em pé, suba na ponta dos pés e desça devagar."]],
    circuit:[["Agachamento ou afundo","10 por perna",90,"Tronco firme. Desça controlando, suba firme."],["Levantamento terra numa perna","8 por perna",90,"Incline o tronco à frente com a perna de trás subindo. Costas retas. Apoie a mão na parede se precisar."],["Flexão de braço","10 a 15",60,"Corpo em linha reta. Se ficar pesado, apoie os joelhos."],["Panturrilha numa perna no degrau","12 por perna",90,"Calcanhar desce abaixo do degrau, sobe até a ponta. Desce em 3 segundos."],["Prancha","30 a 40 segundos",40,"Corpo em linha, barriga firme, respire normal. Pode tocar Feito aos 30 s."],["Elevação do arco do pé","10 vezes, segurando 5 s",60,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."]],
-   rounds:3,rest:45,
+   rounds:4,rest:60,
    cool:[["Alongar panturrilha","1 minuto cada perna",120,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 1 minuto."],["Alongar quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 1 minuto."],["Respiração lenta","1 minuto",60,"Inspira 4 segundos pelo nariz. Solta 6 segundos devagar."]]}},
  forcaB:{name:"Força B",dows:[3],kind:"str",dur:"30 a 35 min",ev:["good","Evidência boa"],
   desc:"Uma perna de cada vez, pés e quadril. Inclui exercícios para o pé plano.",
@@ -851,14 +857,21 @@ const R={
    ["Coluna: pernas para a esquerda","1ª vez · 30 segundos",30,"Volte devagar ao centro e deixe as pernas caírem para a esquerda.","Depois"],
    ["Coluna: pernas para a direita","2ª vez · 30 segundos",30,"De novo para a direita. Pode virar a cabeça para o lado oposto.","Depois"],
    ["Coluna: pernas para a esquerda","2ª vez · 30 segundos",30,"De novo para a esquerda. Respire devagar.","Depois"]]}},
- mobi:{name:"Mobilidade",dows:[6],kind:"str",dur:"15 min",ev:["mid","Evidência moderada"],
-  desc:"Sábado leve antes do treinamento. Solta quadril, panturrilha e pés.",
-  why:"Mobilidade ajuda a sentir o corpo mais solto. A evidência de que previne lesão é fraca. O valor maior é ser um dia de recuperação ativa.",
-  ex:[["Quadril 90/90",2,"8 trocas",30,"Sentado, uma perna à frente e outra ao lado, as duas dobradas em 90 graus. Gire de um lado ao outro."],
-      ["Flexor do quadril ajoelhado",2,"45 s cada",30,"Joelho no chão, contraia o glúteo e leve o quadril à frente."],
-      ["Panturrilha na parede",2,"45 s cada",30,"Calcanhar no chão, perna de trás reta. Depois com o joelho dobrado."],
-      ["Gato e camelo",2,"10",30,"De quatro apoios, arredonde e arqueie as costas, devagar com a respiração."],
-      ["Bolinha na sola do pé",1,"1 min cada",15,"Role uma bolinha sob o arco do pé, pressão confortável."]]}
+ mobi:{name:"Mobilidade",dows:[6],kind:"guide",dur:"40 min",ev:["mid","Evidência moderada"],
+  desc:"Recuperação ativa guiada. Solta quadril, glúteo, coluna, panturrilha e pés.",
+  why:"Mobilidade ajuda a sentir o corpo mais solto e acalma. A evidência de que previne lesão é fraca. O valor maior é ser um dia de recuperação ativa. Puxar leve, nunca dor: no glúteo, se doer, diminua a amplitude.",
+  plan:{
+   warm:[["Marcha no lugar","2 minutos",120,"Levante os joelhos devagar, braços soltos. Ritmo de passeio."],["Círculos de ombro","1 minuto",60,"Braços abertos, círculos pequenos que vão crescendo. Troque o sentido na metade."],["Círculos de quadril","1 minuto",60,"Mãos na cintura, desenhe um círculo com o quadril. Troque o sentido na metade."]],
+   circuit:[["Gato e camelo","1 minuto",60,"De quatro apoios. Solte o ar arredondando as costas, puxe o ar afundando. Devagar."],["Frente do quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Tronco reto."],["Glúteo deitado","1 minuto cada lado",120,"De costas, cruze o tornozelo sobre o joelho oposto e puxe a coxa de baixo para o peito. Puxar leve, sem dor."],["Panturrilha na parede","30 s cada lado",60,"Mãos na parede, perna de trás reta, calcanhar no chão."],["Quadril 90/90","1 minuto",60,"Sentado, as duas pernas dobradas em 90 graus, uma à frente e outra ao lado. Gire os joelhos de um lado ao outro."],["Bolinha na sola do pé","1 minuto cada pé",120,"Em pé ou sentado, role uma bolinha sob o arco do pé. Pressão confortável."]],
+   rounds:3,rest:30,
+   cool:[["Respiração deitado","8 minutos",480,"Deitado, mão na barriga. Puxe o ar em 4 segundos pelo nariz, solte em 6. Deixe o corpo pesar."]]},
+  plans:{
+   20:{warm:[["Marcha no lugar","2 minutos",120,"Levante os joelhos devagar, braços soltos."],["Círculos de quadril","1 minuto",60,"Mãos na cintura, círculos com o quadril. Troque o sentido na metade."]],
+    circuit:[["Gato e camelo","1 minuto",60,"De quatro apoios, arredonde e afunde as costas com a respiração."],["Frente do quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente."],["Glúteo deitado","1 minuto cada lado",120,"De costas, tornozelo sobre o joelho oposto, puxe a coxa de baixo para o peito. Sem dor."],["Panturrilha na parede","30 s cada lado",60,"Perna de trás reta, calcanhar no chão."]],
+    rounds:2,rest:30,cool:[["Respiração deitado","5 minutos",300,"Puxe o ar em 4 segundos, solte em 6. Deixe o corpo pesar."]]},
+   10:{warm:[["Marcha no lugar","1 minuto",60,"Joelhos sobem devagar, braços soltos."]],
+    circuit:[["Gato e camelo","1 minuto",60,"Arredonde e afunde as costas com a respiração."],["Frente do quadril","1 minuto cada lado",120,"Ajoelhado, contraia o glúteo e leve o quadril à frente."],["Glúteo deitado","1 minuto cada lado",120,"Tornozelo sobre o joelho oposto, puxe a coxa para o peito. Sem dor."],["Panturrilha na parede","30 s cada lado",60,"Perna de trás reta, calcanhar no chão."]],
+    rounds:1,rest:0,cool:[["Respiração deitado","3 minutos",180,"Puxe o ar em 4 segundos, solte em 6."]]}}}
 };
 const RORDER=["tiros","leve","longao","forcaA","forcaB","mobi"];
 function renderRunList(){
@@ -882,15 +895,15 @@ function say(text){
 }
 
 /* Versão curta: o treino encolhe mantendo aquecimento e final leve */
-const SHORT={tiros:[30,20],bike:[30,20],forcaA:[20,15],forcaB:[20,15],mobi:[10]};
-const FULLMIN={forcaA:30,forcaB:30,mobi:15};
+const SHORT={tiros:[30,20],bike:[30,20],forcaA:[20,15],forcaB:[20,15],mobi:[20,10]};
+const FULLMIN={forcaA:40,forcaB:30,mobi:40};
 function shortInfo(id,pick,tm){
  const t=R[id];
  if(t.kind==="run"){const sg=buildSegs(id,pick,tm),tot=Math.round(sg.reduce((a,x)=>a+x.s,0)/60),nf=sg.filter(x=>x.k==="forte").length;
   return `Começo leve ${Math.round(sg[0].s/60)} min · ${nf} ${id==="bike"?"fortes de 3 min":nf===1?"tiro":"tiros"} · final leve ${Math.round(sg[sg.length-1].s/60)} min · total ≈ ${tot} min`}
- if(id==="forcaA")return tm==="full"?"Aquecimento, 3 voltas do circuito e alongamento final.":tm===20?"Aquecimento curto, 2 voltas do circuito e alongamento final mais curto.":"Aquecimento curto, 2 voltas só com os 4 exercícios mais importantes para a corrida e alongamento final curto.";
+ if(id==="forcaA")return tm==="full"?"Aquecimento, 4 voltas do circuito e alongamento final.":tm===20?"Aquecimento curto, 2 voltas do circuito e alongamento final mais curto.":"Aquecimento curto, 2 voltas só com os 4 exercícios mais importantes para a corrida e alongamento final curto.";
  if(id==="forcaB")return tm==="full"?"6 exercícios, 3 séries cada.":tm===20?"6 exercícios, 2 séries cada.":"Só os 4 mais importantes para a corrida e o pé (subida, ponte, panturrilha, arco do pé), 2 séries cada.";
- if(id==="mobi")return tm==="full"?"5 exercícios, 2 séries.":"5 exercícios, 1 série cada.";
+ if(id==="mobi")return tm==="full"?"Aquecimento, 3 voltas de 6 exercícios e 8 min de respiração deitado.":tm===20?"Aquecimento, 2 voltas dos 4 principais e 5 min de respiração.":"1 volta dos 4 principais e 3 min de respiração.";
  return "";
 }
 function openTraining(id){
@@ -971,26 +984,55 @@ function runTraining(id,pick,tm="full"){
 }
 
 function shortPlan(P,tm){
+ if(tm!=="full"&&P.byTm)return P.byTm[tm];
  if(tm==="full"||!P.circuit)return P;
  const cool=[["Alongar panturrilha","30 s cada perna",60,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 30 segundos."],["Alongar quadril","30 s cada lado",60,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 30 segundos."],P.cool[2]];
  const circ=tm>=20?P.circuit:P.circuit.filter(e=>!/Flexão|Prancha/.test(e[0]));
  return {warm:P.warm.slice(0,2),circuit:circ,rounds:2,rest:tm>=20?60:30,cool};
 }
+/* Desenhos simples (bonecos), funcionam sem internet */
+const _H=(x,y)=>`<circle cx="${x}" cy="${y}" r="5.5" class="hd"/>`,_P=(...a)=>`<polyline points="${a.join(" ")}"/>`,_A=d=>`<path class="ar" d="${d}"/>`;
+const _F=d=>`<svg viewBox="0 0 110 80" class="fig" role="img"><line x1="4" y1="72" x2="106" y2="72" class="gr"/>${d}</svg>`;
+const _UP=(x,y)=>_A(`M${x} ${y} L${x} ${y-12} M${x-4} ${y-8} L${x} ${y-12} L${x+4} ${y-8}`);
+const FIG={
+ poli:_H(55,12)+_P("55,18","55,44")+_P("55,24","40,6")+_P("55,24","70,6")+_P("55,44","42,72")+_P("55,44","68,72"),
+ agach:_H(44,24)+_P("47,29","40,48")+_P("40,48","62,50","58,72","68,72")+_P("47,33","72,36"),
+ ponte:_H(14,64)+_P("20,68","52,50")+_P("52,50","72,46","78,72")+_P("20,68","36,72")+_UP(52,42),
+ elev:_H(55,10)+_P("55,16","55,42")+_P("55,42","55,62","64,72","70,72")+_P("55,22","52,40")+_UP(44,68),
+ afundo:_H(55,10)+_P("55,16","55,40")+_P("55,40","74,50","74,72","82,72")+_P("55,40","44,68","30,70")+_P("55,22","62,34"),
+ terra:_H(90,30)+_P("84,33","54,37")+_P("54,37","55,54","55,72","64,72")+_P("54,37","24,30")+_P("82,34","84,54"),
+ flexao:_H(90,40)+_P("84,44","48,56","14,70")+_P("82,46","82,72"),
+ degrau:`<rect x="40" y="58" width="56" height="14" class="st"/>`+_H(52,8)+_P("52,14","52,38")+_P("52,38","48,58")+_P("42,62","48,58","60,58")+_P("52,20","70,30")+_A("M32 70 L32 54 M28 58 L32 54 L36 58 M28 66 L32 70 L36 66"),
+ prancha:_H(90,46)+_P("84,50","46,58","12,70")+_P("82,52","82,72","96,72"),
+ arco:`<path class="b" d="M10 72 L36 72 Q54 52 74 66 L100 72"/><path class="b" d="M10 72 Q8 56 24 54 L62 46 Q84 52 100 72"/>`+_UP(55,70),
+ pantp:`<line x1="102" y1="6" x2="102" y2="72" class="gr"/>`+_H(84,18)+_P("80,23","64,44")+_P("80,27","100,26")+_P("64,44","82,56","80,72")+_P("64,44","36,72"),
+ quadril:_H(54,8)+_P("54,14","52,40")+_P("52,40","74,46","74,72")+_P("52,40","42,72","22,72")+_A("M60 34 L68 34 M64 30 L68 34 L64 38"),
+ resp:_H(14,64)+_P("20,68","58,68")+_P("58,68","72,52","84,72")+_P("26,68","38,60","46,64")+_A("M38 54 Q42 46 46 54"),
+ marcha:_H(55,10)+_P("55,16","55,42")+_P("55,42","55,72")+_P("55,42","70,46","68,64")+_P("55,22","46,36")+_P("55,22","66,32"),
+ ombro:_H(55,12)+_P("55,18","55,44")+_P("55,24","34,24")+_P("55,24","76,24")+_P("55,44","46,72")+_P("55,44","64,72")+`<circle cx="30" cy="24" r="6" class="ar"/><circle cx="80" cy="24" r="6" class="ar"/>`,
+ qcirc:_H(55,12)+_P("55,18","55,44")+_P("55,24","44,32","50,42")+_P("55,24","66,32","60,42")+_P("55,44","46,72")+_P("55,44","64,72")+`<ellipse cx="55" cy="44" rx="18" ry="5" class="ar"/>`,
+ gato:_H(90,40)+`<path class="b" d="M84 42 Q62 20 42 42"/>`+_P("84,42","84,72")+_P("42,42","40,72","20,72")+_UP(63,22),
+ gluteo:_H(14,64)+_P("20,68","46,68")+_P("46,68","56,44","72,48")+_P("46,68","70,62","58,46")+_P("24,66","52,54"),
+ nn:_H(50,28)+_P("50,34","50,60")+_P("50,60","72,60","74,72")+_P("50,60","34,68","26,60")+_P("50,40","62,52"),
+ bola:_P("40,8","42,56")+_P("36,60","42,56","70,62","84,64")+`<circle cx="58" cy="66" r="6" class="bl"/>`+_A("M44 76 L72 76 M68 73 L72 76 L68 79")
+};
+const FIGMAP=[[/Polichinelo/,"poli"],[/Agachamento sem/,"agach"],[/Ponte/,"ponte"],[/Elevação de panturrilha/,"elev"],[/afundo/,"afundo"],[/terra/,"terra"],[/Flexão/,"flexao"],[/degrau/,"degrau"],[/^Prancha/,"prancha"],[/arco/,"arco"],[/panturrilha$|Panturrilha na parede/i,"pantp"],[/Alongar quadril|Frente do quadril/,"quadril"],[/Respiração/,"resp"],[/Marcha/,"marcha"],[/ombro/,"ombro"],[/Círculos de quadril/,"qcirc"],[/Gato/,"gato"],[/Glúteo deitado/,"gluteo"],[/90\/90/,"nn"],[/Bolinha/,"bola"]];
+function figFor(n){const m=FIGMAP.find(([r])=>r.test(n));return m?_F(FIG[m[1]]):""}
 function guideTraining(id,tm="full"){
- const t=R[id],P=shortPlan(t.plan,tm),steps=[];
+ const t=R[id],P=shortPlan(t.plans?{...t.plan,byTm:t.plans}:t.plan,tm),steps=[];
  if(P.steps)P.steps.forEach(e=>steps.push({ph:e[4],n:e[0],tg:e[1],s:e[2],tip:e[3]}));
  else{P.warm.forEach(e=>steps.push({ph:"Aquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}));
  for(let r=1;r<=P.rounds;r++){P.circuit.forEach(e=>steps.push({ph:`Volta ${r} de ${P.rounds}`,n:e[0],tg:e[1],s:e[2],tip:e[3]}));
-  if(r<P.rounds)steps.push({ph:"Descanso",n:"Descanso",tg:P.rest>=60?"1 minuto entre voltas":P.rest+" segundos entre voltas",s:P.rest,tip:"Beba um gole de água. Respire devagar.",rest:true})}
+  if(r<P.rounds&&P.rest)steps.push({ph:"Descanso",n:"Descanso",tg:P.rest>=60?"1 minuto entre voltas":P.rest+" segundos entre voltas",s:P.rest,tip:"Beba um gole de água. Respire devagar.",rest:true})}
  P.cool.forEach(e=>steps.push({ph:"Desaquecimento",n:e[0],tg:e[1],s:e[2],tip:e[3]}))}
- stage.innerHTML=`<span class="eyebrow" id="gPh"></span><div class="seg" id="gN"></div><p class="nextup" id="gTg" style="font-size:17px;color:var(--fg)"></p>
+ stage.classList.add("g");stage.innerHTML=`<span class="eyebrow" id="gPh"></span><div class="seg" id="gN"></div><div id="gImg"></div><p class="nextup" id="gTg" style="font-size:17px;color:var(--fg)"></p>
   <div class="big" id="big">0:00</div><p class="sub" id="gTip"></p><p class="nextup" id="nextup"></p>
   <div class="blocks" id="blocks">${steps.map(x=>`<span class="${x.rest?"":x.s?"f":""}"></span>`).join("")}</div><p class="clock" id="tot"></p>`;
  bottom.innerHTML=`<button class="btn" id="gBack">Voltar</button><button class="btn" id="pause">Pausar</button><button class="btn primary" id="gDone">Feito</button>`;
  const T0=performance.now();let i=0,stepStart=performance.now(),pausedAt=0,said=false;
  const now=()=>pausedAt||performance.now();
  function go(k){if(k<0)k=0;if(k>=steps.length)return end(true);i=k;stepStart=performance.now();said=false;if(pausedAt)pausedAt=stepStart;
-  const x=steps[i];$("#gPh").textContent=x.ph;$("#gN").textContent=x.n;$("#gN").className="seg"+(x.rest?"":" forte");$("#gTg").textContent=x.tg;$("#gTip").textContent=x.tip;
+  const x=steps[i];$("#gImg").innerHTML=x.rest?"":figFor(x.n);$("#gPh").textContent=x.ph;$("#gN").textContent=x.n;$("#gN").className="seg"+(x.rest?"":" forte");$("#gTg").textContent=x.tg;$("#gTip").textContent=x.tip;
   const nx=steps[i+1];$("#nextup").textContent=nx?`Depois: ${nx.n} · ${nx.tg}`:"Último exercício";
   [...$("#blocks").children].forEach((b,j)=>{b.classList.toggle("now",j===i);b.classList.toggle("past",j<i)});
   $("#gDone").textContent=x.rest?"Pular descanso":x.s?"Feito":"Feito";
