@@ -830,15 +830,14 @@ const R={
    circuit:[["Agachamento ou afundo","10 por perna",90,"Tronco firme. Desça controlando, suba firme."],["Levantamento terra numa perna","8 por perna",90,"Incline o tronco à frente com a perna de trás subindo. Costas retas. Apoie a mão na parede se precisar."],["Flexão de braço","10 a 15",60,"Corpo em linha reta. Se ficar pesado, apoie os joelhos."],["Panturrilha numa perna no degrau","12 por perna",90,"Calcanhar desce abaixo do degrau, sobe até a ponta. Desce em 3 segundos."],["Prancha","30 a 40 segundos",40,"Corpo em linha, barriga firme, respire normal. Pode tocar Feito aos 30 s."],["Elevação do arco do pé","10 vezes, segurando 5 s",60,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."]],
    rounds:4,rest:60,
    cool:[["Alongar panturrilha","1 minuto cada perna",120,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 1 minuto."],["Alongar quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 1 minuto."],["Respiração lenta","1 minuto",60,"Inspira 4 segundos pelo nariz. Solta 6 segundos devagar."]]}},
- forcaB:{name:"Força B",dows:[3],kind:"str",dur:"30 a 35 min",ev:["good","Evidência boa"],
-  desc:"Uma perna de cada vez, pés e quadril. Inclui exercícios para o pé plano.",
-  why:"Correr é saltar numa perna só, por isso o treino unilateral. O pé curto fortalece o arco do pé. Ele ajuda no pé plano, mas a evidência é moderada. Dor no pé ou na canela que persiste: procure avaliação.",
-  ex:[["Subida no banco",3,"8 cada perna",90,"Suba com a força da perna da frente, sem dar impulso com a de trás."],
-      ["Ponte de glúteo numa perna",3,"10 cada",60,"Quadril alinhado no alto. Segure 1 segundo."],
-      ["Panturrilha com joelho dobrado",3,"15",60,"Sentado com peso nos joelhos, ou em pé com os joelhos levemente dobrados. Trabalha o sóleo."],
-      ["Pé curto (arco do pé)",3,"10 × 5 s",45,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."],
-      ["Prancha lateral",3,"30 s cada lado",45,"Quadril alto, corpo em linha."],
-      ["Remada curvada",3,"10",60,"Tronco inclinado, costas retas. Puxe o halter até a costela."]]},
+ forcaB:{name:"Força B",dows:[3],kind:"guide",dur:"40 min",ev:["good","Evidência boa"],
+  desc:"Circuito guiado: uma perna de cada vez, pés e quadril. Inclui exercícios para o pé plano.",
+  why:"Cada exercício tem um tempo e passa sozinho. Correr é saltar numa perna só, por isso o treino unilateral. O pé curto fortalece o arco do pé. Ele ajuda no pé plano, mas a evidência é moderada. Dor no pé ou na canela que persiste: procure avaliação.",
+  plan:{
+   warm:[["Polichinelo leve","1 minuto e meio",90,"Ritmo solto, só para esquentar."],["Agachamento sem peso","10 repetições",40,"Desça devagar, joelhos na direção dos pés."],["Ponte de glúteo","10 repetições",40,"Deitado, pés no chão. Suba o quadril e segure 1 segundo."],["Elevação de panturrilha","10 repetições",40,"Em pé, suba na ponta dos pés e desça devagar."]],
+   circuit:[["Subida no banco","8 por perna",90,"Suba com a força da perna da frente, sem dar impulso com a de trás."],["Ponte de glúteo numa perna","10 por perna",90,"Uma perna esticada no ar. Quadril alinhado no alto. Segure 1 segundo. Sem dor no glúteo."],["Panturrilha com joelho dobrado","15 repetições",60,"Em pé com os joelhos levemente dobrados, suba na ponta dos pés. Trabalha o sóleo."],["Pé curto (arco do pé)","10 vezes, segurando 5 s",60,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."],["Prancha lateral","30 s cada lado",60,"Apoiado no antebraço, quadril alto, corpo em linha."],["Remada curvada","10 por braço",60,"Tronco inclinado, costas retas. Puxe o halter (ou uma mochila) até a costela."]],
+   rounds:4,rest:60,
+   cool:[["Alongar panturrilha","1 minuto cada perna",120,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 1 minuto."],["Alongar quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 1 minuto."],["Respiração lenta","1 minuto",60,"Inspira 4 segundos pelo nariz. Solta 6 segundos devagar."],["Glúteo deitado","1 minuto cada lado",120,"De costas, tornozelo sobre o joelho oposto, puxe a coxa de baixo para o peito. Sem dor."]]}},
  pre:{name:"Antes da corrida",dows:[],kind:"guide",noLog:true,dur:"≈ 2 min",ev:["mid","Evidência moderada"],
   desc:"Mobilidade de quadril antes de correr.",
   why:"Movimento ativo antes de correr aquece a articulação e deixa a passada mais solta. Ajuda a se sentir pronto. Que previna lesão, a prova ainda é fraca. Conte as repetições e toque em Feito.",
@@ -896,13 +895,13 @@ function say(text){
 
 /* Versão curta: o treino encolhe mantendo aquecimento e final leve */
 const SHORT={tiros:[30,20],bike:[30,20],forcaA:[20,15],forcaB:[20,15],mobi:[20,10]};
-const FULLMIN={forcaA:40,forcaB:30,mobi:40};
+const FULLMIN={forcaA:40,forcaB:40,mobi:40};
 function shortInfo(id,pick,tm){
  const t=R[id];
  if(t.kind==="run"){const sg=buildSegs(id,pick,tm),tot=Math.round(sg.reduce((a,x)=>a+x.s,0)/60),nf=sg.filter(x=>x.k==="forte").length;
   return `Começo leve ${Math.round(sg[0].s/60)} min · ${nf} ${id==="bike"?"fortes de 3 min":nf===1?"tiro":"tiros"} · final leve ${Math.round(sg[sg.length-1].s/60)} min · total ≈ ${tot} min`}
  if(id==="forcaA")return tm==="full"?"Aquecimento, 4 voltas do circuito e alongamento final.":tm===20?"Aquecimento curto, 2 voltas do circuito e alongamento final mais curto.":"Aquecimento curto, 2 voltas só com os 4 exercícios mais importantes para a corrida e alongamento final curto.";
- if(id==="forcaB")return tm==="full"?"6 exercícios, 3 séries cada.":tm===20?"6 exercícios, 2 séries cada.":"Só os 4 mais importantes para a corrida e o pé (subida, ponte, panturrilha, arco do pé), 2 séries cada.";
+ if(id==="forcaB")return tm==="full"?"Aquecimento, 4 voltas de 6 exercícios e alongamento final.":tm===20?"Aquecimento curto, 2 voltas do circuito e alongamento final curto.":"Aquecimento curto, 2 voltas só com os 4 mais importantes (subida, ponte, panturrilha, arco do pé) e alongamento curto.";
  if(id==="mobi")return tm==="full"?"Aquecimento, 3 voltas de 6 exercícios e 8 min de respiração deitado.":tm===20?"Aquecimento, 2 voltas dos 4 principais e 5 min de respiração.":"1 volta dos 4 principais e 3 min de respiração.";
  return "";
 }
@@ -987,7 +986,7 @@ function shortPlan(P,tm){
  if(tm!=="full"&&P.byTm)return P.byTm[tm];
  if(tm==="full"||!P.circuit)return P;
  const cool=[["Alongar panturrilha","30 s cada perna",60,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 30 segundos."],["Alongar quadril","30 s cada lado",60,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 30 segundos."],P.cool[2]];
- const circ=tm>=20?P.circuit:P.circuit.filter(e=>!/Flexão|Prancha/.test(e[0]));
+ const circ=tm>=20?P.circuit:P.circuit.filter(e=>!/Flexão|Prancha|Remada/.test(e[0]));
  return {warm:P.warm.slice(0,2),circuit:circ,rounds:2,rest:tm>=20?60:30,cool};
 }
 /* Desenhos simples (bonecos), funcionam sem internet */
@@ -1014,9 +1013,14 @@ const FIG={
  gato:_H(90,40)+`<path class="b" d="M84 42 Q62 20 42 42"/>`+_P("84,42","84,72")+_P("42,42","40,72","20,72")+_UP(63,22),
  gluteo:_H(14,64)+_P("20,68","46,68")+_P("46,68","56,44","72,48")+_P("46,68","70,62","58,46")+_P("24,66","52,54"),
  nn:_H(50,28)+_P("50,34","50,60")+_P("50,60","72,60","74,72")+_P("50,60","34,68","26,60")+_P("50,40","62,52"),
+ banco:`<rect x="58" y="52" width="40" height="20" class="st"/>`+_H(60,8)+_P("60,14","58,36")+_P("58,36","74,40","72,52","82,52")+_P("58,36","50,56","44,72")+_P("60,20","66,34")+_UP(88,46),
+ ponte1:_H(14,64)+_P("20,68","52,50")+_P("52,50","72,46","78,72")+_P("52,50","88,40")+_P("20,68","36,72")+_UP(52,42),
+ pantj:_H(55,10)+_P("55,16","54,40")+_P("54,40","64,54","58,64","66,72","72,72")+_P("55,22","52,40")+_UP(46,68),
+ pl:_H(88,30)+_P("82,36","14,70")+_P("80,38","80,72","94,72")+_P("80,38","64,44")+_UP(46,46),
+ remada:_H(88,30)+_P("82,34","52,42")+_P("52,42","58,56","54,72")+_P("52,42","46,57","42,72")+_P("78,36","68,26","74,44")+`<rect x="68" y="44" width="12" height="6" class="bl"/>`,
  bola:_P("40,8","42,56")+_P("36,60","42,56","70,62","84,64")+`<circle cx="58" cy="66" r="6" class="bl"/>`+_A("M44 76 L72 76 M68 73 L72 76 L68 79")
 };
-const FIGMAP=[[/Polichinelo/,"poli"],[/Agachamento sem/,"agach"],[/Ponte/,"ponte"],[/Elevação de panturrilha/,"elev"],[/afundo/,"afundo"],[/terra/,"terra"],[/Flexão/,"flexao"],[/degrau/,"degrau"],[/^Prancha/,"prancha"],[/arco/,"arco"],[/panturrilha$|Panturrilha na parede/i,"pantp"],[/Alongar quadril|Frente do quadril/,"quadril"],[/Respiração/,"resp"],[/Marcha/,"marcha"],[/ombro/,"ombro"],[/Círculos de quadril/,"qcirc"],[/Gato/,"gato"],[/Glúteo deitado/,"gluteo"],[/90\/90/,"nn"],[/Bolinha/,"bola"]];
+const FIGMAP=[[/banco/,"banco"],[/Ponte de glúteo numa/,"ponte1"],[/joelho dobrado/,"pantj"],[/Prancha lateral/,"pl"],[/Remada/,"remada"],[/Polichinelo/,"poli"],[/Agachamento sem/,"agach"],[/Ponte/,"ponte"],[/Elevação de panturrilha/,"elev"],[/afundo/,"afundo"],[/terra/,"terra"],[/Flexão/,"flexao"],[/degrau/,"degrau"],[/^Prancha/,"prancha"],[/arco/,"arco"],[/panturrilha$|Panturrilha na parede/i,"pantp"],[/Alongar quadril|Frente do quadril/,"quadril"],[/Respiração/,"resp"],[/Marcha/,"marcha"],[/ombro/,"ombro"],[/Círculos de quadril/,"qcirc"],[/Gato/,"gato"],[/Glúteo deitado/,"gluteo"],[/90\/90/,"nn"],[/Bolinha/,"bola"]];
 function figFor(n){const m=FIGMAP.find(([r])=>r.test(n));return m?_F(FIG[m[1]]):""}
 function guideTraining(id,tm="full"){
  const t=R[id],P=shortPlan(t.plans?{...t.plan,byTm:t.plans}:t.plan,tm),steps=[];
