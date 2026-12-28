@@ -818,11 +818,11 @@ const R={
   mins:[45,60,75,90,105,120],def:75,short45:true},
  forcaA:{name:"Força A",dows:[1],kind:"guide",dur:"30 min",ev:["good","Evidência boa"],
   desc:"Circuito guiado: o app mostra cada exercício, o tempo e o que vem depois.",
-  why:"Força 2 vezes por semana melhora a economia de corrida (gasta menos energia no mesmo ritmo) e reduz lesão. Exercício com tempo passa sozinho. Exercício com repetições: faça e toque em Feito.",
+  why:"Força 2 vezes por semana melhora a economia de corrida (gasta menos energia no mesmo ritmo) e reduz lesão. Cada exercício tem um tempo e passa sozinho. Terminou as repetições antes? Respire até o tempo acabar. Se tocar em Feito, o treino fica mais curto.",
   plan:{
-   warm:[["Polichinelo leve","1 minuto",60,"Ritmo solto, só para esquentar."],["Agachamento sem peso","10 repetições",0,"Desça devagar, joelhos na direção dos pés."],["Ponte de glúteo","10 repetições",0,"Deitado, pés no chão. Suba o quadril e segure 1 segundo."],["Elevação de panturrilha","10 repetições",0,"Em pé, suba na ponta dos pés e desça devagar."]],
-   circuit:[["Agachamento ou afundo","10 por perna",0,"Tronco firme. Desça controlando, suba firme."],["Levantamento terra numa perna","8 por perna",0,"Incline o tronco à frente com a perna de trás subindo. Costas retas. Apoie a mão na parede se precisar."],["Flexão de braço","10 a 15",0,"Corpo em linha reta. Se ficar pesado, apoie os joelhos."],["Panturrilha numa perna no degrau","12 por perna",0,"Calcanhar desce abaixo do degrau, sobe até a ponta. Desce em 3 segundos."],["Prancha","30 a 40 segundos",40,"Corpo em linha, barriga firme, respire normal. Pode tocar Feito aos 30 s."],["Elevação do arco do pé","10 vezes, segurando 5 s",0,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."]],
-   rounds:3,rest:60,
+   warm:[["Polichinelo leve","1 minuto",60,"Ritmo solto, só para esquentar."],["Agachamento sem peso","10 repetições",40,"Desça devagar, joelhos na direção dos pés."],["Ponte de glúteo","10 repetições",40,"Deitado, pés no chão. Suba o quadril e segure 1 segundo."],["Elevação de panturrilha","10 repetições",40,"Em pé, suba na ponta dos pés e desça devagar."]],
+   circuit:[["Agachamento ou afundo","10 por perna",90,"Tronco firme. Desça controlando, suba firme."],["Levantamento terra numa perna","8 por perna",90,"Incline o tronco à frente com a perna de trás subindo. Costas retas. Apoie a mão na parede se precisar."],["Flexão de braço","10 a 15",60,"Corpo em linha reta. Se ficar pesado, apoie os joelhos."],["Panturrilha numa perna no degrau","12 por perna",90,"Calcanhar desce abaixo do degrau, sobe até a ponta. Desce em 3 segundos."],["Prancha","30 a 40 segundos",40,"Corpo em linha, barriga firme, respire normal. Pode tocar Feito aos 30 s."],["Elevação do arco do pé","10 vezes, segurando 5 s",60,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."]],
+   rounds:3,rest:45,
    cool:[["Alongar panturrilha","1 minuto cada perna",120,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 1 minuto."],["Alongar quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 1 minuto."],["Respiração lenta","1 minuto",60,"Inspira 4 segundos pelo nariz. Solta 6 segundos devagar."]]}},
  forcaB:{name:"Força B",dows:[3],kind:"str",dur:"30 a 35 min",ev:["good","Evidência boa"],
   desc:"Uma perna de cada vez, pés e quadril. Inclui exercícios para o pé plano.",
@@ -919,7 +919,7 @@ function openTraining(id){
 
 function buildSegs(id,pick,tm="full"){
  if(id==="tiros"){const [lab,n0,on,off]=R.tiros.levels[pick];
-  const W=tm==="full"?720:tm>=30?480:360,C=tm==="full"?600:tm>=30?300:240;
+  const W=tm==="full"?720:tm>=30?540:360,C=tm==="full"?600:tm>=30?360:240;
   const n=tm==="full"?n0:Math.max(2,Math.min(n0,Math.floor((tm*60-W-C+off)/(on+off))));
   const s=[{l:"Aquecimento leve",s:W,k:"leve"}];
   for(let i=0;i<n;i++){s.push({l:`Tiro ${i+1} de ${n}`,s:on,k:"forte"});if(i<n-1)s.push({l:"Trote",s:off,k:"trote"})}
@@ -1005,7 +1005,7 @@ function guideTraining(id,tm="full"){
  clearInterval(tick);go(0);
  tick=setInterval(()=>{const x=steps[i],el=(now()-stepStart)/1000;
   if(x.s){const left=x.s-el;
-   if((x.s>=120||/cada/.test(x.tg))&&x.s>=60&&!said&&el>=x.s/2){said=true;say("Troca de lado.")}
+   if((x.s>=120||/cada|perna/.test(x.tg))&&x.s>=60&&!said&&el>=x.s/2){said=true;say("Troca de lado.")}
    if(left<=0)return go(i+1);$("#big").textContent=fmt(left)}
   else $("#big").textContent=fmt(el);
   $("#tot").textContent=`Etapa ${i+1} de ${steps.length} · total ${fmt((performance.now()-T0)/1000)}${pausedAt?" · pausado":""}`},250);
