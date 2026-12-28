@@ -1313,7 +1313,7 @@ $("#logStatus").textContent="Conectando…";
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Courier+Prime:wght@400;700&display=swap">
 <style id="couro-css">
 :root{--f-mono:"Courier Prime","JetBrains Mono",ui-monospace,monospace;--paper:#efe6d6;--paper2:#e2d5bf;--ink:#2a2320;--rust:#b4552f;--rust2:#d0794a}
-html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 760px,#3a2c20 1400px) no-repeat;min-height:100%}body{background:transparent}
+html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 760px,#3a2c20 1400px) no-repeat!important;min-height:100%}body{background:transparent!important}
 #home.wrap{padding-bottom:120px}
 #home>header .eyebrow{font-family:var(--f-mono);color:var(--rust2);letter-spacing:.22em;font-weight:400;font-size:12px}
 #home>header h1{font-weight:400;font-size:36px;line-height:1.05}
@@ -1346,6 +1346,7 @@ html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 7
 .choice button{border-color:#b9a98f}.session:not(.dark) .choice button[aria-pressed="true"]{background:var(--ink);border-color:var(--ink);color:var(--paper)}
 .fig .st{fill:#d9cbb2}
 #home .panel .slot input{font-size:13px}
+#home .panel input:not([type=checkbox]):not([type=range]){background:var(--surface2);color:var(--fg);border-color:var(--line)}
 /* Hoje */
 #p-hoje{background:none!important;box-shadow:none!important;padding:0!important;color:var(--fg)}
 .cz-paper{background:var(--paper);color:var(--ink);border-radius:14px;padding:16px 16px 4px;box-shadow:0 10px 30px rgba(0,0,0,.35)}
