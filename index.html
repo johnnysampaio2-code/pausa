@@ -315,9 +315,15 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
       <button class="btn" id="posGo">Depois da corrida · ≈ 4 min</button>
       <p class="muted" style="font-size:13px">Alongar é para sentir um puxar leve, nunca dor. Dor que não passa ou que muda seu jeito de correr: procure avaliação.</p>
     </section>
+    <section class="bike-start" aria-label="Começo e fim do dia">
+      <div class="today-top"><h2>Começo e fim do dia</h2></div>
+      <button class="btn primary" id="despGo">Despertar · ≈ 8 min</button>
+      <button class="btn" id="deslGo">Desligar, antes de dormir · ≈ 8 min</button>
+      <p class="muted" style="font-size:13px">Despertar: luz, água e movimento leve ao acordar. Desligar: soltar o corpo e respirar, longe da tela.</p>
+    </section>
     <section class="list" id="runList" aria-label="Treinos"></section>
     <div class="opts"><label><input type="checkbox" id="optVoz" checked> Voz falando as trocas</label></div>
-    <p class="note"><b style="color:var(--fg)">Pouco tempo?</b> Ao abrir um treino, toque em "Quanto tempo você tem?" e escolha a versão curta. O app corta o meio do treino e mantém o aquecimento e o final leve.<br><br>Esforço em escala de 0 a 10. Leve (3 a 4): você conversa em frases inteiras. Forte (8): fala só 2 ou 3 palavras. Dor que muda seu jeito de correr, ou que volta em 2 treinos seguidos: pare e procure avaliação.</p>
+    <p class="note"><b style="color:var(--fg)">Pouco tempo?</b> Os treinos completos têm 45 min ou mais. Sem tempo? Ao abrir um treino, escolha "Relâmpago 15 min · HIIT".<br><br>Esforço em escala de 0 a 10. Leve (3 a 4): você conversa em frases inteiras. Forte (8): fala só 2 ou 3 palavras. Dor que muda seu jeito de correr, ou que volta em 2 treinos seguidos: pare e procure avaliação.</p>
   </div>
 
   <div class="panel" id="p-bike" hidden>
@@ -333,7 +339,7 @@ blockquote.ps cite{display:block;font-family:var(--f-body);font-style:normal;fon
       <label class="ck"><input type="checkbox" class="bk-ck" id="bk3"> Ventilador ligado. Na bike parada não tem vento e o corpo esquenta rápido.</label>
       <label class="ck"><input type="checkbox" class="bk-ck" id="bk4"> Dormi bem e o coração ao acordar está no normal.</label>
       <button class="btn primary" id="bikeGo">Começar com timer e voz</button>
-      <p class="muted" style="font-size:13px"><b style="color:var(--fg)">Pouco tempo?</b> Na próxima tela escolha 20 ou 30 min. O treino encolhe, mas mantém o giro leve no começo e no fim.</p>
+      <p class="muted" style="font-size:13px"><b style="color:var(--fg)">Pouco tempo?</b> Na próxima tela escolha "Relâmpago 15 min · HIIT".</p>
       <p class="muted" style="font-size:13px">Se o 5º forte parecer impossível, você pegou forte demais. Na próxima, alivie um pouco. No fim, o registro abre sozinho.</p>
     </section>
 
@@ -804,7 +810,7 @@ tab(store.get("pz-tab","pausas"));
 
 const DIAS=["Dom","Seg","Ter","Qua","Qui","Sex","Sáb"];
 const R={
- tiros:{name:"Tiros",dows:[4],kind:"run",dur:"45 a 55 min",ev:["good","Evidência boa"],
+ tiros:{name:"Tiros",dows:[4],kind:"run",dur:"45 a 60 min",ev:["good","Evidência boa"],
   desc:"O treino forte da semana. Sobe o seu fôlego máximo (o tal VO2 máx).",
   why:"Tiros de 2 a 5 minutos em esforço forte são o estímulo mais estudado para subir o fôlego máximo (base do método Daniels). No modelo 80/20, este é o seu 20% forte: uma vez por semana basta. Suba de nível quando terminar com esforço 8 ou menos e sem dor.",
   extra:"Em jejum, tiros costumam render menos. Se sentir fraqueza ou tontura, coma uma banana 30 a 60 min antes. Isso tem evidência moderada.",
@@ -814,30 +820,58 @@ const R={
   why:"15 min de giro leve. Depois 5 vezes: 3 min forte (só frases curtas, esforço 8 de 10) e 3 min bem leve. No fim, giro leve para terminar, sem parar de repente.",
   extra:"Antes: banana ou torrada 30 a 40 min antes, água do lado e ventilador ligado. Se dormiu mal ou acordou com o coração mais acelerado que o normal, faça só giro leve.",
   mins:[5,8,10],def:8,minsLabel:"Final leve (minutos)"},
- leve:{name:"Corrida leve",dows:[1,2,3,5],kind:"run",dur:"30 a 60 min",ev:["good","Evidência boa"],
+ leve:{name:"Corrida leve",dows:[1,2,3,5],kind:"run",dur:"45 a 60 min",ev:["good","Evidência boa"],
   desc:"Esforço 3 a 4 de 10. Você consegue conversar em frases inteiras.",
   why:"A maior parte do volume dos maratonistas é leve. Constrói base sem cansar o sistema nervoso. Se não consegue falar uma frase inteira, diminua, mesmo que pareça devagar demais. A cada 10 minutos a voz te lembra.",
-  mins:[20,30,40,50,60],def:40},
+  mins:[45,50,60],def:45},
  longao:{name:"Longão",dows:[0],kind:"run",dur:"60 a 120 min",ev:["good","Evidência boa"],
   desc:"A corrida longa do domingo. Leve do começo ao fim.",
   why:"Treina resistência e o uso de gordura como combustível. Aumente no máximo 10 a 15 minutos por semana. Acima de 75 minutos leve água e algum carboidrato.",
-  mins:[45,60,75,90,105,120],def:75,short45:true},
- forcaA:{name:"Força A",dows:[1],kind:"guide",dur:"40 min",ev:["good","Evidência boa"],
+  mins:[60,75,90,105,120],def:75},
+ forcaA:{name:"Força A",dows:[1],kind:"guide",dur:"45 min",ev:["good","Evidência boa"],
   desc:"Circuito guiado: o app mostra cada exercício, o tempo e o que vem depois.",
   why:"Força 2 vezes por semana melhora a economia de corrida (gasta menos energia no mesmo ritmo) e reduz lesão. Cada exercício tem um tempo e passa sozinho. Terminou as repetições antes? Respire até o tempo acabar. Se tocar em Feito, o treino fica mais curto.",
   plan:{
    warm:[["Polichinelo leve","1 minuto e meio",90,"Ritmo solto, só para esquentar."],["Agachamento sem peso","10 repetições",40,"Desça devagar, joelhos na direção dos pés."],["Ponte de glúteo","10 repetições",40,"Deitado, pés no chão. Suba o quadril e segure 1 segundo."],["Elevação de panturrilha","10 repetições",40,"Em pé, suba na ponta dos pés e desça devagar."]],
    circuit:[["Agachamento ou afundo","10 por perna",90,"Tronco firme. Desça controlando, suba firme."],["Levantamento terra numa perna","8 por perna",90,"Incline o tronco à frente com a perna de trás subindo. Costas retas. Apoie a mão na parede se precisar."],["Flexão de braço","10 a 15",60,"Corpo em linha reta. Se ficar pesado, apoie os joelhos."],["Panturrilha numa perna no degrau","12 por perna",90,"Calcanhar desce abaixo do degrau, sobe até a ponta. Desce em 3 segundos."],["Prancha","30 a 40 segundos",40,"Corpo em linha, barriga firme, respire normal. Pode tocar Feito aos 30 s."],["Elevação do arco do pé","10 vezes, segurando 5 s",60,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."]],
    rounds:4,rest:60,
-   cool:[["Alongar panturrilha","1 minuto cada perna",120,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 1 minuto."],["Alongar quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 1 minuto."],["Respiração lenta","1 minuto",60,"Inspira 4 segundos pelo nariz. Solta 6 segundos devagar."]]}},
- forcaB:{name:"Força B",dows:[3],kind:"guide",dur:"40 min",ev:["good","Evidência boa"],
+   cool:[["Alongar panturrilha","1 minuto cada perna",120,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 1 minuto."],["Alongar quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 1 minuto."],["Glúteo deitado","1 minuto cada lado",120,"De costas, tornozelo sobre o joelho oposto, puxe a coxa de baixo para o peito. Sem dor."],["Respiração deitado","5 minutos",300,"Deitado, mão na barriga. Puxe o ar em 4 segundos pelo nariz, solte em 6. Deixe o corpo pesar."]]}},
+ forcaB:{name:"Força B",dows:[3],kind:"guide",dur:"45 min",ev:["good","Evidência boa"],
   desc:"Circuito guiado: uma perna de cada vez, pés e quadril. Inclui exercícios para o pé plano.",
   why:"Cada exercício tem um tempo e passa sozinho. Correr é saltar numa perna só, por isso o treino unilateral. O pé curto fortalece o arco do pé. Ele ajuda no pé plano, mas a evidência é moderada. Dor no pé ou na canela que persiste: procure avaliação.",
   plan:{
    warm:[["Polichinelo leve","1 minuto e meio",90,"Ritmo solto, só para esquentar."],["Agachamento sem peso","10 repetições",40,"Desça devagar, joelhos na direção dos pés."],["Ponte de glúteo","10 repetições",40,"Deitado, pés no chão. Suba o quadril e segure 1 segundo."],["Elevação de panturrilha","10 repetições",40,"Em pé, suba na ponta dos pés e desça devagar."]],
    circuit:[["Subida no banco","8 por perna",90,"Suba com a força da perna da frente, sem dar impulso com a de trás."],["Ponte de glúteo numa perna","10 por perna",90,"Uma perna esticada no ar. Quadril alinhado no alto. Segure 1 segundo. Sem dor no glúteo."],["Panturrilha com joelho dobrado","15 repetições",60,"Em pé com os joelhos levemente dobrados, suba na ponta dos pés. Trabalha o sóleo."],["Pé curto (arco do pé)","10 vezes, segurando 5 s",60,"Descalço. Puxe a base do dedão em direção ao calcanhar sem encolher os dedos. O arco sobe."],["Prancha lateral","30 s cada lado",60,"Apoiado no antebraço, quadril alto, corpo em linha."],["Remada curvada","10 por braço",60,"Tronco inclinado, costas retas. Puxe o halter (ou uma mochila) até a costela."]],
    rounds:4,rest:60,
-   cool:[["Alongar panturrilha","1 minuto cada perna",120,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 1 minuto."],["Alongar quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 1 minuto."],["Respiração lenta","1 minuto",60,"Inspira 4 segundos pelo nariz. Solta 6 segundos devagar."],["Glúteo deitado","1 minuto cada lado",120,"De costas, tornozelo sobre o joelho oposto, puxe a coxa de baixo para o peito. Sem dor."]]}},
+   cool:[["Alongar panturrilha","1 minuto cada perna",120,"Mãos na parede, perna de trás reta, calcanhar no chão. Troca de perna em 1 minuto."],["Alongar quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Troca em 1 minuto."],["Glúteo deitado","1 minuto cada lado",120,"De costas, tornozelo sobre o joelho oposto, puxe a coxa de baixo para o peito. Sem dor."],["Respiração deitado","5 minutos",300,"Deitado, mão na barriga. Puxe o ar em 4 segundos pelo nariz, solte em 6. Deixe o corpo pesar."]]}},
+ hiit:{name:"HIIT relâmpago",dows:[],kind:"guide",dur:"15 min",ev:["good","Evidência boa"],
+  desc:"Para dia sem tempo: 15 min intensos, sem saltos.",
+  why:"Treino intervalado curto (esforço forte com pausas curtas) melhora o fôlego e a saúde do coração em pouco tempo; revisões de estudos mostram ganhos parecidos com treinos longos e moderados. Não substitui o volume leve da maratona. Sem saltos, para poupar o glúteo. Coma uma banana antes se for de manhã em jejum, tenha água e ventilador, e pare se vier tontura. Não faça no dia seguinte a um treino forte.",
+  plan:{warm:[["Marcha no lugar","1 minuto",60,"Joelhos sobem, braços balançam. Vá acelerando."],["Agachamento sem peso","1 minuto",60,"Devagar, 15 repetições, para aquecer."]],
+   circuit:[["Agachamento rápido","40 s forte",40,"Desça e suba num ritmo forte, sem pular."],["Recupera","20 s leve",20,"Respire. Prepare o próximo."],["Escalador","40 s forte",40,"Na posição de flexão, leve um joelho por vez em direção ao peito. Rápido, mas controlado."],["Recupera","20 s leve",20,"Respire. Prepare o próximo."],["Polichinelo sem salto","40 s forte",40,"Abra um pé de cada vez para o lado, subindo os braços. Ritmo forte."],["Recupera","20 s leve",20,"Respire. Prepare o próximo."],["Prancha com toque no ombro","40 s forte",40,"Na posição de flexão, toque o ombro oposto com uma mão de cada vez, quadril parado."],["Recupera","20 s leve",20,"Respire. Prepare o próximo."],["Joelho alto parado","40 s forte",40,"Corrida no lugar com joelhos altos, sem pular forte. O mais rápido que conseguir com controle."],["Recupera","20 s leve",20,"Respire fundo."]],
+   rounds:2,rest:60,
+   cool:[["Marcha no lugar","1 minuto",60,"Bem leve, deixando o coração baixar."],["Alongar panturrilha","1 minuto cada perna",60,"Mãos na parede, perna de trás reta. Troca em 30 segundos."]]}},
+ despertar:{name:"Despertar",dows:[],kind:"guide",noLog:true,dur:"≈ 8 min",ev:["mid","Evidência moderada"],
+  desc:"Ao acordar: luz, água e movimento suave para ligar o corpo.",
+  why:"Luz do dia logo cedo ajuda a acertar o relógio do corpo (melhora o sono da noite seguinte). Movimento leve tira a rigidez da noite. A parte da luz tem boa evidência; a dos exercícios, moderada.",
+  plan:{steps:[
+   ["Luz e água","1 minuto",60,"Abra a janela ou vá até a luz do dia. Beba um copo de água.","Despertar"],
+   ["Gato e camelo","1 minuto",60,"De quatro apoios, arredonde e afunde as costas com a respiração.","Despertar"],
+   ["Círculos de quadril","1 minuto",60,"Em pé, mãos na cintura, círculos com o quadril. Troque o sentido na metade.","Despertar"],
+   ["Frente do quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente.","Despertar"],
+   ["Agachamento sem peso","1 minuto",60,"10 a 15 repetições, devagar.","Despertar"],
+   ["Círculos de ombro","1 minuto",60,"Braços abertos, círculos pequenos que crescem. Troque o sentido na metade.","Despertar"],
+   ["Olhar para um ponto fixo","1 minuto",60,"Em pé ou sentado, olhe para um ponto fixo e só respire. Nada para resolver agora.","Despertar"]]}},
+ desligar:{name:"Desligar",dows:[],kind:"guide",noLog:true,dur:"≈ 8 min",ev:["mid","Evidência moderada"],
+  desc:"Antes de dormir: soltar o corpo e baixar o ritmo, longe da tela.",
+  why:"Relaxar o corpo e respirar devagar antes de deitar faz parte da terapia para insônia. Tela forte e conteúdo estimulante perto da hora de dormir atrasam o sono. Faça com luz baixa e, no fim, deixe o celular longe da cama.",
+  plan:{steps:[
+   ["Telas de lado","30 segundos",30,"Ligue o Não Perturbe. Luz baixa. Depois desta rotina, o celular fica longe da cama.","Desligar"],
+   ["Círculos de ombro","1 minuto",60,"Bem devagar, soltando pescoço e ombros.","Desligar"],
+   ["Gato e camelo","1 minuto",60,"Devagar, acompanhando a respiração.","Desligar"],
+   ["Glúteo deitado","1 minuto cada lado",120,"De costas, tornozelo sobre o joelho oposto, puxe a coxa de baixo para o peito. Sem dor.","Desligar"],
+   ["Pernas na parede","2 minutos",120,"Deitado, quadril perto da parede, pernas apoiadas para cima. Braços soltos.","Desligar"],
+   ["Respiração deitado","2 minutos",120,"Puxe o ar em 4 segundos, solte em 6. Deixe o corpo pesar.","Desligar"]]}},
  pre:{name:"Antes da corrida",dows:[],kind:"guide",noLog:true,dur:"≈ 2 min",ev:["mid","Evidência moderada"],
   desc:"Mobilidade de quadril antes de correr.",
   why:"Movimento ativo antes de correr aquece a articulação e deixa a passada mais solta. Ajuda a se sentir pronto. Que previna lesão, a prova ainda é fraca. Conte as repetições e toque em Feito.",
@@ -856,14 +890,14 @@ const R={
    ["Coluna: pernas para a esquerda","1ª vez · 30 segundos",30,"Volte devagar ao centro e deixe as pernas caírem para a esquerda.","Depois"],
    ["Coluna: pernas para a direita","2ª vez · 30 segundos",30,"De novo para a direita. Pode virar a cabeça para o lado oposto.","Depois"],
    ["Coluna: pernas para a esquerda","2ª vez · 30 segundos",30,"De novo para a esquerda. Respire devagar.","Depois"]]}},
- mobi:{name:"Mobilidade",dows:[6],kind:"guide",dur:"40 min",ev:["mid","Evidência moderada"],
+ mobi:{name:"Mobilidade",dows:[6],kind:"guide",dur:"45 min",ev:["mid","Evidência moderada"],
   desc:"Recuperação ativa guiada. Solta quadril, glúteo, coluna, panturrilha e pés.",
   why:"Mobilidade ajuda a sentir o corpo mais solto e acalma. A evidência de que previne lesão é fraca. O valor maior é ser um dia de recuperação ativa. Puxar leve, nunca dor: no glúteo, se doer, diminua a amplitude.",
   plan:{
    warm:[["Marcha no lugar","2 minutos",120,"Levante os joelhos devagar, braços soltos. Ritmo de passeio."],["Círculos de ombro","1 minuto",60,"Braços abertos, círculos pequenos que vão crescendo. Troque o sentido na metade."],["Círculos de quadril","1 minuto",60,"Mãos na cintura, desenhe um círculo com o quadril. Troque o sentido na metade."]],
    circuit:[["Gato e camelo","1 minuto",60,"De quatro apoios. Solte o ar arredondando as costas, puxe o ar afundando. Devagar."],["Frente do quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente. Tronco reto."],["Glúteo deitado","1 minuto cada lado",120,"De costas, cruze o tornozelo sobre o joelho oposto e puxe a coxa de baixo para o peito. Puxar leve, sem dor."],["Panturrilha na parede","30 s cada lado",60,"Mãos na parede, perna de trás reta, calcanhar no chão."],["Quadril 90/90","1 minuto",60,"Sentado, as duas pernas dobradas em 90 graus, uma à frente e outra ao lado. Gire os joelhos de um lado ao outro."],["Bolinha na sola do pé","1 minuto cada pé",120,"Em pé ou sentado, role uma bolinha sob o arco do pé. Pressão confortável."]],
-   rounds:3,rest:30,
-   cool:[["Respiração deitado","8 minutos",480,"Deitado, mão na barriga. Puxe o ar em 4 segundos pelo nariz, solte em 6. Deixe o corpo pesar."]]},
+   rounds:4,rest:30,
+   cool:[["Respiração deitado","5 minutos",300,"Deitado, mão na barriga. Puxe o ar em 4 segundos pelo nariz, solte em 6. Deixe o corpo pesar."]]},
   plans:{
    20:{warm:[["Marcha no lugar","2 minutos",120,"Levante os joelhos devagar, braços soltos."],["Círculos de quadril","1 minuto",60,"Mãos na cintura, círculos com o quadril. Troque o sentido na metade."]],
     circuit:[["Gato e camelo","1 minuto",60,"De quatro apoios, arredonde e afunde as costas com a respiração."],["Frente do quadril","1 minuto cada lado",120,"Ajoelhado, um pé à frente. Contraia o glúteo e leve o quadril à frente."],["Glúteo deitado","1 minuto cada lado",120,"De costas, tornozelo sobre o joelho oposto, puxe a coxa de baixo para o peito. Sem dor."],["Panturrilha na parede","30 s cada lado",60,"Perna de trás reta, calcanhar no chão."]],
@@ -872,7 +906,7 @@ const R={
     circuit:[["Gato e camelo","1 minuto",60,"Arredonde e afunde as costas com a respiração."],["Frente do quadril","1 minuto cada lado",120,"Ajoelhado, contraia o glúteo e leve o quadril à frente."],["Glúteo deitado","1 minuto cada lado",120,"Tornozelo sobre o joelho oposto, puxe a coxa para o peito. Sem dor."],["Panturrilha na parede","30 s cada lado",60,"Perna de trás reta, calcanhar no chão."]],
     rounds:1,rest:0,cool:[["Respiração deitado","3 minutos",180,"Puxe o ar em 4 segundos, solte em 6."]]}}}
 };
-const RORDER=["tiros","leve","longao","forcaA","forcaB","mobi"];
+const RORDER=["tiros","leve","longao","forcaA","forcaB","mobi","hiit"];
 function renderRunList(){
  const dow=new Date().getDay(),el=$("#runList");el.innerHTML="";
  const ids=[...RORDER].sort((a,b)=>(R[b].dows.includes(dow))-(R[a].dows.includes(dow)));
@@ -882,7 +916,7 @@ function renderRunList(){
   b.onclick=()=>openTraining(id);el.appendChild(b)});
 }
 renderRunList();
-$("#preGo").onclick=()=>openTraining("pre");$("#posGo").onclick=()=>openTraining("pos");
+$("#preGo").onclick=()=>openTraining("pre");$("#despGo").onclick=()=>openTraining("despertar");$("#deslGo").onclick=()=>openTraining("desligar");$("#posGo").onclick=()=>openTraining("pos");
 const optVoz=$("#optVoz");optVoz.checked=store.get("pz-voz",true);optVoz.onchange=()=>store.set("pz-voz",optVoz.checked);
 
 let ptVoice=null;
@@ -894,15 +928,17 @@ function say(text){
 }
 
 /* Versão curta: o treino encolhe mantendo aquecimento e final leve */
-const SHORT={tiros:[30,20],bike:[30,20],forcaA:[20,15],forcaB:[20,15],mobi:[20,10]};
-const FULLMIN={forcaA:40,forcaB:40,mobi:40};
+const SHORT={tiros:["hiit"],bike:["hiit"],leve:["hiit"],forcaA:["hiit"],forcaB:["hiit"],mobi:["hiit"]};
+const FULLMIN={forcaA:46,forcaB:45,mobi:46};
 function shortInfo(id,pick,tm){
  const t=R[id];
+ if(tm==="hiit")return "Relâmpago: 2 min de aquecimento, 2 voltas de 5 exercícios (40 s forte, 20 s leve), 2 min para soltar. Sem saltos, para poupar o glúteo.";
+ if(t.kind==="run"&&!t.levels&&id!=="bike")return "";
  if(t.kind==="run"){const sg=buildSegs(id,pick,tm),tot=Math.round(sg.reduce((a,x)=>a+x.s,0)/60),nf=sg.filter(x=>x.k==="forte").length;
   return `Começo leve ${Math.round(sg[0].s/60)} min · ${nf} ${id==="bike"?"fortes de 3 min":nf===1?"tiro":"tiros"} · final leve ${Math.round(sg[sg.length-1].s/60)} min · total ≈ ${tot} min`}
- if(id==="forcaA")return tm==="full"?"Aquecimento, 4 voltas do circuito e alongamento final.":tm===20?"Aquecimento curto, 2 voltas do circuito e alongamento final mais curto.":"Aquecimento curto, 2 voltas só com os 4 exercícios mais importantes para a corrida e alongamento final curto.";
- if(id==="forcaB")return tm==="full"?"Aquecimento, 4 voltas de 6 exercícios e alongamento final.":tm===20?"Aquecimento curto, 2 voltas do circuito e alongamento final curto.":"Aquecimento curto, 2 voltas só com os 4 mais importantes (subida, ponte, panturrilha, arco do pé) e alongamento curto.";
- if(id==="mobi")return tm==="full"?"Aquecimento, 3 voltas de 6 exercícios e 8 min de respiração deitado.":tm===20?"Aquecimento, 2 voltas dos 4 principais e 5 min de respiração.":"1 volta dos 4 principais e 3 min de respiração.";
+ if(id==="forcaA")return tm==="full"?"Aquecimento, 4 voltas do circuito, alongamento e 5 min de respiração deitado.":tm===20?"Aquecimento curto, 2 voltas do circuito e alongamento final mais curto.":"Aquecimento curto, 2 voltas só com os 4 exercícios mais importantes para a corrida e alongamento final curto.";
+ if(id==="forcaB")return tm==="full"?"Aquecimento, 4 voltas de 6 exercícios, alongamento e 5 min de respiração deitado.":tm===20?"Aquecimento curto, 2 voltas do circuito e alongamento final curto.":"Aquecimento curto, 2 voltas só com os 4 mais importantes (subida, ponte, panturrilha, arco do pé) e alongamento curto.";
+ if(id==="mobi")return tm==="full"?"Aquecimento, 4 voltas de 6 exercícios e 5 min de respiração deitado.":tm===20?"Aquecimento, 2 voltas dos 4 principais e 5 min de respiração.":"1 volta dos 4 principais e 3 min de respiração.";
  return "";
 }
 function openTraining(id){
@@ -915,23 +951,23 @@ function openTraining(id){
   ${t.extra?`<div class="alert">${t.extra}</div>`:""}
   ${SH?`<div><p class="muted" style="margin-bottom:8px">Quanto tempo você tem?</p><div class="choice" id="tmChoice"></div><p class="muted" style="font-size:14px;margin-top:8px" id="tmInfo"></p></div>`:""}
   ${choices?`<div id="choiceW"><p class="muted" style="margin-bottom:8px">${t.levels?"Nível":t.minsLabel||"Quanto tempo você tem?"}</p><div class="choice" id="choice"></div></div>`:""}
-  ${id==="longao"?`<p class="muted" style="font-size:13px">Com pouco tempo, 45 min leve já ajuda. Só não conta como longão de verdade: no domingo seguinte não aumente o tempo.</p>`:""}
+  
   ${t.kind==="run"?`<p class="muted" style="font-size:13px">Deixe a tela ligada. Se ela bloquear, o tempo continua contando, mas a voz pode falhar.</p>`:""}
  </div>`;
  if(choices){const c=$("#choice");choices.forEach(([v,lab])=>{const b=document.createElement("button");b.textContent=lab;b.setAttribute("aria-pressed",v===pick);
   b.onclick=()=>{pick=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));upTm()};c.appendChild(b)})}
  function upTm(){if(!SH)return;$("#tmInfo").textContent=shortInfo(id,pick,tm);
-  if(id==="bike")$("#choiceW").hidden=tm!=="full";
-  $("#durClock").textContent=tm==="full"?t.dur:`≈ ${tm} min`}
+  if($("#choiceW"))$("#choiceW").hidden=tm!=="full";
+  $("#durClock").textContent=tm==="full"?t.dur:tm==="hiit"?"≈ 15 min":`≈ ${tm} min`}
  bottom.innerHTML=`<span class="clock" id="durClock">${t.dur}</span><button class="btn primary" id="go">Começar</button>`;
- if(SH){const c=$("#tmChoice");[["full",FULLMIN[id]?`Completo · ${FULLMIN[id]} min`:"Completo"],...SH.map(m=>[m,m+" min"])].forEach(([v,lab])=>{const b=document.createElement("button");b.textContent=lab;b.setAttribute("aria-pressed",v===tm);
+ if(SH){const c=$("#tmChoice");[["full",FULLMIN[id]?`Completo · ${FULLMIN[id]} min`:"Completo"],...SH.map(m=>[m,m==="hiit"?"Relâmpago 15 min · HIIT":m+" min"])].forEach(([v,lab])=>{const b=document.createElement("button");b.textContent=lab;b.setAttribute("aria-pressed",v===tm);
   b.onclick=()=>{tm=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));upTm()};c.appendChild(b)});upTm()}
- $("#go").onclick=()=>{wake(true);if(t.levels)store.set("pz-nivel",pick);t.kind==="run"?runTraining(id,pick,tm):t.kind==="guide"?guideTraining(id,tm):strTraining(id,tm)};
+ $("#go").onclick=()=>{wake(true);if(tm==="hiit"){$("#sTitle").textContent=R.hiit.name;return guideTraining("hiit")}if(t.levels)store.set("pz-nivel",pick);t.kind==="run"?runTraining(id,pick,tm):t.kind==="guide"?guideTraining(id,tm):strTraining(id,tm)};
 }
 
 function buildSegs(id,pick,tm="full"){
  if(id==="tiros"){const [lab,n0,on,off]=R.tiros.levels[pick];
-  const W=tm==="full"?720:tm>=30?540:360,C=tm==="full"?600:tm>=30?360:240;
+  const W=tm==="full"?900:tm>=30?540:360,C=tm==="full"?720:tm>=30?360:240;
   const n=tm==="full"?n0:Math.max(2,Math.min(n0,Math.floor((tm*60-W-C+off)/(on+off))));
   const s=[{l:"Aquecimento leve",s:W,k:"leve"}];
   for(let i=0;i<n;i++){s.push({l:`Tiro ${i+1} de ${n}`,s:on,k:"forte"});if(i<n-1)s.push({l:"Trote",s:off,k:"trote"})}
@@ -1018,9 +1054,11 @@ const FIG={
  pantj:_H(55,10)+_P("55,16","54,40")+_P("54,40","64,54","58,64","66,72","72,72")+_P("55,22","52,40")+_UP(46,68),
  pl:_H(88,30)+_P("82,36","14,70")+_P("80,38","80,72","94,72")+_P("80,38","64,44")+_UP(46,46),
  remada:_H(88,30)+_P("82,34","52,42")+_P("52,42","58,56","54,72")+_P("52,42","46,57","42,72")+_P("78,36","68,26","74,44")+`<rect x="68" y="44" width="12" height="6" class="bl"/>`,
+ escal:_H(90,40)+_P("84,44","48,56","14,70")+_P("82,46","82,72")+_P("48,56","62,62","70,72")+_A("M56 76 L72 76 M68 73 L72 76 L68 79"),
+ parede:`<line x1="100" y1="6" x2="100" y2="72" class="gr"/>`+_H(30,64)+_P("36,68","84,68")+_P("84,68","96,30","98,8")+_P("40,66","56,60"),
  bola:_P("40,8","42,56")+_P("36,60","42,56","70,62","84,64")+`<circle cx="58" cy="66" r="6" class="bl"/>`+_A("M44 76 L72 76 M68 73 L72 76 L68 79")
 };
-const FIGMAP=[[/banco/,"banco"],[/Ponte de glúteo numa/,"ponte1"],[/joelho dobrado/,"pantj"],[/Prancha lateral/,"pl"],[/Remada/,"remada"],[/Polichinelo/,"poli"],[/Agachamento sem/,"agach"],[/Ponte/,"ponte"],[/Elevação de panturrilha/,"elev"],[/afundo/,"afundo"],[/terra/,"terra"],[/Flexão/,"flexao"],[/degrau/,"degrau"],[/^Prancha/,"prancha"],[/arco/,"arco"],[/panturrilha$|Panturrilha na parede/i,"pantp"],[/Alongar quadril|Frente do quadril/,"quadril"],[/Respiração/,"resp"],[/Marcha/,"marcha"],[/ombro/,"ombro"],[/Círculos de quadril/,"qcirc"],[/Gato/,"gato"],[/Glúteo deitado/,"gluteo"],[/90\/90/,"nn"],[/Bolinha/,"bola"]];
+const FIGMAP=[[/Escalador/,"escal"],[/Pernas na parede/,"parede"],[/Agachamento rápido/,"agach"],[/Polichinelo sem salto/,"poli"],[/Prancha com toque/,"prancha"],[/Joelho alto/,"marcha"],[/ponto fixo/,"nn"],[/banco/,"banco"],[/Ponte de glúteo numa/,"ponte1"],[/joelho dobrado/,"pantj"],[/Prancha lateral/,"pl"],[/Remada/,"remada"],[/Polichinelo/,"poli"],[/Agachamento sem/,"agach"],[/Ponte/,"ponte"],[/Elevação de panturrilha/,"elev"],[/afundo/,"afundo"],[/terra/,"terra"],[/Flexão/,"flexao"],[/degrau/,"degrau"],[/^Prancha/,"prancha"],[/arco/,"arco"],[/panturrilha$|Panturrilha na parede/i,"pantp"],[/Alongar quadril|Frente do quadril/,"quadril"],[/Respiração/,"resp"],[/Marcha/,"marcha"],[/ombro/,"ombro"],[/Círculos de quadril/,"qcirc"],[/Gato/,"gato"],[/Glúteo deitado/,"gluteo"],[/90\/90/,"nn"],[/Bolinha/,"bola"]];
 function figFor(n){const m=FIGMAP.find(([r])=>r.test(n));return m?_F(FIG[m[1]]):""}
 function guideTraining(id,tm="full"){
  const t=R[id],P=shortPlan(t.plans?{...t.plan,byTm:t.plans}:t.plan,tm),steps=[];
@@ -1033,16 +1071,16 @@ function guideTraining(id,tm="full"){
   <div class="big" id="big">0:00</div><p class="sub" id="gTip"></p><p class="nextup" id="nextup"></p>
   <div class="blocks" id="blocks">${steps.map(x=>`<span class="${x.rest?"":x.s?"f":""}"></span>`).join("")}</div><p class="clock" id="tot"></p>`;
  bottom.innerHTML=`<button class="btn" id="gBack">Voltar</button><button class="btn" id="pause">Pausar</button><button class="btn primary" id="gDone">Feito</button>`;
- const T0=performance.now();let i=0,stepStart=performance.now(),pausedAt=0,said=false;
+ const T0=performance.now();let i=0,stepStart=performance.now(),pausedAt=0,said=false,started=false;
  const now=()=>pausedAt||performance.now();
- function go(k){if(k<0)k=0;if(k>=steps.length)return end(true);i=k;stepStart=performance.now();said=false;if(pausedAt)pausedAt=stepStart;
+ function go(k){if(k<0)k=0;if(k>=steps.length)return end(true);i=k;const noPrep=steps[k].rest||/^Recupera/.test(steps[k].n)||(k>0&&/^Recupera/.test(steps[k-1].n));stepStart=performance.now()+(noPrep?0:3000);said=false;started=noPrep;if(pausedAt)pausedAt=stepStart;
   const x=steps[i];$("#gImg").innerHTML=x.rest?"":figFor(x.n);$("#gPh").textContent=x.ph;$("#gN").textContent=x.n;$("#gN").className="seg"+(x.rest?"":" forte");$("#gTg").textContent=x.tg;$("#gTip").textContent=x.tip;
   const nx=steps[i+1];$("#nextup").textContent=nx?`Depois: ${nx.n} · ${nx.tg}`:"Último exercício";
   [...$("#blocks").children].forEach((b,j)=>{b.classList.toggle("now",j===i);b.classList.toggle("past",j<i)});
   $("#gDone").textContent=x.rest?"Pular descanso":x.s?"Feito":"Feito";
   say(`${x.ph==="Aquecimento"&&i===0?"Aquecimento. ":""}${x.rest?(x.s>=60?"Descanso, um minuto.":`Descanso, ${x.s} segundos.`):x.n+". "+x.tg+"."}`);cue(1)}
  function end(done){clearInterval(tick);wake(false);
-  if(t.noLog){say(done?(id==="pre"?"Pronto. Boa corrida.":"Pronto. Bom descanso."):"Encerrado.");return closeSession()}
+  if(t.noLog){say(done?(id==="pre"?"Pronto. Boa corrida.":id==="despertar"?"Pronto. Bom dia.":id==="desligar"?"Pronto. Boa noite.":"Pronto. Bom descanso."):"Encerrado.");return closeSession()}
   say(done?"Treino concluído. Muito bem.":"Treino encerrado.");
   openLog({tipo:t.name,detalhe:`guiado${tm==="full"?"":" · versão "+tm+" min"} · ${Math.min(i+(done?1:0),steps.length)} de ${steps.length} etapas`,minutos:Math.round((performance.now()-T0)/60000),completo:done})}
  $("#gDone").onclick=()=>go(i+1);$("#gBack").onclick=()=>go(i-1);
@@ -1050,6 +1088,8 @@ function guideTraining(id,tm="full"){
  const ex=document.createElement("button");ex.className="btn ghost";ex.textContent="Encerrar";ex.onclick=()=>end(false);
  clearInterval(tick);go(0);
  tick=setInterval(()=>{const x=steps[i],el=(now()-stepStart)/1000;
+  if(el<0){$("#big").textContent="…"+Math.ceil(-el);return}
+  if(!started){started=true;cue(2)}
   if(x.s){const left=x.s-el;
    if((x.s>=120||/cada|perna/.test(x.tg))&&x.s>=60&&!said&&el>=x.s/2){said=true;say("Troca de lado.")}
    if(left<=0)return go(i+1);$("#big").textContent=fmt(left)}
