@@ -1375,7 +1375,7 @@ html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 7
 .cz-chip svg{width:38px;height:38px;stroke:var(--ink);stroke-width:2.2;fill:none;display:block;margin:0 auto 6px}
 .cz-chip small{font:10px var(--f-mono);color:#7a6a58}.cz-chip p{margin:2px 0 0;font-family:var(--f-display);font-size:15px;line-height:1.15}
 .cz-th.no::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;background:rgba(162,67,44,.85);color:var(--paper);border-radius:7px;font-size:20px}
-.cz-yn{display:flex;gap:6px;margin-top:7px}.cz-yn button{font:700 11px var(--f-mono);letter-spacing:.04em;border:1px solid #b9a98f;background:none;color:#5f5244;border-radius:999px;padding:4px 10px;cursor:pointer}
+.cz-yn{display:flex;gap:6px;margin-top:7px}.cz-yn{flex-wrap:wrap}.cz-yn button{white-space:nowrap;font:700 11px var(--f-mono);letter-spacing:.04em;border:1px solid #b9a98f;background:none;color:#5f5244;border-radius:999px;padding:4px 10px;cursor:pointer}
 .cz-yn button.y.on{background:#4f7a3a;border-color:#4f7a3a;color:#fff}.cz-yn button.n.on{background:#a2432c;border-color:#a2432c;color:#fff}
 .cz-perf2{margin-top:26px}.cz-perf2 .cz-h{margin-bottom:10px}
 .cz-seg{display:flex;gap:4px;background:var(--paper2);border-radius:999px;padding:3px}.cz-seg button{border:0;background:none;font:700 11px var(--f-mono);padding:4px 10px;border-radius:999px;color:#6d5f50;cursor:pointer}.cz-seg button.on{background:var(--ink);color:var(--paper)}
@@ -1386,6 +1386,27 @@ html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 7
 .cz-dots{display:flex;flex-wrap:wrap;gap:3px}.cz-dots i{width:12px;height:12px;border-radius:3px;background:#e7dcc9;border:1px solid #d3c5ad}.cz-dots i.y{background:#4f7a3a;border-color:#4f7a3a}.cz-dots i.n{background:#a2432c;border-color:#a2432c}
 .cz-dots i{box-sizing:border-box}.cz-dots.w{flex-wrap:nowrap}.cz-dots.w i{flex:1;height:18px}
 .cz-leg{display:flex;gap:12px;font:11px var(--f-mono);color:#6d5f50;margin:8px 0 6px}.cz-leg i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:4px;vertical-align:-1px}
+.cz-row.obr{background:linear-gradient(90deg,rgba(180,85,47,.10),transparent 70%);margin:0 -16px;padding-left:16px;padding-right:16px}
+.cz-obr{display:inline-block;font:700 9px var(--f-mono);letter-spacing:.14em;background:var(--rust);color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
+.cz-min,.cz-r1 div.cz-min{font:11px var(--f-mono);color:#4f7a3a;margin-top:4px}.cz-r1 div.cz-yn{font:inherit;margin:7px 0 0}.cz-min.b{color:var(--rust)}
+.cz-cob{display:flex;gap:10px;align-items:center;background:var(--rust);color:#fff7ee;border-radius:10px;padding:10px 12px;margin:0 0 12px;font:700 12px var(--f-mono);line-height:1.35}
+.cz-cob b{font-size:18px}.cz-cob.ok{background:#4f7a3a}
+.cz-tm{position:fixed;inset:0;z-index:30;background:#2e2419 linear-gradient(180deg,#1d2026,#3a2c20);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 20px)}
+.cz-tm .pp{flex:1;background:var(--paper);color:var(--ink);border-radius:16px;margin:14px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+.cz-tm h2{font-family:var(--f-display);color:#efe6d6;margin:0;font-size:22px}
+.cz-tm .t{font:700 64px var(--f-mono);font-variant-numeric:tabular-nums}
+.cz-tm .lv{font:12px var(--f-mono);letter-spacing:.12em;color:#6d5f50}
+.cz-tm .tr{width:100%;max-width:320px;height:10px;background:var(--paper2);border-radius:9px;position:relative;overflow:visible}.cz-tm .tr i{display:block;height:100%;background:var(--rust);border-radius:9px;max-width:100%}
+.cz-tm .tr u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink);border-radius:2px}
+.cz-tm .bt{display:flex;gap:10px;justify-content:space-between}
+.cz-sh{position:fixed;inset:0;z-index:30;background:rgba(10,8,6,.6);display:flex;align-items:flex-end}
+.cz-sh>div{background:var(--paper);color:var(--ink);width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
+.cz-sh h2{font-family:var(--f-display);margin:0;color:var(--ink)}.cz-sh p,.cz-sh li{font-size:14px;color:#4f4439;line-height:1.45}.cz-sh ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}.cz-sh li b{color:var(--ink)}
+.cz-sh label{font:700 12px var(--f-mono);letter-spacing:.06em;color:#6d5f50;display:block}
+.cz-sh input{font:16px var(--f-mono);background:var(--paper2);color:var(--ink);border:1px solid #c9bba4;border-radius:10px;padding:9px 10px;width:100%;box-sizing:border-box}
+.cz-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cz-g3{display:grid;grid-template-columns:2fr 1fr;gap:8px}
+.cz-sh .bt{display:flex;gap:10px;justify-content:space-between;margin-top:4px}.cz-sh .lk{background:none;border:0;color:var(--rust);font:700 13px var(--f-mono);text-decoration:underline;cursor:pointer;padding:0;text-align:left}
+.cz-ap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font:13px var(--f-mono);margin-top:6px}.cz-ap .cz-bar{grid-column:1/3;margin:2px 0 6px}
 .cz-note{font-size:13px;color:var(--muted);margin:14px 4px 0}
 /* barra inferior */
 .cz-nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--paper);display:flex;justify-content:space-around;padding:14px max(6px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
@@ -1420,7 +1441,9 @@ const IC={sun:'<path d="M18 4v4M6 18H2M34 18h-4M8 8l3 3M28 8l-3 3M3 28h30"/><cir
  moon:'<path d="M24 6a12 12 0 1 0 6 17A9 9 0 0 1 24 6z"/>',
  rest:'<path d="M5 24h26M7 24v-7h22v7M10 17v-4h7v4"/>'};
 const svg=(p,vb="0 0 36 36")=>`<svg viewBox="${vb}" aria-hidden="true">${p}</svg>`;
-let sel=new Date(),per=7;const isY=v=>v===true||v===1||v==="y";
+const dnow=()=>{const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return d};
+let sel=dnow(),per=7;const isY=v=>v===true||v===1||v==="y";
+const MIN={biblia:[20,60],oracao:[10,30]},isYk=(k,v)=>typeof v==="number"?v>=(MIN[k]?MIN[k][0]:1):isY(v);
 function plan(d){const dow=d.getDay(),rows=[];
  rows.push({k:"desp",t:dow===5?"07:30":"06:15",n:"Despertar",m:"8 min",tag:"luz · água · ponto fixo",ic:IC.sun,go:()=>openTraining("despertar")});
  const id=PRI.find(i=>typeof R!=="undefined"&&R[i]&&R[i].dows.includes(dow));
@@ -1428,22 +1451,26 @@ function plan(d){const dow=d.getDay(),rows=[];
   ic:id==="mobi"?IC.mobi:t.kind==="run"?IC.run:IC.lift,hot:1,go:()=>openTraining(id)})}
  else rows.push({k:"treino",t:"",n:"Descanso",m:"",tag:"caminhada leve se quiser",ic:IC.rest});
  if(WORK[dow])rows.push({k:"w1",t:WORK[dow][0]+" → "+WORK[dow][1],n:"Trabalho · W1",m:"",tag:"abrir Trajetória ↗",href:W1,ic:IC.bag});
+ rows.push({k:"biblia",t:"",n:"Leitura bíblica",m:"mín 20 · ideal 60 min",tag:"",ic:'<path d="M18 9c-4-3-9-3-13-2v20c4-1 9-1 13 2 4-3 9-3 13-2V7c-4-1-9-1-13 2zM18 9v20"/>',obr:1,go:()=>timer("biblia","Leitura bíblica")});
+ rows.push({k:"oracao",t:"",n:"Oração",m:"mín 10 · ideal 30 min",tag:"",ic:'<path d="M18 31V19M18 19c-3-2-5-6-4-11 3 2 4 5 4 8 0-3 1-6 4-8 1 5-1 9-4 11zM10 31h16"/>',obr:1,go:()=>timer("oracao","Oração")});
+ {const tl=ls.get("pz-tela",{})[key(d)],meta=ls.get("pz-tela-meta",180);rows.push({k:"tela",t:"",n:"Tempo de tela",m:"meta "+fm(meta),tag:"",tl,meta,ic:'<rect x="11" y="4" width="14" height="28" rx="3"/><path d="M16 28h4"/>',go:()=>telaGuia()})}
  rows.push({k:"desl",t:DESL[dow],n:"Desligar",m:"8 min",tag:"telas de lado",ic:IC.moon,go:()=>openTraining("desligar")});
  return rows}
 const hj=q("#p-hoje")||document.createElement("div");hj.className="panel";hj.id="p-hoje";
 nav.after(hj);
 function render(){
- const now=new Date(),done=ls.get("pz-hj",{}),dk=key(sel),dd=done[dk]||{},rows=plan(sel);
+ const now=dnow(),done=ls.get("pz-hj",{}),dk=key(sel),dd=done[dk]||{},rows=plan(sel);
  const mon=new Date(now);mon.setDate(now.getDate()-((now.getDay()+6)%7));
- let wk="";for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=key(d),o=done[k]&&Object.values(done[k]).some(isY);
+ let wk="";for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=key(d),o=done[k]&&Object.entries(done[k]).some(([a,v])=>isYk(a,v));
   wk+=`<button class="cz-d${k===dk?" on":""}${k===key(now)?" hj":""}${o?" ok":""}" data-d="${i}">${DN[d.getDay()]}<b>${d.getDate()}</b></button>`}
- const marc=rows.filter(r=>r.k!=="w1"&&r.go),feitos=marc.filter(r=>isY(dd[r.k])).length;
- const isHj=dk===key(now);
+ const marc=rows.filter(r=>r.k!=="w1"&&r.k!=="tela"&&r.go),feitos=marc.filter(r=>isYk(r.k,dd[r.k])).length;
+ const isHj=dk===key(now);const falta=isHj?rows.filter(r=>r.obr&&!isYk(r.k,dd[r.k])):[];const hr=new Date().getHours();
  hj.innerHTML=`<div class="cz-paper">
   <div class="cz-h"><h2>${isHj?"Hoje, no plano":DL[sel.getDay()]+", no plano"}</h2><span>${feitos} DE ${marc.length} FEITOS</span></div>
+  ${isHj?(falta.length?`<div class="cz-cob"><b>!</b><span>${hr>=20||hr<4?"O DIA ESTÁ ACABANDO. ":""}TAREFA OBRIGATÓRIA: FALTA ${falta.map(r=>r.n.toUpperCase()).join(" E ")}</span></div>`:`<div class="cz-cob ok"><b>✓</b><span>LEITURA BÍBLICA E ORAÇÃO FEITAS HOJE</span></div>`):""}
   <div class="cz-week">${wk}</div><div class="cz-perf"></div>
-  ${rows.map((r,i)=>`<div class="cz-row"><span class="cz-th${isY(dd[r.k])?" ok":dd[r.k]==="n"?" no":""}">${svg(r.ic)}</span>
-   <div class="cz-r1"><small>${[r.t,r.m].filter(Boolean).join(" · ").toUpperCase()}</small><div>${r.n}</div>${r.href?`<a class="cz-tag" href="${r.href}" target="_blank" rel="noopener">${r.tag}</a>`:`<span class="cz-tag">${r.tag}</span>`}${r.go?`<div class="cz-yn"><button class="y${isY(dd[r.k])?" on":""}" data-y="${r.k}">✓ Feito</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:""}</div>
+  ${rows.map((r,i)=>`<div class="cz-row${r.obr&&!isYk(r.k,dd[r.k])?" obr":""}"><span class="cz-th${r.k==="tela"?(r.tl?(r.tl.tot>r.meta?" no":" ok"):""):isYk(r.k,dd[r.k])?" ok":dd[r.k]==="n"?" no":""}">${svg(r.ic)}</span>
+   <div class="cz-r1"><small>${[r.t,r.m].filter(Boolean).join(" · ").toUpperCase()}</small><div>${r.n}${r.obr?'<span class="cz-obr">OBRIGATÓRIA</span>':""}</div>${r.k==="tela"?(r.tl?`<div class="cz-min${r.tl.tot>r.meta?" b":""}">${fm(r.tl.tot)} no dia${r.tl.tot>r.meta?" · passou da meta":" · dentro da meta ✓"}${r.tl.apps&&r.tl.apps.length?" · mais usado: "+r.tl.apps[0][0]:""}</div>`:`<button class="cz-tag" data-tela="1" style="cursor:pointer;background:none">como limitar no iPhone</button>`):r.obr?(typeof dd[r.k]==="number"?`<div class="cz-min${dd[r.k]<MIN[r.k][0]?" b":""}">${dd[r.k]} min registrados${dd[r.k]>=MIN[r.k][1]?" · ideal ★":dd[r.k]>=MIN[r.k][0]?" · mínimo ✓":" · abaixo do mínimo"}</div>`:""):r.href?`<a class="cz-tag" href="${r.href}" target="_blank" rel="noopener">${r.tag}</a>`:`<span class="cz-tag">${r.tag}</span>`}${r.k==="tela"?"":r.obr?`<div class="cz-yn"><button class="y${dd[r.k]===MIN[r.k][0]?" on":""}" data-v="${r.k}:${MIN[r.k][0]}">✓ ${MIN[r.k][0]} min</button><button class="y${dd[r.k]===MIN[r.k][1]?" on":""}" data-v="${r.k}:${MIN[r.k][1]}">★ ${MIN[r.k][1]} min</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:r.go?`<div class="cz-yn"><button class="y${isY(dd[r.k])?" on":""}" data-y="${r.k}">✓ Feito</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:""}</div>
    ${r.href?`<a class="cz-go" href="${r.href}" target="_blank" rel="noopener" aria-label="Abrir Trajetória W1">↗</a>`:r.go?`<button class="cz-go${r.hot?" hot":""}" data-g="${i}" aria-label="Começar ${r.n}">${r.hot?"▶":"›"}</button>`:""}</div>`).join("")}
  </div>
  <div class="cz-sec"><span>PAUSAS RÁPIDAS</span><button data-t="pausas">ver todas</button></div>
@@ -1454,25 +1481,66 @@ function render(){
  hj.querySelectorAll(".cz-d").forEach(b=>b.onclick=()=>{const d=new Date(mon);d.setDate(mon.getDate()+ +b.dataset.d);sel=d;render()});
  const setm=(k,v)=>{const all=ls.get("pz-hj",{}),o=all[dk]||{};if(o[k]===v||(v==="y"&&isY(o[k])))delete o[k];else o[k]=v;all[dk]=o;ls.set("pz-hj",all);render()};
  hj.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>setm(b.dataset.y,"y"));hj.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>setm(b.dataset.n,"n"));
+ hj.querySelectorAll("[data-tela]").forEach(b=>b.onclick=()=>telaGuia());
+ hj.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.v.split(":");setm(k,+v)});
  hj.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{per=+b.dataset.per;render()});
  hj.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>rows[+b.dataset.g].go());
  hj.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const c=q("#c-"+b.dataset.p);c?c.click():openSetup(b.dataset.p)});
  hj.querySelector("[data-t]").onclick=()=>go("pausas");
 }
 /* desempenho: últimos 7 ou 30 dias */
-function perf(done,now){const IT=[["desp","Despertar"],["treino","Treino"],["desl","Desligar"]],days=[];
+/* tempo de tela */
+const fm=m=>m>=60?Math.floor(m/60)+"h"+(m%60?String(m%60).padStart(2,"0"):""):m+" min";
+function sheet(html){const m=document.createElement("div");m.className="cz-sh";m.innerHTML=`<div>${html}</div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);return m}
+function telaForm(d){const all=ls.get("pz-tela",{}),k=key(d),o=all[k]||{tot:0,apps:[]},meta=ls.get("pz-tela-meta",180),ap=[0,1,2].map(i=>o.apps[i]||["",""]);
+ const m=sheet(`<h2>Tempo de tela · ${d.getDate()}/${d.getMonth()+1}</h2><p>No iPhone: Ajustes › Tempo de Uso › Ver Toda a Atividade › Dia. Copie o total e os 3 apps do topo.</p>
+ <label>TOTAL DO DIA</label><div class="cz-g2"><input id="tlh" type="number" inputmode="numeric" min="0" max="24" placeholder="horas" value="${o.tot?Math.floor(o.tot/60):""}"><input id="tlm" type="number" inputmode="numeric" min="0" max="59" placeholder="min" value="${o.tot?o.tot%60:""}"></div>
+ <label>APPS QUE MAIS USOU (MINUTOS)</label>${ap.map((a,i)=>`<div class="cz-g3"><input class="tan" placeholder="app ${i+1}" value="${String(a[0]).replace(/"/g,"&quot;")}"><input class="tam" type="number" inputmode="numeric" min="0" placeholder="min" value="${a[1]}"></div>`).join("")}
+ <label>META DIÁRIA (MINUTOS)</label><input id="tlx" type="number" inputmode="numeric" min="30" step="15" value="${meta}">
+ <button class="lk" data-g="1">Passo a passo para limitar no iPhone</button>
+ <div class="bt"><button class="btn">Cancelar</button><button class="btn primary">Salvar</button></div>`);
+ m.querySelector("[data-g]").onclick=()=>{m.remove();telaGuia()};
+ m.querySelector(".btn:not(.primary)").onclick=()=>m.remove();
+ m.querySelector(".btn.primary").onclick=()=>{const tot=(+m.querySelector("#tlh").value||0)*60+(+m.querySelector("#tlm").value||0),ns=[...m.querySelectorAll(".tan")],ms=[...m.querySelectorAll(".tam")];
+  const apps=ns.map((n,i)=>[n.value.trim(),+ms[i].value||0]).filter(a=>a[0]&&a[1]);const x=+m.querySelector("#tlx").value;if(x>=15)ls.set("pz-tela-meta",x);
+  const a2=ls.get("pz-tela",{});if(tot||apps.length)a2[k]={tot,apps};else delete a2[k];ls.set("pz-tela",a2);m.remove();render()}}
+function telaGuia(){const m=sheet(`<h2>Limitar o tempo de tela no iPhone</h2><ol>
+ <li><b>Ligar:</b> Ajustes › Tempo de Uso › Atividade de Apps e Sites › Ativar.</li>
+ <li><b>Tempo Inativo à noite:</b> Tempo de Uso › Tempo Inativo › Programado, das 22h30 às 6h15. Nesse horário só abre o que você liberar. Ative “Bloquear no Tempo Inativo”.</li>
+ <li><b>Limite nas redes:</b> Tempo de Uso › Limites de Apps › Adicionar Limite › Redes Sociais › 30 min por dia.</li>
+ <li><b>Sempre permitido:</b> Telefone, Mensagens, Mapas e o Pausa, para continuarem abrindo no Tempo Inativo.</li>
+ <li><b>Ficar mais difícil de furar:</b> Tempo de Uso › Bloquear Ajustes de Tempo de Uso, com um código que você não usa para nada.</li>
+ <li><b>Para ver para onde vai o tempo:</b> Tempo de Uso › Ver Toda a Atividade › Dia ou Semana.</li></ol>
+ <p>Se o seu iPhone estiver com outro idioma ou com uma versão do iOS diferente, os nomes podem mudar um pouco.</p>
+ <div class="bt"><span></span><button class="btn primary">Entendi</button></div>`);m.querySelector(".btn").onclick=()=>m.remove()}
+function telaPerf(days){const all=ls.get("pz-tela",{}),meta=ls.get("pz-tela-meta",180),reg=days.map(d=>all[key(d)]).filter(Boolean);
+ if(!reg.length)return`<div class="cz-it"><div>Tempo de tela<span>sem registros</span></div><div class="cz-min b">Os dados entram aqui quando a leitura automática pelo Mac estiver ligada.</div></div>`;
+ const med=Math.round(reg.reduce((a,o)=>a+o.tot,0)/reg.length),den=reg.filter(o=>o.tot<=meta).length,ap={};reg.forEach(o=>(o.apps||[]).forEach(([n,m])=>{const k=n.toLowerCase();ap[k]=ap[k]||[n,0];ap[k][1]+=m}));
+ const top=Object.values(ap).sort((a,b)=>b[1]-a[1]).slice(0,4),mx=top.length?top[0][1]:1;
+ return`<div class="cz-it"><div>Tempo de tela<span>média ${fm(med)} por dia</span></div><div class="cz-min${den<reg.length/2?" b":""}">dentro da meta (${fm(meta)}) em ${den} de ${reg.length} dias registrados</div>
+  ${top.length?`<div class="cz-ap">${top.map(([n,m])=>`<span>${n.replace(/</g,"&lt;")}</span><span>${fm(Math.round(m/reg.length))}/dia</span><div class="cz-bar"><i style="width:${Math.round(100*m/mx)}%"></i></div>`).join("")}</div>`:""}</div>`}
+/* cronômetro da leitura e da oração */
+function timer(k,n){const[mn,id]=MIN[k],t0=Date.now(),el=document.createElement("div");el.className="cz-tm";
+ el.innerHTML=`<h2>${n}</h2><div class="pp"><div class="lv">MÍNIMO ${mn} MIN · IDEAL ${id} MIN</div><div class="t">0:00</div><div class="tr"><i></i><u style="left:${100*mn/id}%"></u></div><div class="lv st">COMECE QUANDO QUISER</div></div><div class="bt"><button class="btn">Cancelar</button><button class="btn primary">Encerrar e salvar</button></div>`;
+ document.body.appendChild(el);let wl=null;try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wl=w).catch(()=>{})}catch(e){}
+ let b1=0,b2=0;const tk=setInterval(()=>{const sec=Math.floor((Date.now()-t0)/1000),m=Math.floor(sec/60);el.querySelector(".t").textContent=m+":"+String(sec%60).padStart(2,"0");el.querySelector(".tr i").style.width=Math.min(100,100*sec/(id*60))+"%";
+  el.querySelector(".st").textContent=m>=id?"IDEAL ALCANÇADO ★":m>=mn?"MÍNIMO FEITO ✓ · FALTAM "+(id-m)+" MIN PARA O IDEAL":"FALTAM "+(mn-m)+" MIN PARA O MÍNIMO";
+  if(m>=mn&&!b1){b1=1;try{typeof cue==="function"&&cue(2)}catch(e){}}if(m>=id&&!b2){b2=1;try{typeof cue==="function"&&cue(2)}catch(e){}}},500);
+ const end=save=>{clearInterval(tk);try{wl&&wl.release()}catch(e){}el.remove();if(save){const m=Math.round((Date.now()-t0)/60000);if(m>0){const all=ls.get("pz-hj",{}),dk=key(dnow()),o=all[dk]||{};o[k]=(typeof o[k]==="number"?o[k]:0)+m;all[dk]=o;ls.set("pz-hj",all)}}render()};
+ el.querySelector(".btn:not(.primary)").onclick=()=>end(false);el.querySelector(".btn.primary").onclick=()=>end(true)}
+function perf(done,now){const IT=[["biblia","Leitura bíblica"],["oracao","Oração"],["desp","Despertar"],["treino","Treino"],["desl","Desligar"]],days=[];
  for(let i=per-1;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);days.push(d)}
- let tot=0,ok=0;const rows=IT.map(([k,n])=>{let y=0,c=0;const dots=days.map(d=>{const v=(done[key(d)]||{})[k];
-   const rest=k==="treino"&&!PRI.some(i=>typeof R!=="undefined"&&R[i]&&R[i].dows.includes(d.getDay()));if(!rest){c++;if(isY(v))y++}
-   return`<i class="${isY(v)?"y":v==="n"?"n":""}" title="${d.getDate()}/${d.getMonth()+1}"></i>`}).join("");tot+=c;ok+=y;
-  const pc=c?Math.round(100*y/c):0;return`<div class="cz-it"><div>${n}<span>${y} de ${c} · ${pc}%</span></div><div class="cz-bar"><i style="width:${pc}%"></i></div><div class="cz-dots${per===7?" w":""}">${dots}</div></div>`}).join("");
- let st=0;for(let i=0;i<400;i++){const d=new Date(now);d.setDate(now.getDate()-i);const o=done[key(d)]||{};if(Object.values(o).some(isY))st++;else if(i>0)break}
+ let tot=0,ok=0;const rows=IT.map(([k,n])=>{let y=0,c=0,mins=0,idl=0;const dots=days.map(d=>{const v=(done[key(d)]||{})[k];
+   const rest=k==="treino"&&!PRI.some(i=>typeof R!=="undefined"&&R[i]&&R[i].dows.includes(d.getDay()));if(!rest){c++;if(isYk(k,v))y++}if(typeof v==="number"){mins+=v;if(MIN[k]&&v>=MIN[k][1])idl++}
+   return`<i class="${isYk(k,v)?"y":v==="n"||typeof v==="number"?"n":""}" title="${d.getDate()}/${d.getMonth()+1}"></i>`}).join("");tot+=c;ok+=y;
+  const pc=c?Math.round(100*y/c):0;return`<div class="cz-it"><div>${n}<span>${y} de ${c} · ${pc}%</span></div>${MIN[k]?`<div class="cz-min">${mins} min no período · ideal em ${idl} dia${idl===1?"":"s"}</div>`:""}<div class="cz-bar"><i style="width:${pc}%"></i></div><div class="cz-dots${per===7?" w":""}">${dots}</div></div>`}).join("");
+ let st=0;for(let i=0;i<400;i++){const d=new Date(now);d.setDate(now.getDate()-i);const o=done[key(d)]||{};if(Object.entries(o).some(([k,v])=>isYk(k,v)))st++;else if(i>0)break}
  return`<div class="cz-paper cz-perf2"><div class="cz-h"><h2>Meu desempenho</h2><div class="cz-seg"><button data-per="7" class="${per===7?"on":""}">7 DIAS</button><button data-per="30" class="${per===30?"on":""}">30 DIAS</button></div></div>
   <div class="cz-big"><b>${tot?Math.round(100*ok/tot):0}%</b><span>DO PLANO CUMPRIDO · ${st} DIA${st===1?"":"S"} SEGUIDO${st===1?"":"S"}</span></div>
-  ${rows}<div class="cz-leg"><span><i style="background:#4f7a3a"></i>feito</span><span><i style="background:#a2432c"></i>não fiz</span><span><i style="background:#e7dcc9;border:1px solid #d3c5ad"></i>sem marcar</span></div></div>`}
+  ${rows}${telaPerf(days)}<div class="cz-leg"><span><i style="background:#4f7a3a"></i>feito</span><span><i style="background:#a2432c"></i>não fiz</span><span><i style="background:#e7dcc9;border:1px solid #d3c5ad"></i>sem marcar</span></div></div>`}
 /* cabeçalho da tela Hoje */
 const top=document.createElement("div");top.className="cz-top";
-const n0=new Date();top.innerHTML=`<span class="cz-logo">Pausa</span><span class="cz-stamp"><b>${n0.getDate()}</b><i>${MES[n0.getMonth()]}</i></span>`;
+const n0=dnow();top.innerHTML=`<span class="cz-logo">Pausa</span><span class="cz-stamp"><b>${n0.getDate()}</b><i>${MES[n0.getMonth()]}</i></span>`;
 hdr.prepend(top);
 const orig=[...nav.querySelectorAll('button[role=tab]')].map(b=>b.id.slice(2));
 const MAIN=[["hoje","HOJE",'<path d="M4 13L13 5l9 8v10H4z"/><path d="M10 23v-6h6v6"/>'],["treinos","TREINOS",'<circle cx="13" cy="5" r="2.5"/><path d="M13 8v8l-4 7M13 16l4 7M7 11h12"/>'],["pausas","PAUSAS",'<circle cx="13" cy="13" r="9"/><circle cx="13" cy="13" r="3.5"/>'],["registro","REGISTRO",'<rect x="6" y="3" width="14" height="20" rx="2"/><path d="M10 9h6M10 13h6M10 17h4"/>'],["mais","MAIS",'<circle cx="6" cy="13" r="1.8"/><circle cx="13" cy="13" r="1.8"/><circle cx="20" cy="13" r="1.8"/>']];
@@ -1485,15 +1553,15 @@ let cur="hoje";
 function go(k){
  if(k==="mais")return more();
  cur=k;
- if(k==="hoje"){orig.forEach(o=>{const p=q("#p-"+o);if(p)p.hidden=true});hj.hidden=false;sel=new Date();render();
+ if(k==="hoje"){orig.forEach(o=>{const p=q("#p-"+o);if(p)p.hidden=true});hj.hidden=false;sel=dnow();render();
   q("#eyebrow").textContent=(DL[n0.getDay()]+", "+n0.getDate()+" "+MESL[n0.getMonth()]).toUpperCase();
   hdr.querySelector("h1").textContent="o que cabe hoje?";q("#tagline").hidden=true;top.hidden=false}
  else{hj.hidden=true;top.hidden=true;q("#tagline").hidden=false;const b=q("#t-"+k);b&&b.click()}
  mark(k);window.scrollTo(0,0)}
 function more(){const m=document.createElement("div");m.className="cz-more";
  const nm=k=>{const b=q("#t-"+k);return b?b.textContent.trim():k};
- m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
- m.onclick=e=>{const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
+ m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<button data-guia="1">Tempo de tela · passo a passo</button><a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
+ m.onclick=e=>{if(e.target.closest("[data-guia]")){m.remove();return telaGuia()}const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
  document.body.appendChild(m)}
 bar.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));
 /* volta para a tela Hoje com o plano atualizado depois de cada sessão */
