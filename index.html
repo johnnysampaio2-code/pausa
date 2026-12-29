@@ -1399,7 +1399,7 @@ html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 7
 .cz-tm .tr{width:100%;max-width:320px;height:10px;background:var(--paper2);border-radius:9px;position:relative;overflow:visible}.cz-tm .tr i{display:block;height:100%;background:var(--rust);border-radius:9px;max-width:100%}
 .cz-tm .tr u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink);border-radius:2px}
 .cz-tm .bt{display:flex;gap:10px;justify-content:space-between}
-.cz-sh{position:fixed;inset:0;z-index:30;background:rgba(10,8,6,.6);display:flex;align-items:flex-end}
+.cz-sh{--good:#4f7a3a;--warn:#9a6a10;--weak:#a2432c;position:fixed;inset:0;z-index:30;background:rgba(10,8,6,.6);display:flex;align-items:flex-end}
 .cz-sh>div{background:var(--paper);color:var(--ink);width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .cz-sh h2{font-family:var(--f-display);margin:0;color:var(--ink)}.cz-sh p,.cz-sh li{font-size:14px;color:#4f4439;line-height:1.45}.cz-sh ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}.cz-sh li b{color:var(--ink)}
 .cz-sh label{font:700 12px var(--f-mono);letter-spacing:.06em;color:#6d5f50;display:block}
@@ -1407,6 +1407,10 @@ html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 7
 .cz-g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.cz-g3{display:grid;grid-template-columns:2fr 1fr;gap:8px}
 .cz-sh .bt{display:flex;gap:10px;justify-content:space-between;margin-top:4px}.cz-sh .lk{background:none;border:0;color:var(--rust);font:700 13px var(--f-mono);text-decoration:underline;cursor:pointer;padding:0;text-align:left}
 .cz-ap{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:2px 10px;font:13px var(--f-mono);margin-top:6px}.cz-ap .cz-bar{grid-column:1/3;margin:2px 0 6px}
+.cz-ev{border-top:1px solid #d8cbb5;padding-top:10px}.cz-ev h3{font:700 15px var(--f-mono);margin:0 0 4px;color:var(--ink)}.cz-ev .pill{font-family:var(--f-mono)}
+.cz-ev p{margin:4px 0}.cz-ev small{display:block;font:11px var(--f-mono);color:#7a6a58;margin-top:4px}
+.cz-hrs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;text-align:center}.cz-hrs div{background:var(--paper2);border-radius:10px;padding:8px 4px;font:11px var(--f-mono);color:#6d5f50}.cz-hrs b{display:block;font-family:var(--f-display);font-size:20px;color:var(--rust)}
+.cz-fato{font-size:12.5px;color:#4f4439;margin-top:6px;line-height:1.35}.cz-fato b{color:var(--ink)}
 .cz-note{font-size:13px;color:var(--muted);margin:14px 4px 0}
 /* barra inferior */
 .cz-nav{position:fixed;left:0;right:0;bottom:0;z-index:15;background:var(--paper);display:flex;justify-content:space-around;padding:14px max(6px,env(safe-area-inset-right)) calc(10px + env(safe-area-inset-bottom)) max(6px,env(safe-area-inset-left));
@@ -1470,7 +1474,7 @@ function render(){
   ${isHj?(falta.length?`<div class="cz-cob"><b>!</b><span>${hr>=20||hr<4?"O DIA ESTÁ ACABANDO. ":""}TAREFA OBRIGATÓRIA: FALTA ${falta.map(r=>r.n.toUpperCase()).join(" E ")}</span></div>`:`<div class="cz-cob ok"><b>✓</b><span>LEITURA BÍBLICA E ORAÇÃO FEITAS HOJE</span></div>`):""}
   <div class="cz-week">${wk}</div><div class="cz-perf"></div>
   ${rows.map((r,i)=>`<div class="cz-row${r.obr&&!isYk(r.k,dd[r.k])?" obr":""}"><span class="cz-th${r.k==="tela"?(r.tl?(r.tl.tot>r.meta?" no":" ok"):""):isYk(r.k,dd[r.k])?" ok":dd[r.k]==="n"?" no":""}">${svg(r.ic)}</span>
-   <div class="cz-r1"><small>${[r.t,r.m].filter(Boolean).join(" · ").toUpperCase()}</small><div>${r.n}${r.obr?'<span class="cz-obr">OBRIGATÓRIA</span>':""}</div>${r.k==="tela"?(r.tl?`<div class="cz-min${r.tl.tot>r.meta?" b":""}">${fm(r.tl.tot)} no dia${r.tl.tot>r.meta?" · passou da meta":" · dentro da meta ✓"}${r.tl.apps&&r.tl.apps.length?" · mais usado: "+r.tl.apps[0][0]:""}</div>`:`<button class="cz-tag" data-tela="1" style="cursor:pointer;background:none">como limitar no iPhone</button>`):r.obr?(typeof dd[r.k]==="number"?`<div class="cz-min${dd[r.k]<MIN[r.k][0]?" b":""}">${dd[r.k]} min registrados${dd[r.k]>=MIN[r.k][1]?" · ideal ★":dd[r.k]>=MIN[r.k][0]?" · mínimo ✓":" · abaixo do mínimo"}</div>`:""):r.href?`<a class="cz-tag" href="${r.href}" target="_blank" rel="noopener">${r.tag}</a>`:`<span class="cz-tag">${r.tag}</span>`}${r.k==="tela"?"":r.obr?`<div class="cz-yn"><button class="y${dd[r.k]===MIN[r.k][0]?" on":""}" data-v="${r.k}:${MIN[r.k][0]}">✓ ${MIN[r.k][0]} min</button><button class="y${dd[r.k]===MIN[r.k][1]?" on":""}" data-v="${r.k}:${MIN[r.k][1]}">★ ${MIN[r.k][1]} min</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:r.go?`<div class="cz-yn"><button class="y${isY(dd[r.k])?" on":""}" data-y="${r.k}">✓ Feito</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:""}</div>
+   <div class="cz-r1"><small>${[r.t,r.m].filter(Boolean).join(" · ").toUpperCase()}</small><div>${r.n}${r.obr?'<span class="cz-obr">OBRIGATÓRIA</span>':""}</div>${r.k==="tela"?(r.tl?`<div class="cz-min${r.tl.tot>r.meta?" b":""}">${fm(r.tl.tot)} no dia${r.tl.tot>r.meta?" · passou da meta":" · dentro da meta ✓"}${r.tl.apps&&r.tl.apps.length?" · mais usado: "+r.tl.apps[0][0]:""}</div>`:`<button class="cz-tag" data-tela="1" style="cursor:pointer;background:none">como limitar</button> <button class="cz-tag" data-cien="1" style="cursor:pointer;background:none">a ciência</button><div class="cz-fato">${FATOS[(sel.getDate()+sel.getMonth()*31)%FATOS.length]}</div>`):r.obr?(typeof dd[r.k]==="number"?`<div class="cz-min${dd[r.k]<MIN[r.k][0]?" b":""}">${dd[r.k]} min registrados${dd[r.k]>=MIN[r.k][1]?" · ideal ★":dd[r.k]>=MIN[r.k][0]?" · mínimo ✓":" · abaixo do mínimo"}</div>`:""):r.href?`<a class="cz-tag" href="${r.href}" target="_blank" rel="noopener">${r.tag}</a>`:`<span class="cz-tag">${r.tag}</span>`}${r.k==="tela"?"":r.obr?`<div class="cz-yn"><button class="y${dd[r.k]===MIN[r.k][0]?" on":""}" data-v="${r.k}:${MIN[r.k][0]}">✓ ${MIN[r.k][0]} min</button><button class="y${dd[r.k]===MIN[r.k][1]?" on":""}" data-v="${r.k}:${MIN[r.k][1]}">★ ${MIN[r.k][1]} min</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:r.go?`<div class="cz-yn"><button class="y${isY(dd[r.k])?" on":""}" data-y="${r.k}">✓ Feito</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:""}</div>
    ${r.href?`<a class="cz-go" href="${r.href}" target="_blank" rel="noopener" aria-label="Abrir Trajetória W1">↗</a>`:r.go?`<button class="cz-go${r.hot?" hot":""}" data-g="${i}" aria-label="Começar ${r.n}">${r.hot?"▶":"›"}</button>`:""}</div>`).join("")}
  </div>
  <div class="cz-sec"><span>PAUSAS RÁPIDAS</span><button data-t="pausas">ver todas</button></div>
@@ -1481,7 +1485,7 @@ function render(){
  hj.querySelectorAll(".cz-d").forEach(b=>b.onclick=()=>{const d=new Date(mon);d.setDate(mon.getDate()+ +b.dataset.d);sel=d;render()});
  const setm=(k,v)=>{const all=ls.get("pz-hj",{}),o=all[dk]||{};if(o[k]===v||(v==="y"&&isY(o[k])))delete o[k];else o[k]=v;all[dk]=o;ls.set("pz-hj",all);render()};
  hj.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>setm(b.dataset.y,"y"));hj.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>setm(b.dataset.n,"n"));
- hj.querySelectorAll("[data-tela]").forEach(b=>b.onclick=()=>telaGuia());
+ hj.querySelectorAll("[data-tela]").forEach(b=>b.onclick=()=>telaGuia());hj.querySelectorAll("[data-cien]").forEach(b=>b.onclick=()=>ciencia());
  hj.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.v.split(":");setm(k,+v)});
  hj.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{per=+b.dataset.per;render()});
  hj.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>rows[+b.dataset.g].go());
@@ -1504,6 +1508,31 @@ function telaForm(d){const all=ls.get("pz-tela",{}),k=key(d),o=all[k]||{tot:0,ap
  m.querySelector(".btn.primary").onclick=()=>{const tot=(+m.querySelector("#tlh").value||0)*60+(+m.querySelector("#tlm").value||0),ns=[...m.querySelectorAll(".tan")],ms=[...m.querySelectorAll(".tam")];
   const apps=ns.map((n,i)=>[n.value.trim(),+ms[i].value||0]).filter(a=>a[0]&&a[1]);const x=+m.querySelector("#tlx").value;if(x>=15)ls.set("pz-tela-meta",x);
   const a2=ls.get("pz-tela",{});if(tot||apps.length)a2[k]={tot,apps};else delete a2[k];ls.set("pz-tela",a2);m.remove();render()}}
+const FATOS=["<b>30 min por dia</b> de redes por 3 semanas já diminuiu solidão e tristeza num experimento (Hunt, 2018).","Depois de uma interrupção, leva em média <b>23 minutos</b> para voltar de verdade à tarefa (Mark, 2005).","<b>Rolar sem interagir</b> piorou o humor ao longo do dia num experimento; o problema é mais o rolar passivo do que a rede em si (Verduyn, 2015).","Ficar <b>uma semana fora</b> das redes melhorou bem-estar, ansiedade e tristeza num estudo com 154 adultos (Lambert, 2022).","Adiar o que importa está ligado a <b>mais estresse, pior sono e mais tristeza</b> nos meses seguintes (Johansson, 2023).","Quem saiu do Facebook por 4 semanas ganhou cerca de <b>1 hora livre por dia</b> e ficou um pouco mais feliz (Allcott, 2020).","<b>2 horas por dia</b> no celular somam cerca de 730 horas por ano: um mês inteiro acordado."];
+function ciencia(){const m=sheet(`<h2>Por que vale a pena largar o celular</h2>
+ <p>O que a pesquisa mostra, do mais forte para o mais fraco. Para cada estudo vai o selo de evidência, como no resto do app.</p>
+ <div class="cz-hrs"><div><b>365 h</b>1 h por dia, num ano</div><div><b>730 h</b>2 h por dia, num ano</div><div><b>1.095 h</b>3 h por dia, num ano</div></div>
+ <p style="font-size:13px">730 horas dão cerca de 45 dias de 16 horas acordado. Dá para ler a Bíblia inteira várias vezes, ou para fazer várias vezes um ciclo inteiro de treino para maratona.</p>
+ <div class="cz-ev"><h3>Limitar as redes melhora o humor</h3><span class="pill ev-good">Evidência boa</span>
+  <p>Universitários que limitaram as redes a 30 min por dia por 3 semanas tiveram menos solidão e menos sintomas de depressão do que quem usou normalmente.</p><small>Hunt e colegas, Journal of Social and Clinical Psychology, 2018. Experimento com 143 pessoas.</small></div>
+ <div class="cz-ev"><h3>Uma semana fora já ajuda</h3><span class="pill ev-good">Evidência boa</span>
+  <p>Adultos que pararam as redes por 1 semana melhoraram em bem-estar, depressão e ansiedade, comparados a quem continuou. Eles passaram de cerca de 8 horas por semana nas redes para quase nada.</p><small>Lambert e colegas, Cyberpsychology, Behavior, and Social Networking, 2022. Experimento com 154 adultos.</small></div>
+ <div class="cz-ev"><h3>Sair das redes devolve tempo</h3><span class="pill ev-good">Evidência boa</span>
+  <p>Quem desativou o Facebook por 4 semanas ganhou cerca de 1 hora livre por dia, ficou um pouco mais feliz e continuou usando menos depois.</p><small>Allcott e colegas, American Economic Review, 2020. Experimento com cerca de 1.600 pessoas.</small></div>
+ <div class="cz-ev"><h3>Adiar o que importa cobra caro</h3><span class="pill ev-mid">Evidência moderada</span>
+  <p>Universitários que procrastinavam mais tiveram, meses depois, mais estresse, ansiedade, tristeza, pior sono e mais solidão.</p><small>Johansson e colegas, JAMA Network Open, 2023. 3.525 estudantes acompanhados por 9 meses. Mostra associação, não prova causa.</small></div>
+ <div class="cz-ev"><h3>Rolar sem interagir é a pior parte</h3><span class="pill ev-mid">Evidência moderada</span>
+  <p>Ficar só vendo o feed piorou o humor ao longo do dia. Conversar e interagir de verdade não teve esse efeito.</p><small>Verduyn e colegas, Journal of Experimental Psychology: General, 2015.</small></div>
+ <div class="cz-ev"><h3>Cada interrupção custa caro</h3><span class="pill ev-mid">Evidência moderada</span>
+  <p>Depois de ser interrompido, a pessoa leva em média 23 minutos para voltar de verdade ao que fazia. E parte da atenção continua presa no que ficou para trás.</p><small>Mark e colegas, 2005 (observação de profissionais no trabalho). Leroy, 2009, sobre o “resíduo de atenção”.</small></div>
+ <div class="cz-ev"><h3>Celular na cama piora o sono</h3><span class="pill ev-mid">Evidência moderada</span>
+  <p>Quem usa o celular depois de deitar dorme mais tarde, dorme pior e acorda mais cansado.</p><small>Exelmans e Van den Bulck, Social Science & Medicine, 2016. Estudo de associação.</small></div>
+ <div class="cz-ev"><h3>Só ter o celular por perto distrai</h3><span class="pill ev-weak">Evidência mista</span>
+  <p>Um estudo achou pior desempenho em testes de atenção com o celular na mesa, mesmo desligado. Outros estudos não conseguiram repetir esse resultado.</p><small>Ward e colegas, 2017. Repetições de 2020 em diante não confirmaram.</small></div>
+ <div class="cz-ev"><h3>O que a ciência não diz</h3>
+  <p>O total de horas de tela, sozinho, explica pouco do bem-estar. O que pesa é o tipo de uso: rolar sem rumo, usar na cama e usar no lugar do que importa. Por isso o foco aqui é trocar o rolar por leitura, oração, treino e descanso.</p><small>Orben e Przybylski, Nature Human Behaviour, 2019.</small></div>
+ <div class="bt"><button class="lk" data-g="1">Ver como limitar no iPhone</button><button class="btn primary">Fechar</button></div>`);
+ m.querySelector(".btn").onclick=()=>m.remove();m.querySelector("[data-g]").onclick=()=>{m.remove();telaGuia()}}
 function telaGuia(){const m=sheet(`<h2>Limitar o tempo de tela no iPhone</h2><ol>
  <li><b>Ligar:</b> Ajustes › Tempo de Uso › Atividade de Apps e Sites › Ativar.</li>
  <li><b>Tempo Inativo à noite:</b> Tempo de Uso › Tempo Inativo › Programado, das 22h30 às 6h15. Nesse horário só abre o que você liberar. Ative “Bloquear no Tempo Inativo”.</li>
@@ -1560,8 +1589,8 @@ function go(k){
  mark(k);window.scrollTo(0,0)}
 function more(){const m=document.createElement("div");m.className="cz-more";
  const nm=k=>{const b=q("#t-"+k);return b?b.textContent.trim():k};
- m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<button data-guia="1">Tempo de tela · passo a passo</button><a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
- m.onclick=e=>{if(e.target.closest("[data-guia]")){m.remove();return telaGuia()}const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
+ m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<button data-guia="1">Tempo de tela · passo a passo</button><button data-cien="1">A ciência do tempo de tela</button><a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
+ m.onclick=e=>{if(e.target.closest("[data-guia]")){m.remove();return telaGuia()}if(e.target.closest("[data-cien]")){m.remove();return ciencia()}const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
  document.body.appendChild(m)}
 bar.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));
 /* volta para a tela Hoje com o plano atualizado depois de cada sessão */
