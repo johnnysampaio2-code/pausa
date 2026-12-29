@@ -871,7 +871,15 @@ const R={
    ["Gato e camelo","1 minuto",60,"Devagar, acompanhando a respiração.","Desligar"],
    ["Glúteo deitado","1 minuto cada lado",120,"De costas, tornozelo sobre o joelho oposto, puxe a coxa de baixo para o peito. Sem dor.","Desligar"],
    ["Pernas na parede","2 minutos",120,"Deitado, quadril perto da parede, pernas apoiadas para cima. Braços soltos.","Desligar"],
-   ["Respiração deitado","2 minutos",120,"Puxe o ar em 4 segundos, solte em 6. Deixe o corpo pesar.","Desligar"]]}},
+   ["Respiração deitado","2 minutos",120,"Puxe o ar em 4 segundos, solte em 6. Deixe o corpo pesar.","Desligar"]]},
+  plans:{cama:{steps:[
+   ["Tela no mínimo","30 segundos",30,"Brilho baixo, Não Perturbe ligado. Apoie o celular na cabeceira, longe da mão. A partir daqui é só som.","Na cama"],
+   ["Joelhos ao peito","1 minuto",60,"De costas, abrace os joelhos e balance bem devagar de um lado para o outro.","Na cama"],
+   ["Torção deitado","1 minuto cada lado",120,"Joelhos dobrados, deixe as pernas caírem para um lado, ombros no colchão. Troca no meio.","Na cama"],
+   ["Glúteo deitado","1 minuto cada lado",120,"Tornozelo sobre o joelho oposto, puxe a coxa de baixo para o peito. Sem dor.","Na cama"],
+   ["Borboleta deitado","1 minuto",60,"Plantas dos pés juntas, joelhos abertos caindo para os lados. Mãos na barriga.","Na cama"],
+   ["Soltar o corpo","1 minuto e meio",90,"Aperte e solte, uma parte por vez: pés, pernas, barriga, mãos, ombros, rosto. Aperte 5 segundos, solte 10.","Na cama"],
+   ["Respiração deitado","3 minutos",180,"Siga o círculo e o som: puxe o ar enquanto ele sobe, solte enquanto ele desce.","Na cama"]]}}},
  pre:{name:"Antes da corrida",dows:[],kind:"guide",noLog:true,dur:"≈ 2 min",ev:["mid","Evidência moderada"],
   desc:"Mobilidade de quadril antes de correr.",
   why:"Movimento ativo antes de correr aquece a articulação e deixa a passada mais solta. Ajuda a se sentir pronto. Que previna lesão, a prova ainda é fraca. Conte as repetições e toque em Feito.",
@@ -928,10 +936,11 @@ function say(text){
 }
 
 /* Versão curta: o treino encolhe mantendo aquecimento e final leve */
-const SHORT={tiros:["hiit"],bike:["hiit"],leve:["hiit"],forcaA:["hiit"],forcaB:["hiit"],mobi:["hiit"]};
+const SHORT={desligar:["cama"],tiros:["hiit"],bike:["hiit"],leve:["hiit"],forcaA:["hiit"],forcaB:["hiit"],mobi:["hiit"]};
 const FULLMIN={forcaA:46,forcaB:45,mobi:46};
 function shortInfo(id,pick,tm){
  const t=R[id];
+ if(id==="desligar")return tm==="cama"?"Tudo deitado na cama, luz apagada: soltar o corpo, alongamentos deitado e 3 min de respiração com o círculo.":"No chão ou no tapete: ombros, gato e camelo, glúteo, pernas na parede e respiração.";
  if(tm==="hiit")return "Relâmpago: 2 min de aquecimento, 2 voltas de 5 exercícios (40 s forte, 20 s leve), 2 min para soltar. Sem saltos, para poupar o glúteo.";
  if(t.kind==="run"&&!t.levels&&id!=="bike")return "";
  if(t.kind==="run"){const sg=buildSegs(id,pick,tm),tot=Math.round(sg.reduce((a,x)=>a+x.s,0)/60),nf=sg.filter(x=>x.k==="forte").length;
@@ -949,7 +958,7 @@ function openTraining(id){
   <span class="pill ev-${t.ev[0]}" style="align-self:flex-start">${t.ev[1]}</span>
   <p class="why">${t.why}</p>
   ${t.extra?`<div class="alert">${t.extra}</div>`:""}
-  ${SH?`<div><p class="muted" style="margin-bottom:8px">Quanto tempo você tem?</p><div class="choice" id="tmChoice"></div><p class="muted" style="font-size:14px;margin-top:8px" id="tmInfo"></p></div>`:""}
+  ${SH?`<div><p class="muted" style="margin-bottom:8px">${id==="desligar"?"Onde você está?":"Quanto tempo você tem?"}</p><div class="choice" id="tmChoice"></div><p class="muted" style="font-size:14px;margin-top:8px" id="tmInfo"></p></div>`:""}
   ${choices?`<div id="choiceW"><p class="muted" style="margin-bottom:8px">${t.levels?"Nível":t.minsLabel||"Quanto tempo você tem?"}</p><div class="choice" id="choice"></div></div>`:""}
   
   ${t.kind==="run"?`<p class="muted" style="font-size:13px">Deixe a tela ligada. Se ela bloquear, o tempo continua contando, mas a voz pode falhar.</p>`:""}
@@ -958,9 +967,9 @@ function openTraining(id){
   b.onclick=()=>{pick=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));upTm()};c.appendChild(b)})}
  function upTm(){if(!SH)return;$("#tmInfo").textContent=shortInfo(id,pick,tm);
   if($("#choiceW"))$("#choiceW").hidden=tm!=="full";
-  $("#durClock").textContent=tm==="full"?t.dur:tm==="hiit"?"≈ 15 min":`≈ ${tm} min`}
+  $("#durClock").textContent=tm==="full"?t.dur:tm==="hiit"?"≈ 15 min":tm==="cama"?"≈ 11 min":`≈ ${tm} min`}
  bottom.innerHTML=`<span class="clock" id="durClock">${t.dur}</span><button class="btn primary" id="go">Começar</button>`;
- if(SH){const c=$("#tmChoice");[["full",FULLMIN[id]?`Completo · ${FULLMIN[id]} min`:"Completo"],...SH.map(m=>[m,m==="hiit"?"Relâmpago 15 min · HIIT":m+" min"])].forEach(([v,lab])=>{const b=document.createElement("button");b.textContent=lab;b.setAttribute("aria-pressed",v===tm);
+ if(SH){const c=$("#tmChoice");[["full",id==="desligar"?"No chão · 8 min":FULLMIN[id]?`Completo · ${FULLMIN[id]} min`:"Completo"],...SH.map(m=>[m,m==="hiit"?"Relâmpago 15 min · HIIT":m==="cama"?"Deitado na cama · 11 min":m+" min"])].forEach(([v,lab])=>{const b=document.createElement("button");b.textContent=lab;b.setAttribute("aria-pressed",v===tm);
   b.onclick=()=>{tm=v;c.querySelectorAll("button").forEach(x=>x.setAttribute("aria-pressed",x===b));upTm()};c.appendChild(b)});upTm()}
  $("#go").onclick=()=>{wake(true);if(tm==="hiit"){$("#sTitle").textContent=R.hiit.name;return guideTraining("hiit")}if(t.levels)store.set("pz-nivel",pick);t.kind==="run"?runTraining(id,pick,tm):t.kind==="guide"?guideTraining(id,tm):strTraining(id,tm)};
 }
@@ -1060,6 +1069,9 @@ const FIG={
 };
 const FIGMAP=[[/Escalador/,"escal"],[/Pernas na parede/,"parede"],[/Agachamento rápido/,"agach"],[/Polichinelo sem salto/,"poli"],[/Prancha com toque/,"prancha"],[/Joelho alto/,"marcha"],[/ponto fixo/,"nn"],[/banco/,"banco"],[/Ponte de glúteo numa/,"ponte1"],[/joelho dobrado/,"pantj"],[/Prancha lateral/,"pl"],[/Remada/,"remada"],[/Polichinelo/,"poli"],[/Agachamento sem/,"agach"],[/Ponte/,"ponte"],[/Elevação de panturrilha/,"elev"],[/afundo/,"afundo"],[/terra/,"terra"],[/Flexão/,"flexao"],[/degrau/,"degrau"],[/^Prancha/,"prancha"],[/arco/,"arco"],[/panturrilha$|Panturrilha na parede/i,"pantp"],[/Alongar quadril|Frente do quadril/,"quadril"],[/Respiração/,"resp"],[/Marcha/,"marcha"],[/ombro/,"ombro"],[/Círculos de quadril/,"qcirc"],[/Gato/,"gato"],[/Glúteo deitado/,"gluteo"],[/90\/90/,"nn"],[/Bolinha/,"bola"]];
 function figFor(n){const m=FIGMAP.find(([r])=>r.test(n));return m?_F(FIG[m[1]]):""}
+function breathTone(up){try{const a=getAC();if(!a)return;const o=a.createOscillator(),g=a.createGain(),t=a.currentTime,d=up?4:6;o.type="sine";
+ o.frequency.setValueAtTime(up?196:294,t);o.frequency.linearRampToValueAtTime(up?294:174,t+d);g.gain.setValueAtTime(0,t);g.gain.linearRampToValueAtTime(.06,t+.6);g.gain.setValueAtTime(.06,t+d-1);g.gain.linearRampToValueAtTime(0,t+d);
+ o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+d+.05)}catch(e){}}
 function guideTraining(id,tm="full"){
  const t=R[id],P=shortPlan(t.plans?{...t.plan,byTm:t.plans}:t.plan,tm),steps=[];
  if(P.steps)P.steps.forEach(e=>steps.push({ph:e[4],n:e[0],tg:e[1],s:e[2],tip:e[3]}));
@@ -1071,10 +1083,10 @@ function guideTraining(id,tm="full"){
   <div class="big" id="big">0:00</div><p class="sub" id="gTip"></p><p class="nextup" id="nextup"></p>
   <div class="blocks" id="blocks">${steps.map(x=>`<span class="${x.rest?"":x.s?"f":""}"></span>`).join("")}</div><p class="clock" id="tot"></p>`;
  bottom.innerHTML=`<button class="btn" id="gBack">Voltar</button><button class="btn" id="pause">Pausar</button><button class="btn primary" id="gDone">Feito</button>`;
- const T0=performance.now();let i=0,stepStart=performance.now(),pausedAt=0,said=false,started=false;
+ const T0=performance.now();let i=0,stepStart=performance.now(),pausedAt=0,said=false,started=false,brS=false,brP=-1;
  const now=()=>pausedAt||performance.now();
  function go(k){if(k<0)k=0;if(k>=steps.length)return end(true);i=k;const noPrep=steps[k].rest||/^Recupera/.test(steps[k].n)||(k>0&&/^Recupera/.test(steps[k-1].n));stepStart=performance.now()+(noPrep?0:3000);said=false;started=noPrep;if(pausedAt)pausedAt=stepStart;
-  const x=steps[i];$("#gImg").innerHTML=x.rest?"":figFor(x.n);$("#gPh").textContent=x.ph;$("#gN").textContent=x.n;$("#gN").className="seg"+(x.rest?"":" forte");$("#gTg").textContent=x.tg;$("#gTip").textContent=x.tip;
+  const x=steps[i];brS=/^Respira/.test(x.n);brP=-1;$("#gImg").innerHTML=x.rest?"":brS?`<div class="orb-box" style="width:min(52vw,210px)"><div class="ring"></div><div class="orb" id="gOrb" style="transition:transform .3s linear"></div></div>`:figFor(x.n);$("#gPh").textContent=x.ph;$("#gN").textContent=x.n;$("#gN").className="seg"+(x.rest?"":" forte");$("#gTg").textContent=x.tg;$("#gTip").textContent=x.tip;
   const nx=steps[i+1];$("#nextup").textContent=nx?`Depois: ${nx.n} · ${nx.tg}`:"Último exercício";
   [...$("#blocks").children].forEach((b,j)=>{b.classList.toggle("now",j===i);b.classList.toggle("past",j<i)});
   $("#gDone").textContent=x.rest?"Pular descanso":x.s?"Feito":"Feito";
@@ -1090,6 +1102,7 @@ function guideTraining(id,tm="full"){
  tick=setInterval(()=>{const x=steps[i],el=(now()-stepStart)/1000;
   if(el<0){$("#big").textContent="…"+Math.ceil(-el);return}
   if(!started){started=true;cue(2)}
+  if(brS&&!pausedAt){const c=el%10,up=c<4,f=up?c/4:1-(c-4)/6,o=$("#gOrb");if(o)o.style.transform=`scale(${(.45+.55*f).toFixed(3)})`;const ph=up?0:1;if(ph!==brP){brP=ph;breathTone(up);$("#gTg").textContent=up?"Puxa o ar…":"Solta devagar…"}}
   if(x.s){const left=x.s-el;
    if((x.s>=120||/cada|perna/.test(x.tg))&&x.s>=60&&!said&&el>=x.s/2){said=true;say("Troca de lado.")}
    if(left<=0)return go(i+1);$("#big").textContent=fmt(left)}
@@ -1458,7 +1471,8 @@ function plan(d){const dow=d.getDay(),rows=[];
  rows.push({k:"biblia",t:"",n:"Leitura bíblica",m:"mín 20 · ideal 60 min",tag:"",ic:'<path d="M18 9c-4-3-9-3-13-2v20c4-1 9-1 13 2 4-3 9-3 13-2V7c-4-1-9-1-13 2zM18 9v20"/>',obr:1,go:()=>timer("biblia","Leitura bíblica")});
  rows.push({k:"oracao",t:"",n:"Oração",m:"mín 10 · ideal 30 min",tag:"",ic:'<path d="M18 31V19M18 19c-3-2-5-6-4-11 3 2 4 5 4 8 0-3 1-6 4-8 1 5-1 9-4 11zM10 31h16"/>',obr:1,go:()=>timer("oracao","Oração")});
  {const tl=ls.get("pz-tela",{})[key(d)],meta=ls.get("pz-tela-meta",180);rows.push({k:"tela",t:"",n:"Tempo de tela",m:"meta "+fm(meta),tag:"",tl,meta,ic:'<rect x="11" y="4" width="14" height="28" rx="3"/><path d="M16 28h4"/>',go:()=>telaGuia()})}
- rows.push({k:"desl",t:DESL[dow],n:"Desligar",m:"8 min",tag:"telas de lado",ic:IC.moon,go:()=>openTraining("desligar")});
+ rows.push({k:"desc",t:"21:00",n:"Desconectar tudo",m:"",tag:"redes e trabalho fechados",req:1,ic:'<path d="M12 12l12 12M24 12L12 24"/><circle cx="18" cy="18" r="13"/>',go:()=>telaGuia()});
+ rows.push({k:"desl",t:DESL[dow],n:"Desligar",m:"8 a 11 min",tag:"no chão ou deitado na cama",ic:IC.moon,go:()=>openTraining("desligar")});
  return rows}
 const hj=q("#p-hoje")||document.createElement("div");hj.className="panel";hj.id="p-hoje";
 nav.after(hj);
@@ -1468,13 +1482,13 @@ function render(){
  let wk="";for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);const k=key(d),o=done[k]&&Object.entries(done[k]).some(([a,v])=>isYk(a,v));
   wk+=`<button class="cz-d${k===dk?" on":""}${k===key(now)?" hj":""}${o?" ok":""}" data-d="${i}">${DN[d.getDay()]}<b>${d.getDate()}</b></button>`}
  const marc=rows.filter(r=>r.k!=="w1"&&r.k!=="tela"&&r.go),feitos=marc.filter(r=>isYk(r.k,dd[r.k])).length;
- const isHj=dk===key(now);const falta=isHj?rows.filter(r=>r.obr&&!isYk(r.k,dd[r.k])):[];const hr=new Date().getHours();
+ const isHj=dk===key(now);const hr=new Date().getHours();const falta=isHj?rows.filter(r=>(r.obr||(r.req&&(hr>=21||hr<4)))&&!isYk(r.k,dd[r.k])):[];
  hj.innerHTML=`<div class="cz-paper">
   <div class="cz-h"><h2>${isHj?"Hoje, no plano":DL[sel.getDay()]+", no plano"}</h2><span>${feitos} DE ${marc.length} FEITOS</span></div>
-  ${isHj?(falta.length?`<div class="cz-cob"><b>!</b><span>${hr>=20||hr<4?"O DIA ESTÁ ACABANDO. ":""}TAREFA OBRIGATÓRIA: FALTA ${falta.map(r=>r.n.toUpperCase()).join(" E ")}</span></div>`:`<div class="cz-cob ok"><b>✓</b><span>LEITURA BÍBLICA E ORAÇÃO FEITAS HOJE</span></div>`):""}
+  ${isHj?(falta.length?`<div class="cz-cob"><b>!</b><span>${hr>=20||hr<4?"O DIA ESTÁ ACABANDO. ":""}TAREFA OBRIGATÓRIA: FALTA ${falta.map(r=>r.n.toUpperCase()).join(" E ")}</span></div>`:`<div class="cz-cob ok"><b>✓</b><span>TAREFAS OBRIGATÓRIAS EM DIA</span></div>`):""}
   <div class="cz-week">${wk}</div><div class="cz-perf"></div>
-  ${rows.map((r,i)=>`<div class="cz-row${r.obr&&!isYk(r.k,dd[r.k])?" obr":""}"><span class="cz-th${r.k==="tela"?(r.tl?(r.tl.tot>r.meta?" no":" ok"):""):isYk(r.k,dd[r.k])?" ok":dd[r.k]==="n"?" no":""}">${svg(r.ic)}</span>
-   <div class="cz-r1"><small>${[r.t,r.m].filter(Boolean).join(" · ").toUpperCase()}</small><div>${r.n}${r.obr?'<span class="cz-obr">OBRIGATÓRIA</span>':""}</div>${r.k==="tela"?(r.tl?`<div class="cz-min${r.tl.tot>r.meta?" b":""}">${fm(r.tl.tot)} no dia${r.tl.tot>r.meta?" · passou da meta":" · dentro da meta ✓"}${r.tl.apps&&r.tl.apps.length?" · mais usado: "+r.tl.apps[0][0]:""}</div>`:`<button class="cz-tag" data-tela="1" style="cursor:pointer;background:none">como limitar</button> <button class="cz-tag" data-cien="1" style="cursor:pointer;background:none">a ciência</button><div class="cz-fato">${FATOS[(sel.getDate()+sel.getMonth()*31)%FATOS.length]}</div>`):r.obr?(typeof dd[r.k]==="number"?`<div class="cz-min${dd[r.k]<MIN[r.k][0]?" b":""}">${dd[r.k]} min registrados${dd[r.k]>=MIN[r.k][1]?" · ideal ★":dd[r.k]>=MIN[r.k][0]?" · mínimo ✓":" · abaixo do mínimo"}</div>`:""):r.href?`<a class="cz-tag" href="${r.href}" target="_blank" rel="noopener">${r.tag}</a>`:`<span class="cz-tag">${r.tag}</span>`}${r.k==="tela"?"":r.obr?`<div class="cz-yn"><button class="y${dd[r.k]===MIN[r.k][0]?" on":""}" data-v="${r.k}:${MIN[r.k][0]}">✓ ${MIN[r.k][0]} min</button><button class="y${dd[r.k]===MIN[r.k][1]?" on":""}" data-v="${r.k}:${MIN[r.k][1]}">★ ${MIN[r.k][1]} min</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:r.go?`<div class="cz-yn"><button class="y${isY(dd[r.k])?" on":""}" data-y="${r.k}">✓ Feito</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:""}</div>
+  ${rows.map((r,i)=>`<div class="cz-row${(r.obr||r.req)&&!isYk(r.k,dd[r.k])?" obr":""}"><span class="cz-th${r.k==="tela"?(r.tl?(r.tl.tot>r.meta?" no":" ok"):""):isYk(r.k,dd[r.k])?" ok":dd[r.k]==="n"?" no":""}">${svg(r.ic)}</span>
+   <div class="cz-r1"><small>${[r.t,r.m].filter(Boolean).join(" · ").toUpperCase()}</small><div>${r.n}${r.obr||r.req?'<span class="cz-obr">OBRIGATÓRIA</span>':""}</div>${r.k==="tela"?(r.tl?`<div class="cz-min${r.tl.tot>r.meta?" b":""}">${fm(r.tl.tot)} no dia${r.tl.tot>r.meta?" · passou da meta":" · dentro da meta ✓"}${r.tl.apps&&r.tl.apps.length?" · mais usado: "+r.tl.apps[0][0]:""}</div>`:`<button class="cz-tag" data-tela="1" style="cursor:pointer;background:none">como limitar</button> <button class="cz-tag" data-cien="1" style="cursor:pointer;background:none">a ciência</button><div class="cz-fato">${FATOS[(sel.getDate()+sel.getMonth()*31)%FATOS.length]}</div>`):r.obr?(typeof dd[r.k]==="number"?`<div class="cz-min${dd[r.k]<MIN[r.k][0]?" b":""}">${dd[r.k]} min registrados${dd[r.k]>=MIN[r.k][1]?" · ideal ★":dd[r.k]>=MIN[r.k][0]?" · mínimo ✓":" · abaixo do mínimo"}</div>`:""):r.href?`<a class="cz-tag" href="${r.href}" target="_blank" rel="noopener">${r.tag}</a>`:`<span class="cz-tag">${r.tag}</span>`}${r.k==="tela"?"":r.obr?`<div class="cz-yn"><button class="y${dd[r.k]===MIN[r.k][0]?" on":""}" data-v="${r.k}:${MIN[r.k][0]}">✓ ${MIN[r.k][0]} min</button><button class="y${dd[r.k]===MIN[r.k][1]?" on":""}" data-v="${r.k}:${MIN[r.k][1]}">★ ${MIN[r.k][1]} min</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:r.go?`<div class="cz-yn"><button class="y${isY(dd[r.k])?" on":""}" data-y="${r.k}">✓ Feito</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:""}</div>
    ${r.href?`<a class="cz-go" href="${r.href}" target="_blank" rel="noopener" aria-label="Abrir Trajetória W1">↗</a>`:r.go?`<button class="cz-go${r.hot?" hot":""}" data-g="${i}" aria-label="Começar ${r.n}">${r.hot?"▶":"›"}</button>`:""}</div>`).join("")}
  </div>
  <div class="cz-sec"><span>PAUSAS RÁPIDAS</span><button data-t="pausas">ver todas</button></div>
@@ -1557,7 +1571,7 @@ function timer(k,n){const[mn,id]=MIN[k],t0=Date.now(),el=document.createElement(
   if(m>=mn&&!b1){b1=1;try{typeof cue==="function"&&cue(2)}catch(e){}}if(m>=id&&!b2){b2=1;try{typeof cue==="function"&&cue(2)}catch(e){}}},500);
  const end=save=>{clearInterval(tk);try{wl&&wl.release()}catch(e){}el.remove();if(save){const m=Math.round((Date.now()-t0)/60000);if(m>0){const all=ls.get("pz-hj",{}),dk=key(dnow()),o=all[dk]||{};o[k]=(typeof o[k]==="number"?o[k]:0)+m;all[dk]=o;ls.set("pz-hj",all)}}render()};
  el.querySelector(".btn:not(.primary)").onclick=()=>end(false);el.querySelector(".btn.primary").onclick=()=>end(true)}
-function perf(done,now){const IT=[["biblia","Leitura bíblica"],["oracao","Oração"],["desp","Despertar"],["treino","Treino"],["desl","Desligar"]],days=[];
+function perf(done,now){const IT=[["biblia","Leitura bíblica"],["oracao","Oração"],["desc","Desconectar às 21h"],["desp","Despertar"],["treino","Treino"],["desl","Desligar"]],days=[];
  for(let i=per-1;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);days.push(d)}
  let tot=0,ok=0;const rows=IT.map(([k,n])=>{let y=0,c=0,mins=0,idl=0;const dots=days.map(d=>{const v=(done[key(d)]||{})[k];
    const rest=k==="treino"&&!PRI.some(i=>typeof R!=="undefined"&&R[i]&&R[i].dows.includes(d.getDay()));if(!rest){c++;if(isYk(k,v))y++}if(typeof v==="number"){mins+=v;if(MIN[k]&&v>=MIN[k][1])idl++}
