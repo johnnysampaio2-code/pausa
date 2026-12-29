@@ -1386,6 +1386,9 @@ html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 7
 .cz-tag{display:inline-block;font:11px var(--f-mono);border:1px solid #b9a98f;border-radius:999px;padding:0 8px;color:#5f5244;text-decoration:none}
 .cz-go{width:36px;height:36px;border-radius:50%;background:#2a2b31;color:var(--paper);display:grid;place-items:center;font-size:15px;flex:none;border:0;cursor:pointer;text-decoration:none}
 .cz-go.hot{background:var(--rust)}
+#home .panel.cz-cl{max-height:360px;overflow:hidden;-webkit-mask-image:linear-gradient(#000 65%,transparent);mask-image:linear-gradient(#000 65%,transparent)}
+.cz-fh{margin:30px 4px 10px;font:12px var(--f-mono);letter-spacing:.2em;color:#c9bba4}
+.cz-fm{display:block;margin:6px auto 4px;padding:10px 22px;border-radius:999px;border:1px solid #c9bba4;background:none;color:var(--paper);font:13px var(--f-mono);letter-spacing:.12em;cursor:pointer}
 .cz-sec{display:flex;justify-content:space-between;align-items:baseline;margin:26px 4px 12px;font:12px var(--f-mono);letter-spacing:.2em;color:#c9bba4}.cz-sec button{background:none;border:0;color:var(--paper);font:inherit;text-decoration:underline;cursor:pointer}
 .cz-chips{display:flex;gap:10px}
 .cz-chip{flex:1;min-width:0;background:var(--paper);color:var(--ink);border:0;border-radius:10px;padding:12px 10px 10px;box-shadow:0 4px 0 rgba(0,0,0,.25);transform:rotate(-1.5deg);text-align:left;cursor:pointer;font:inherit}
@@ -1502,7 +1505,7 @@ function plan(d){const dow=d.getDay(),rows=[];
  rows.push({k:"biblia",t:"",n:"Leitura bíblica",m:"mín 20 · ideal 60 min",tag:"",ic:'<path d="M18 9c-4-3-9-3-13-2v20c4-1 9-1 13 2 4-3 9-3 13-2V7c-4-1-9-1-13 2zM18 9v20"/>',obr:1,go:()=>timer("biblia","Leitura bíblica")});
  rows.push({k:"oracao",t:"",n:"Oração",m:"mín 10 · ideal 30 min",tag:"",ic:'<path d="M18 31V19M18 19c-3-2-5-6-4-11 3 2 4 5 4 8 0-3 1-6 4-8 1 5-1 9-4 11zM10 31h16"/>',obr:1,go:()=>timer("oracao","Oração")});
  {const tl=ls.get("pz-tela",{})[key(d)],meta=ls.get("pz-tela-meta",180);rows.push({k:"tela",t:"",n:"Tempo de tela",m:"meta "+fm(meta),tag:"",tl,meta,ic:'<rect x="11" y="4" width="14" height="28" rx="3"/><path d="M16 28h4"/>',go:()=>telaGuia()})}
- {const c=conv(d);rows.push({k:"analog",t:"",n:c[0],m:"convite analógico",tag:c[1],ic:'<path d="M8 28l3-9 14-14 6 6-14 14-9 3zM22 8l6 6"/>',go:()=>analogico()})}
+ {const c=conv(d);rows.push({k:"analog",t:"",n:c[0],m:"para o cérebro não atrofiar",tag:c[1]+" Leitura do dia: "+leit(d)+".",ic:'<path d="M8 28l3-9 14-14 6 6-14 14-9 3zM22 8l6 6"/>',go:()=>analogico()})}
  rows.push({k:"desc",t:"21:00",n:"Desconectar tudo",m:"",tag:"redes e trabalho fechados",req:1,ic:'<path d="M12 12l12 12M24 12L12 24"/><circle cx="18" cy="18" r="13"/>',go:()=>telaGuia()});
  rows.push({k:"desl",t:DESL[dow],n:"Desligar",m:"8 a 11 min",tag:"no chão ou deitado na cama",ic:IC.moon,go:()=>openTraining("desligar")});
  return rows}
@@ -1562,6 +1565,9 @@ const CONV=[["Escreva à mão por 10 min","Ideias, o dia, uma lista. Caneta e pa
  ["Vá a um lugar sem GPS","Olhe o caminho antes, guarde na cabeça e vá sem o mapa aberto."],
  ["Caminhe 15 min sem celular e sem fone","De preferência perto de árvores ou de um parque."],
  ["Decore algo em vez de salvar","Um telefone, um trecho que você queira guardar, uma lista. Repita de cabeça à noite."]];
+const LEIT=["Platão, Fedro: o trecho em que Sócrates fala da escrita e da memória","Nicholas Carr, “Is Google Making Us Stupid?” (The Atlantic, 2008)","Maryanne Wolf, O cérebro no mundo digital: um capítulo","Ted Chiang, “ChatGPT Is a Blurry JPEG of the Web” (The New Yorker, 2023)","Neil Postman, Divertindo-nos até morrer: um capítulo","Cal Newport, Minimalismo digital: um capítulo","Byung-Chul Han, Não-coisas: um capítulo","Cal Newport, Trabalho focado: um capítulo","Nicholas Carr, A geração superficial: um capítulo","Byung-Chul Han, Sociedade do cansaço: um capítulo"];
+const dI=d=>Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5);
+const leit=d=>LEIT[dI(d)%LEIT.length];
 const conv=d=>CONV[Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5)%CONV.length];
 function analogico(){const m=sheet(`<h2>Aprender e praticar no analógico</h2>
  <p>Convites para usar a cabeça e as mãos sem tela, os estudos sobre o que a IA e o celular fazem com o pensamento, e leituras para ir mais fundo.</p>
@@ -1670,14 +1676,23 @@ bar.innerHTML=MAIN.filter(([k])=>k==="hoje"||k==="mais"||orig.includes(k)).map((
 document.body.appendChild(bar);
 const EXTRA=orig.filter(k=>!MAIN.some(m=>m[0]===k));
 function mark(k){bar.querySelectorAll("button").forEach(b=>b.toggleAttribute("aria-current",b.dataset.k===k||(k&&EXTRA.includes(k)&&b.dataset.k==="mais")));bar.querySelectorAll("[aria-current]").forEach(b=>b.setAttribute("aria-current","page"))}
-let cur="hoje";
+let cur="hoje",fInit=false;const ORD=["treinos","pausas","atm","bike","nidra","xadrez","jornada","registro"];
+const FO=ORD.filter(k=>orig.includes(k)).concat(orig.filter(k=>!ORD.includes(k)));
+const FX={};
+function feed(on){
+ if(on&&!fInit){fInit=true;FO.forEach(k=>{const b=q("#t-"+k);try{b&&b.click()}catch(e){}});
+  let after=hj;FO.forEach(k=>{const p=q("#p-"+k);if(!p)return;const h=document.createElement("div");h.className="cz-fh";h.textContent=(q("#t-"+k)||{}).textContent?.trim().toUpperCase()||k;
+   const bt=document.createElement("button");bt.className="cz-fm";bt.textContent="VER MAIS ▾";
+   bt.onclick=()=>{const c=p.classList.toggle("cz-cl");bt.textContent=c?"VER MAIS ▾":"VER MENOS ▴";if(c)h.scrollIntoView({block:"start"})};
+   after.after(h);h.after(p);p.after(bt);after=bt;FX[k]={p,h,bt}})}
+ Object.values(FX).forEach(({p,h,bt})=>{h.hidden=bt.hidden=!on;if(on){p.hidden=false;p.classList.add("cz-cl");bt.textContent="VER MAIS ▾"}else p.classList.remove("cz-cl")})}
 function go(k){
  if(k==="mais")return more();
  cur=k;
- if(k==="hoje"){orig.forEach(o=>{const p=q("#p-"+o);if(p)p.hidden=true});hj.hidden=false;sel=dnow();render();
+ if(k==="hoje"){orig.forEach(o=>{const p=q("#p-"+o);if(p)p.hidden=true});hj.hidden=false;sel=dnow();render();feed(true);
   q("#eyebrow").textContent=(DL[n0.getDay()]+", "+n0.getDate()+" "+MESL[n0.getMonth()]).toUpperCase();
   hdr.querySelector("h1").textContent="o que cabe hoje?";q("#tagline").hidden=true;top.hidden=false}
- else{hj.hidden=true;top.hidden=true;q("#tagline").hidden=false;const b=q("#t-"+k);b&&b.click()}
+ else{feed(false);hj.hidden=true;top.hidden=true;q("#tagline").hidden=false;const b=q("#t-"+k);b&&b.click()}
  mark(k);window.scrollTo(0,0)}
 function more(){const m=document.createElement("div");m.className="cz-more";
  const nm=k=>{const b=q("#t-"+k);return b?b.textContent.trim():k};
