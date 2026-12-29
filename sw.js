@@ -1,5 +1,5 @@
 // Pausa do Johnny: guarda o app no celular para funcionar sem internet.
-const CACHE = "pausa-v16";
+const CACHE = "pausa-v17";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", e => {
