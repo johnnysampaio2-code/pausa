@@ -1502,6 +1502,7 @@ function plan(d){const dow=d.getDay(),rows=[];
  rows.push({k:"biblia",t:"",n:"Leitura bíblica",m:"mín 20 · ideal 60 min",tag:"",ic:'<path d="M18 9c-4-3-9-3-13-2v20c4-1 9-1 13 2 4-3 9-3 13-2V7c-4-1-9-1-13 2zM18 9v20"/>',obr:1,go:()=>timer("biblia","Leitura bíblica")});
  rows.push({k:"oracao",t:"",n:"Oração",m:"mín 10 · ideal 30 min",tag:"",ic:'<path d="M18 31V19M18 19c-3-2-5-6-4-11 3 2 4 5 4 8 0-3 1-6 4-8 1 5-1 9-4 11zM10 31h16"/>',obr:1,go:()=>timer("oracao","Oração")});
  {const tl=ls.get("pz-tela",{})[key(d)],meta=ls.get("pz-tela-meta",180);rows.push({k:"tela",t:"",n:"Tempo de tela",m:"meta "+fm(meta),tag:"",tl,meta,ic:'<rect x="11" y="4" width="14" height="28" rx="3"/><path d="M16 28h4"/>',go:()=>telaGuia()})}
+ {const c=conv(d);rows.push({k:"analog",t:"",n:c[0],m:"convite analógico",tag:c[1],ic:'<path d="M8 28l3-9 14-14 6 6-14 14-9 3zM22 8l6 6"/>',go:()=>analogico()})}
  rows.push({k:"desc",t:"21:00",n:"Desconectar tudo",m:"",tag:"redes e trabalho fechados",req:1,ic:'<path d="M12 12l12 12M24 12L12 24"/><circle cx="18" cy="18" r="13"/>',go:()=>telaGuia()});
  rows.push({k:"desl",t:DESL[dow],n:"Desligar",m:"8 a 11 min",tag:"no chão ou deitado na cama",ic:IC.moon,go:()=>openTraining("desligar")});
  return rows}
@@ -1555,6 +1556,51 @@ function telaForm(d){const all=ls.get("pz-tela",{}),k=key(d),o=all[k]||{tot:0,ap
   const apps=ns.map((n,i)=>[n.value.trim(),+ms[i].value||0]).filter(a=>a[0]&&a[1]);const x=+m.querySelector("#tlx").value;if(x>=15)ls.set("pz-tela-meta",x);
   const a2=ls.get("pz-tela",{});if(tot||apps.length)a2[k]={tot,apps};else delete a2[k];ls.set("pz-tela",a2);m.remove();render()}}
 const FATOS=["<b>30 min por dia</b> de redes por 3 semanas já diminuiu solidão e tristeza num experimento (Hunt, 2018).","Depois de uma interrupção, leva em média <b>23 minutos</b> para voltar de verdade à tarefa (Mark, 2005).","<b>Rolar sem interagir</b> piorou o humor ao longo do dia num experimento; o problema é mais o rolar passivo do que a rede em si (Verduyn, 2015).","Ficar <b>uma semana fora</b> das redes melhorou bem-estar, ansiedade e tristeza num estudo com 154 adultos (Lambert, 2022).","Adiar o que importa está ligado a <b>mais estresse, pior sono e mais tristeza</b> nos meses seguintes (Johansson, 2023).","Quem saiu do Facebook por 4 semanas ganhou cerca de <b>1 hora livre por dia</b> e ficou um pouco mais feliz (Allcott, 2020).","<b>2 horas por dia</b> no celular somam cerca de 730 horas por ano: um mês inteiro acordado."];
+const CONV=[["Escreva à mão por 10 min","Ideias, o dia, uma lista. Caneta e papel, sem tela."],
+ ["Leia 20 min no papel","Um livro ou texto impresso, celular em outro cômodo."],
+ ["Tente sozinho antes de perguntar à IA","Escolha um problema do dia e pense nele 15 min com papel antes de qualquer ajuda."],
+ ["Vá a um lugar sem GPS","Olhe o caminho antes, guarde na cabeça e vá sem o mapa aberto."],
+ ["Caminhe 15 min sem celular e sem fone","De preferência perto de árvores ou de um parque."],
+ ["Decore algo em vez de salvar","Um telefone, um trecho que você queira guardar, uma lista. Repita de cabeça à noite."]];
+const conv=d=>CONV[Math.floor((new Date(d.getFullYear(),d.getMonth(),d.getDate())-new Date(2026,0,1))/864e5)%CONV.length];
+function analogico(){const m=sheet(`<h2>Aprender e praticar no analógico</h2>
+ <p>Convites para usar a cabeça e as mãos sem tela, os estudos sobre o que a IA e o celular fazem com o pensamento, e leituras para ir mais fundo.</p>
+ <h3 style="margin:14px 0 6px">Convites, com o que a pesquisa mostra</h3>
+ <div class="cz-ev"><h3>Tentar sozinho antes de pedir à IA</h3><span class="pill ev-good">Evidência boa</span>
+  <p>Alunos com acesso livre ao ChatGPT acertaram mais nos exercícios, mas foram cerca de 17% pior na prova sem ajuda. Os que usaram uma versão que só dava dicas, sem a resposta pronta, não tiveram esse prejuízo.</p><small>Bastani e colegas, PNAS, 2025. Experimento com cerca de 1.000 alunos do ensino médio.</small></div>
+ <div class="cz-ev"><h3>Ler no papel</h3><span class="pill ev-good">Evidência boa</span>
+  <p>Em textos informativos, as pessoas entendem um pouco melhor no papel do que na tela, principalmente com pouco tempo.</p><small>Delgado e colegas, Educational Research Review, 2018. Revisão de 54 estudos.</small></div>
+ <div class="cz-ev"><h3>Caminhar perto da natureza</h3><span class="pill ev-mid">Evidência moderada</span>
+  <p>Uma caminhada de 90 min num parque diminuiu a ruminação (ficar remoendo pensamentos) mais do que a mesma caminhada na cidade.</p><small>Bratman e colegas, PNAS, 2015. Experimento com 38 pessoas.</small></div>
+ <div class="cz-ev"><h3>Escrever à mão</h3><span class="pill ev-mid">Evidência moderada</span>
+  <p>Escrever à mão ativou mais ligações no cérebro ligadas à memória do que digitar.</p><small>Van der Meer e Van der Weel, Frontiers in Psychology, 2024. Medição do cérebro em 36 universitários.</small></div>
+ <div class="cz-ev"><h3>Andar sem GPS</h3><span class="pill ev-mid">Evidência moderada</span>
+  <p>Quem usava mais GPS tinha pior memória de caminhos, e em 3 anos quem usou mais perdeu mais.</p><small>Dahmani e Bohbot, Scientific Reports, 2020. 50 pessoas; mostra associação, não prova causa.</small></div>
+ <div class="cz-ev"><h3>Decorar em vez de salvar</h3><span class="pill ev-weak">Evidência mista</span>
+  <p>Quem sabia que a informação ficaria salva lembrou menos dela. Uma tentativa grande de repetir o estudo não confirmou.</p><small>Sparrow e colegas, Science, 2011 (o “efeito Google”). Repetição de Camerer e colegas, 2018.</small></div>
+ <h3 style="margin:14px 0 6px">IA e pensamento: os estudos</h3>
+ <div class="cz-ev"><h3>Mais confiança na IA, menos pensamento crítico</h3><span class="pill ev-mid">Evidência moderada</span>
+  <p>Profissionais que confiavam mais na IA relataram pensar menos criticamente sobre o próprio trabalho. Quem confiava mais em si mesmo pensava mais.</p><small>Lee e colegas (Microsoft e Carnegie Mellon), conferência CHI, 2025. Questionário com 319 profissionais.</small></div>
+ <div class="cz-ev"><h3>Entregar o raciocínio para a IA</h3><span class="pill ev-mid">Evidência moderada</span>
+  <p>Quem usava mais IA tinha notas menores em pensamento crítico, em parte porque deixava a ferramenta pensar por ele. O efeito foi maior nos mais jovens.</p><small>Gerlich, Societies, 2025. 666 pessoas; mostra associação, não prova causa.</small></div>
+ <div class="cz-ev"><h3>Redação com ChatGPT, cérebro menos ativo</h3><span class="pill ev-weak">Evidência fraca</span>
+  <p>Quem escreveu redações com o ChatGPT teve menos atividade cerebral ligada à escrita e lembrou menos do próprio texto do que quem escreveu sozinho.</p><small>Kosmyna e colegas, MIT Media Lab, 2025. 54 pessoas, ainda sem revisão de outros cientistas.</small></div>
+ <div class="cz-ev"><h3>O que a ciência não diz</h3>
+  <p>Não há prova de que a IA “emburrece” por si só. O prejuízo aparece quando ela entrega a resposta pronta e você para de pensar. Usada para dar dicas ou conferir o que você já fez, os estudos não acharam o mesmo dano. Ainda faltam estudos longos.</p></div>
+ <h3 style="margin:14px 0 6px">Ensaios e livros</h3>
+ <p style="font-size:13px">São textos de opinião bem argumentados, não estudos científicos.</p>
+ <ol>
+  <li><b>Platão, Fedro.</b> Sócrates conta que a escrita faria as pessoas esquecerem. A preocupação com ferramentas que pensam por nós tem mais de 2 mil anos.</li>
+  <li><b>Nicholas Carr, “Is Google Making Us Stupid?”</b> Ensaio na revista The Atlantic, 2008. Virou o livro <b>A geração superficial</b>.</li>
+  <li><b>Maryanne Wolf, O cérebro no mundo digital.</b> Uma neurocientista da leitura sobre o que se perde quando só lemos na tela.</li>
+  <li><b>Ted Chiang, “ChatGPT Is a Blurry JPEG of the Web”.</b> Ensaio na The New Yorker, 2023, sobre o que a IA faz e não faz.</li>
+  <li><b>Neil Postman, Divertindo-nos até morrer.</b> De 1985, sobre como o meio molda o pensamento.</li>
+  <li><b>Cal Newport, Minimalismo digital</b> e <b>Trabalho focado</b>. Práticos: como usar menos tela e concentrar mais.</li>
+  <li><b>Byung-Chul Han, Não-coisas</b> e <b>Sociedade do cansaço</b>. Curtos, sobre atenção e excesso de estímulo.</li>
+  <li><b>Jonathan Haidt, A geração ansiosa.</b> Sobre celular e saúde mental. Parte das conclusões é debatida por outros pesquisadores.</li>
+ </ol>
+ <div class="bt"><button class="btn primary">Fechar</button></div>`);
+ m.querySelector(".btn").onclick=()=>m.remove()}
 function ciencia(){const m=sheet(`<h2>Por que vale a pena largar o celular</h2>
  <p>O que a pesquisa mostra, do mais forte para o mais fraco. Para cada estudo vai o selo de evidência, como no resto do app.</p>
  <div class="cz-hrs"><div><b>365 h</b>1 h por dia, num ano</div><div><b>730 h</b>2 h por dia, num ano</div><div><b>1.095 h</b>3 h por dia, num ano</div></div>
@@ -1635,8 +1681,8 @@ function go(k){
  mark(k);window.scrollTo(0,0)}
 function more(){const m=document.createElement("div");m.className="cz-more";
  const nm=k=>{const b=q("#t-"+k);return b?b.textContent.trim():k};
- m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<button data-guia="1">Tempo de tela · passo a passo</button><button data-cien="1">A ciência do tempo de tela</button><a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
- m.onclick=e=>{if(e.target.closest("[data-guia]")){m.remove();return telaGuia()}if(e.target.closest("[data-cien]")){m.remove();return ciencia()}const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
+ m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<button data-guia="1">Tempo de tela · passo a passo</button><button data-cien="1">A ciência do tempo de tela</button><button data-anal="1">Analógico · convites e leituras</button><a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
+ m.onclick=e=>{if(e.target.closest("[data-guia]")){m.remove();return telaGuia()}if(e.target.closest("[data-cien]")){m.remove();return ciencia()}if(e.target.closest("[data-anal]")){m.remove();return analogico()}const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
  document.body.appendChild(m)}
 bar.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));
 /* volta para a tela Hoje com o plano atualizado depois de cada sessão */
