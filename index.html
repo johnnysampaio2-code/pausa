@@ -1411,6 +1411,13 @@ html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 7
 .cz-obr{display:inline-block;font:700 9px var(--f-mono);letter-spacing:.14em;background:var(--rust);color:#fff;border-radius:4px;padding:1px 6px;margin-left:6px;vertical-align:2px}
 .cz-min,.cz-r1 div.cz-min{font:11px var(--f-mono);color:#4f7a3a;margin-top:4px}.cz-r1 div.cz-yn{font:inherit;margin:7px 0 0}.cz-min.b{color:var(--rust)}
 .cz-cob{display:flex;gap:10px;align-items:center;background:var(--rust);color:#fff7ee;border-radius:10px;padding:10px 12px;margin:0 0 12px;font:700 12px var(--f-mono);line-height:1.35}
+.cz-blk{position:fixed;inset:0;z-index:9999;background:#120e0b;color:#f3e9da;display:flex;flex-direction:column;justify-content:center;padding:28px 24px;font-family:var(--f-mono)}
+.cz-blk h2{font:700 30px/1.15 var(--f-serif,Georgia);margin:0 0 10px;color:#f3e9da}.cz-blk .lt{letter-spacing:.2em;font-size:12px;color:#e07a4f;margin-bottom:14px}
+.cz-blk p{font-size:14px;line-height:1.5;color:#d9cbb6;margin:0 0 12px}.cz-blk ul{margin:0 0 16px;padding:0;list-style:none}.cz-blk li{font:700 17px var(--f-mono);padding:8px 0;border-bottom:1px solid #4a3d32}
+.cz-blk button{display:block;width:100%;margin:8px 0 0;padding:15px;border-radius:12px;border:0;font:700 15px var(--f-mono);cursor:pointer}
+.cz-blk .go{background:#c8834a;color:#1b140f}.cz-blk .sn{background:none;border:1px solid #6b5a4b;color:#d9cbb6}.cz-blk .no{background:none;color:#a8957f;text-decoration:underline;font-weight:400}
+.cz-blk textarea{width:100%;box-sizing:border-box;min-height:70px;border-radius:10px;border:1px solid #6b5a4b;background:#241c16;color:#f3e9da;padding:10px;font:14px var(--f-mono)}
+.cz-ont{background:#3a1d14;color:#ffd9c7;border-radius:10px;padding:9px 12px;margin:0 0 12px;font:700 12px var(--f-mono);line-height:1.35}
 .cz-cob b{font-size:18px}.cz-cob.ok{background:#4f7a3a}
 .cz-tm{position:fixed;inset:0;z-index:30;background:#2e2419 linear-gradient(180deg,#1d2026,#3a2c20);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 20px)}
 .cz-tm .pp{flex:1;background:var(--paper);color:var(--ink);border-radius:16px;margin:14px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
@@ -1521,7 +1528,7 @@ function render(){
  hj.innerHTML=`<div class="cz-paper">
   <div class="cz-h"><h2>${isHj?"Hoje, no plano":DL[sel.getDay()]+", no plano"}</h2><span>${feitos} DE ${marc.length} FEITOS</span></div>
   ${isHj?(falta.length?`<div class="cz-cob"><b>!</b><span>${hr>=20||hr<4?"O DIA ESTÁ ACABANDO. ":""}TAREFA OBRIGATÓRIA: FALTA ${falta.map(r=>r.n.toUpperCase()).join(" E ")}</span></div>`:`<div class="cz-cob ok"><b>✓</b><span>TAREFAS OBRIGATÓRIAS EM DIA</span></div>`):""}
-  <div class="cz-week">${wk}</div><div class="cz-perf"></div>
+  ${isHj?ontemTxt(now):""}<div class="cz-week">${wk}</div><div class="cz-perf"></div>
   ${rows.map((r,i)=>`<div class="cz-row${(r.obr||r.req)&&!isYk(r.k,dd[r.k])?" obr":""}"><span class="cz-th${r.k==="tela"?(r.tl?(r.tl.tot>r.meta?" no":" ok"):""):isYk(r.k,dd[r.k])?" ok":dd[r.k]==="n"?" no":""}">${svg(r.ic)}</span>
    <div class="cz-r1"><small>${[r.t,r.m].filter(Boolean).join(" · ").toUpperCase()}</small><div>${r.n}${r.obr||r.req?'<span class="cz-obr">OBRIGATÓRIA</span>':""}</div>${r.k==="tela"?(r.tl?`<div class="cz-min${r.tl.tot>r.meta?" b":""}">${fm(r.tl.tot)} no dia${r.tl.tot>r.meta?" · passou da meta":" · dentro da meta ✓"}${r.tl.apps&&r.tl.apps.length?" · mais usado: "+r.tl.apps[0][0]:""}</div>`:`<button class="cz-tag" data-tela="1" style="cursor:pointer;background:none">como limitar</button> <button class="cz-tag" data-cien="1" style="cursor:pointer;background:none">a ciência</button><div class="cz-fato">${FATOS[(sel.getDate()+sel.getMonth()*31)%FATOS.length]}</div>`):r.obr?(typeof dd[r.k]==="number"?`<div class="cz-min${dd[r.k]<MIN[r.k][0]?" b":""}">${dd[r.k]} min registrados${dd[r.k]>=MIN[r.k][1]?" · ideal ★":dd[r.k]>=MIN[r.k][0]?" · mínimo ✓":" · abaixo do mínimo"}</div>`:""):r.href?`<a class="cz-tag" href="${r.href}" target="_blank" rel="noopener">${r.tag}</a>`:`<span class="cz-tag">${r.tag}</span>`}${r.k==="tela"?"":r.obr?`<div class="cz-yn"><button class="y${dd[r.k]===MIN[r.k][0]?" on":""}" data-v="${r.k}:${MIN[r.k][0]}">✓ ${MIN[r.k][0]} min</button><button class="y${dd[r.k]===MIN[r.k][1]?" on":""}" data-v="${r.k}:${MIN[r.k][1]}">★ ${MIN[r.k][1]} min</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:r.go?`<div class="cz-yn"><button class="y${isY(dd[r.k])?" on":""}" data-y="${r.k}">✓ Feito</button><button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button></div>`:""}</div>
    ${r.href?`<a class="cz-go" href="${r.href}" target="_blank" rel="noopener" aria-label="Abrir Trajetória W1">↗</a>`:r.go?`<button class="cz-go${r.hot?" hot":""}" data-g="${i}" aria-label="Começar ${r.n}">${r.hot?"▶":"›"}</button>`:""}</div>`).join("")}
@@ -1532,6 +1539,7 @@ function render(){
  ${perf(done,now)}
  <p class="cz-note">Marque Feito ou Não fiz em cada item. Toque num dia da semana para ver ou marcar aquele dia.</p>
  <p class="cz-note"><b>Por que este treino hoje?</b> O app olha o que você fez nos últimos dias. Depois de um dia pesado vem um leve, e a maior parte da semana é leve (Seiler, 2010). A força do mesmo músculo espera cerca de 48 horas (Colégio Americano de Medicina do Esporte, 2009). A ordem dos dias é só para caber na sua agenda.</p>`;
+ if(isHj&&falta.length&&(hr>=8||hr<4))setTimeout(()=>bloqueio(falta,hr),300);
  hj.querySelectorAll(".cz-d").forEach(b=>b.onclick=()=>{const d=new Date(mon);d.setDate(mon.getDate()+ +b.dataset.d);sel=d;render()});
  const setm=(k,v)=>{const all=ls.get("pz-hj",{}),o=all[dk]||{};if(o[k]===v||(v==="y"&&isY(o[k]))){delete o[k];if(k==="treino")delete o.tid}else{o[k]=v;if(k==="treino"){const r=rows.find(x=>x.k==="treino");if(v==="y")o.tid=(isHj&&o.topen)||(r&&r.id)||o.tid;else delete o.tid}}all[dk]=o;ls.set("pz-hj",all);render()};
  hj.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>setm(b.dataset.y,"y"));hj.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>setm(b.dataset.n,"n"));
@@ -1545,6 +1553,25 @@ function render(){
 /* desempenho: últimos 7 ou 30 dias */
 /* tempo de tela */
 const fm=m=>m>=60?Math.floor(m/60)+"h"+(m%60?String(m%60).padStart(2,"0"):""):m+" min";
+/* cobrança: o que ficou para trás ontem e tela cheia que não deixa passar */
+function ontemTxt(now){const y=new Date(now);y.setDate(y.getDate()-1);const o=ls.get("pz-hj",{})[key(y)]||{};
+ const f=[["biblia","LEITURA BÍBLICA"],["oracao","ORAÇÃO"],["desc","DESCONECTAR ÀS 21H"]].filter(([k])=>!isYk(k,o[k])).map(x=>x[1]);
+ return f.length?`<div class="cz-ont">ONTEM FICOU PARA TRÁS: ${f.join(", ")}. HOJE NÃO.</div>`:""}
+function bloqueio(falta,hr){if(q(".cz-blk")||q(".cz-tm")||q(".cz-sh")||hj.hidden||[...document.querySelectorAll(".session")].some(x=>!x.hidden))return;const ad=ls.get("pz-adiar",0);if(Date.now()<ad)return;
+ const tem=falta.filter(r=>r.go);if(!tem.length)return;
+ const fim=new Date();if(fim.getHours()>=4)fim.setDate(fim.getDate()+1);fim.setHours(0,0,0,0);const mn=Math.max(0,Math.round((fim-Date.now())/6e4));
+ const m=document.createElement("div");m.className="cz-blk";
+ m.innerHTML=`<div class="lt">COBRANÇA DO DIA</div><h2>Você combinou isso com você mesmo.</h2>
+  <p>Ainda falta:</p><ul>${falta.map(r=>`<li>✕ ${r.n}${MIN[r.k]?` · mínimo ${MIN[r.k][0]} min`:""}</li>`).join("")}</ul>
+  <p>${hr<4?"O dia já acabou no relógio. Ainda dá para fazer o mínimo antes de dormir.":`Faltam ${Math.floor(mn/60)}h${String(mn%60).padStart(2,"0")} para a meia-noite.`}</p>
+  <button class="go">Fazer agora: ${tem[0].n}</button><button class="sn">Lembrar em 1 hora</button><button class="no">Não vou fazer hoje</button>`;
+ document.body.appendChild(m);
+ m.querySelector(".go").onclick=()=>{ls.set("pz-adiar",Date.now()+9e5);m.remove();tem[0].go()};
+ m.querySelector(".sn").onclick=()=>{ls.set("pz-adiar",Date.now()+36e5);m.remove()};
+ m.querySelector(".no").onclick=()=>{m.innerHTML=`<div class="lt">SEM DESCULPA GENÉRICA</div><h2>Por que não vai fazer?</h2><p>Escreva o motivo de verdade. Ele fica guardado no seu desempenho.</p><textarea id="czMot" placeholder="Hoje não vou fazer porque..."></textarea><button class="go" id="czOk" disabled style="opacity:.4">Confirmar que não vou fazer</button><button class="sn" id="czVolta">Voltar e fazer</button>`;
+  const t=m.querySelector("#czMot"),ok=m.querySelector("#czOk");t.oninput=()=>{const v=t.value.trim().length>=15;ok.disabled=!v;ok.style.opacity=v?1:.4};
+  m.querySelector("#czVolta").onclick=()=>{m.remove();tem[0].go()};
+  ok.onclick=()=>{const all=ls.get("pz-hj",{}),k=key(dnow()),o=all[k]||{};falta.forEach(r=>{if(!isYk(r.k,o[r.k]))o[r.k]="n"});o.motivo=t.value.trim();all[k]=o;ls.set("pz-hj",all);m.remove();render()}}}
 function sheet(html){const m=document.createElement("div");m.className="cz-sh";m.innerHTML=`<div>${html}</div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);return m}
 function telaForm(d){const all=ls.get("pz-tela",{}),k=key(d),o=all[k]||{tot:0,apps:[]},meta=ls.get("pz-tela-meta",180),ap=[0,1,2].map(i=>o.apps[i]||["",""]);
  const m=sheet(`<h2>Tempo de tela · ${d.getDate()}/${d.getMonth()+1}</h2><p>No iPhone: Ajustes › Tempo de Uso › Ver Toda a Atividade › Dia. Copie o total e os 3 apps do topo.</p>
