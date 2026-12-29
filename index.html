@@ -1466,10 +1466,36 @@ const svg=(p,vb="0 0 36 36")=>`<svg viewBox="${vb}" aria-hidden="true">${p}</svg
 const dnow=()=>{const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return d};
 let sel=dnow(),per=7;const isY=v=>v===true||v===1||v==="y";
 const MIN={biblia:[20,60],oracao:[10,30]},isYk=(k,v)=>typeof v==="number"?v>=(MIN[k]?MIN[k][0]:1):isY(v);
+/* treino do dia pela sequência: olha o que foi feito e nunca põe dois dias pesados seguidos */
+const HARD=["longao","tiros","forcaA","forcaB","bike"],WK=["longao","tiros","forcaA","forcaB","mobi","leve","bike","hiit"];
+const SEED={"2026-12-26":"longao","2026-12-27":"forcaA","2026-12-28":"mobi"};
+const TNAME={longao:"longão",tiros:"tiros",forcaA:"força",forcaB:"força",bike:"bike forte",mobi:"mobilidade",leve:"corrida leve",hiit:"HIIT"};
+function feito(k){const o=ls.get("pz-hj",{})[k]||{};if(o.tid)return o.tid;if(SEED[k]&&o.treino!=="n")return SEED[k];return null}
+function seq(d){const hoje=dnow(),hist={},ks=x=>key(x);
+ const start=new Date(d);start.setDate(d.getDate()-((d.getDay()+6)%7)-3);
+ const pk=x=>{const t=new Date(x);t.setHours(0,0,0,0);return t};
+ let id=null,why="";
+ for(let c=new Date(start);pk(c)<=pk(d);c.setDate(c.getDate()+1)){const k=ks(c);
+  if(pk(c)<pk(hoje)){hist[k]=feito(k);continue}
+  const y=new Date(c);y.setDate(c.getDate()-1);const y2=new Date(c);y2.setDate(c.getDate()-2);
+  const hy=hist[ks(y)],hy2=hist[ks(y2)],dw=c.getDay();
+  const mon=new Date(c);mon.setDate(c.getDate()-((dw+6)%7));const semana=[];for(let t=new Date(mon);pk(t)<pk(c);t.setDate(t.getDate()+1))semana.push(hist[ks(t)]);
+  const fez=i=>semana.includes(i)||(i.startsWith("forca")&&false);
+  if(hy&&HARD.includes(hy)){
+   if(!fez("mobi")&&(hy==="longao"||(hy2&&HARD.includes(hy2)))){id="mobi";why="ontem foi dia de "+TNAME[hy]+": dia de soltar o corpo"}
+   else{id="leve";why="ontem foi dia de "+TNAME[hy]+": hoje só leve"}}
+  else if(dw===0&&!fez("longao")){id="longao";why="domingo é dia de longão"}
+  else if(dw===6){id=!fez("mobi")?"mobi":"leve";why="amanhã é o longão: hoje nada pesado"}
+  else if(dw===5){id="leve";why="sexta é dia leve"}
+  else{const f=["forcaA","tiros","forcaB"].find(i=>!fez(i));
+   if(f){id=f;why=hy?"ontem foi dia de "+TNAME[hy]+": hoje dá para puxar":"corpo descansado: hoje dá para puxar"}
+   else{id="leve";why="os treinos fortes da semana já foram"}}
+  hist[k]=id}
+ return{id,why}}
 function plan(d){const dow=d.getDay(),rows=[];
  rows.push({k:"desp",t:dow===5?"07:30":"06:15",n:"Despertar",m:"8 min",tag:"luz · água · ponto fixo",ic:IC.sun,go:()=>openTraining("despertar")});
- const id=PRI.find(i=>typeof R!=="undefined"&&R[i]&&R[i].dows.includes(dow));
- if(id){const t=R[id];rows.push({k:"treino",t:dow===5?"07:45":"06:30",n:t.name,m:t.dur.replace("≈ ",""),tag:t.kind==="run"?(id==="longao"?"leve do começo ao fim":"ou relâmpago 15 min"):"ou relâmpago 15 min",
+ const pt=new Date(d);pt.setHours(0,0,0,0);const ph=dnow();ph.setHours(0,0,0,0);const S0=pt<ph?{id:feito(key(d)),why:"o que você fez"}:seq(d);const id=typeof R!=="undefined"&&R[S0.id]?S0.id:null;
+ if(id){const t=R[id];rows.push({k:"treino",id,t:dow===5?"07:45":"06:30",n:t.name,m:t.dur.replace("≈ ",""),tag:S0.why,
   ic:id==="mobi"?IC.mobi:t.kind==="run"?IC.run:IC.lift,hot:1,go:()=>openTraining(id)})}
  else rows.push({k:"treino",t:"",n:"Descanso",m:"",tag:"caminhada leve se quiser",ic:IC.rest});
  if(WORK[dow])rows.push({k:"w1",t:WORK[dow][0]+" → "+WORK[dow][1],n:"Trabalho · W1",m:"",tag:"abrir Trajetória ↗",href:W1,ic:IC.bag});
@@ -1500,9 +1526,10 @@ function render(){
  <div class="cz-chips">${[["suspiro",'<path d="M5 22c4-7 9-7 14 0s9 7 14 0"/><path d="M5 14c4-7 9-7 14 0s9 7 14 0" opacity=".5"/>'],["lenta",'<path d="M8 31V18M15 31V10M22 31V14M29 31V22"/>'],["ancora",'<path d="M19 6v26M12 12h14M6 22c2 7 7 10 13 10s11-3 13-10"/><circle cx="19" cy="6" r="2.5"/>']]
   .filter(([id])=>typeof T!=="undefined"&&T[id]).map(([id,p])=>`<button class="cz-chip" data-p="${id}">${svg(p,"0 0 38 38")}<small>${(T[id].dur||"").toUpperCase()}</small><p>${T[id].name}</p></button>`).join("")}</div>
  ${perf(done,now)}
- <p class="cz-note">Marque Feito ou Não fiz em cada item. Toque num dia da semana para ver ou marcar aquele dia.</p>`;
+ <p class="cz-note">Marque Feito ou Não fiz em cada item. Toque num dia da semana para ver ou marcar aquele dia.</p>
+ <p class="cz-note"><b>Por que este treino hoje?</b> O app olha o que você fez nos últimos dias. Depois de um dia pesado vem um leve, e a maior parte da semana é leve (Seiler, 2010). A força do mesmo músculo espera cerca de 48 horas (Colégio Americano de Medicina do Esporte, 2009). A ordem dos dias é só para caber na sua agenda.</p>`;
  hj.querySelectorAll(".cz-d").forEach(b=>b.onclick=()=>{const d=new Date(mon);d.setDate(mon.getDate()+ +b.dataset.d);sel=d;render()});
- const setm=(k,v)=>{const all=ls.get("pz-hj",{}),o=all[dk]||{};if(o[k]===v||(v==="y"&&isY(o[k])))delete o[k];else o[k]=v;all[dk]=o;ls.set("pz-hj",all);render()};
+ const setm=(k,v)=>{const all=ls.get("pz-hj",{}),o=all[dk]||{};if(o[k]===v||(v==="y"&&isY(o[k]))){delete o[k];if(k==="treino")delete o.tid}else{o[k]=v;if(k==="treino"){const r=rows.find(x=>x.k==="treino");if(v==="y")o.tid=(isHj&&o.topen)||(r&&r.id)||o.tid;else delete o.tid}}all[dk]=o;ls.set("pz-hj",all);render()};
  hj.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>setm(b.dataset.y,"y"));hj.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>setm(b.dataset.n,"n"));
  hj.querySelectorAll("[data-tela]").forEach(b=>b.onclick=()=>telaGuia());hj.querySelectorAll("[data-cien]").forEach(b=>b.onclick=()=>ciencia());
  hj.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.v.split(":");setm(k,+v)});
@@ -1614,6 +1641,8 @@ function more(){const m=document.createElement("div");m.className="cz-more";
 bar.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));
 /* volta para a tela Hoje com o plano atualizado depois de cada sessão */
 const sc=q("#sClose");if(sc)sc.addEventListener("click",()=>{if(cur==="hoje")setTimeout(render,0)});
+/* guarda qual treino foi aberto hoje, para a sequência saber o que você fez */
+if(typeof openTraining==="function"){const _oT=openTraining;window.openTraining=function(id,...a){try{if(WK.includes(id)){const all=ls.get("pz-hj",{}),k=key(dnow()),x=all[k]||{};x.topen=id;all[k]=x;ls.set("pz-hj",all)}}catch(e){}return _oT.call(this,id,...a)}}
 go("hoje");
 })();
 </script>
