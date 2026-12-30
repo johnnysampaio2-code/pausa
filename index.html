@@ -1566,12 +1566,13 @@ function bloqueio(falta,hr){if(q(".cz-blk")||q(".cz-tm")||q(".cz-sh")||hj.hidden
  m.innerHTML=`<div class="lt">COBRANÇA DO DIA · O APP FICA TRAVADO ATÉ VOCÊ FAZER</div><h2>Não existe “hoje não”.</h2>
   <p>Ainda falta:</p><ul>${falta.map(r=>`<li>✕ ${r.n}${MIN[r.k]?` · mínimo ${MIN[r.k][0]} min no cronômetro`:""}</li>`).join("")}</ul>
   <p>${hr<4?"O relógio já virou. Faça o mínimo antes de dormir.":`Faltam ${Math.floor(mn/60)}h${String(mn%60).padStart(2,"0")} para a meia-noite.`}</p>
-  ${tem.map((r,i)=>`<button class="${i?"sn":"go"}" data-i="${i}">${r.k==="desc"?"Já desconectei tudo":"Fazer agora: "+r.n}</button>`).join("")}
+  ${tem.map((r,i)=>`<button class="${i?"sn":"go"}" data-i="${i}">${r.k==="desc"?"Já desconectei tudo":"Fazer agora: "+r.n}</button>`).join("")}${falta.some(r=>r.k==="biblia")?'<button class="sn" data-bib="1">Já li a Bíblia hoje, fora do app</button>':""}
   ${podeAdiar?`<button class="no" id="czAd">Adiar 30 min (resta ${2-usados} hoje)</button>`:`<p style="font-size:12px;margin-top:14px;color:#a8957f">Sem adiamentos: ${hr>=22||hr<4?"depois das 22h não dá mais para adiar":"você já adiou 2 vezes hoje"}.</p>`}`;
  document.body.appendChild(m);
  m.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const r=tem[+b.dataset.i];
   if(r.k==="desc"){const all=ls.get("pz-hj",{}),o=all[dk]||{};o.desc="y";all[dk]=o;ls.set("pz-hj",all);m.remove();render();return}
   m.remove();r.go()});
+ const bb=m.querySelector("[data-bib]");if(bb)bb.onclick=()=>{const all=ls.get("pz-hj",{}),o=all[dk]||{};o.biblia="y";all[dk]=o;ls.set("pz-hj",all);m.remove();render()};
  const a=m.querySelector("#czAd");if(a)a.onclick=()=>{ad2[dk]=usados+1;ls.set("pz-adiou",ad2);ls.set("pz-adiar",Date.now()+18e5);m.remove()}}
 /* volta a cobrar quando o app volta para a frente */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cur==="hoje"&&!hj.hidden)render()});
