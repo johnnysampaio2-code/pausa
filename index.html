@@ -1551,6 +1551,7 @@ function render(){
  hj.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>outro(dk));hj.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>setm(b.dataset.n,"n"));
  hj.querySelectorAll("[data-tela]").forEach(b=>b.onclick=()=>telaGuia());hj.querySelectorAll("[data-cien]").forEach(b=>b.onclick=()=>ciencia());
  hj.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.v.split(":");setm(k,+v)});
+ hj.querySelectorAll("[data-prem]").forEach(b=>b.onclick=()=>premios());
  hj.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{per=+b.dataset.per;render()});
  hj.querySelectorAll("[data-g]").forEach(b=>b.onclick=()=>rows[+b.dataset.g].go());
  hj.querySelectorAll("[data-p]").forEach(b=>b.onclick=()=>{const c=q("#c-"+b.dataset.p);c?c.click():openSetup(b.dataset.p)});
@@ -1703,6 +1704,26 @@ function timer(k,n){const[mn,id]=MIN[k],t0=Date.now(),el=document.createElement(
   if(m>=mn&&!b1){b1=1;try{typeof cue==="function"&&cue(2)}catch(e){}}if(m>=id&&!b2){b2=1;try{typeof cue==="function"&&cue(2)}catch(e){}}},500);
  const end=save=>{clearInterval(tk);try{wl&&wl.release()}catch(e){}el.remove();if(save){const m=Math.round((Date.now()-t0)/60000);if(m>0){const all=ls.get("pz-hj",{}),dk=key(dnow()),o=all[dk]||{};o[k]=(typeof o[k]==="number"?o[k]:0)+m;all[dk]=o;ls.set("pz-hj",all)}}render()};
  el.querySelector(".btn:not(.primary)").onclick=()=>end(false);el.querySelector(".btn.primary").onclick=()=>end(true)}
+/* nota da semana (segunda a domingo), meta e prêmios */
+const META=80,PITENS=["biblia","oracao","desc","desp","treino","desl"];
+function semPct(done,mon,ate){let c=0,y=0;for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);if(d>ate)break;const o=done[key(d)]||{};
+ PITENS.forEach(k=>{if(k==="treino"&&!PRI.some(j=>typeof R!=="undefined"&&R[j]&&R[j].dows.includes(d.getDay()))&&!o.treino)return;c++;if(isYk(k,o[k]))y++})}return c?Math.round(100*y/c):0}
+function placar(done,now){const mon=new Date(now);mon.setHours(0,0,0,0);mon.setDate(mon.getDate()-((mon.getDay()+6)%7));
+ const atual=semPct(done,mon,now);let seg=0;for(let w=1;w<60;w++){const m=new Date(mon);m.setDate(mon.getDate()-7*w);const fim=new Date(m);fim.setDate(m.getDate()+6);
+  const tem=Object.keys(done).some(k=>{const[a,b,c]=k.split("-").map(Number),d=new Date(a,b-1,c);return d>=m&&d<=fim});if(!tem)break;if(semPct(done,m,fim)>=META)seg++;else break}
+ const pr=ls.get("pz-premios",[{s:1,t:""},{s:4,t:""},{s:12,t:""}]),prox=pr.find(x=>x.s>seg),ganhos=pr.filter(x=>x.s<=seg&&x.t);
+ return`<div class="cz-it cz-plc"><div>Nota da semana<span>meta ${META}%</span></div>
+  <div class="cz-big" style="margin:4px 0"><b style="color:${atual>=META?"#4f7a3a":"#a2432c"}">${atual}</b><span>DE 100 NESTA SEMANA · ${seg} SEMANA${seg===1?"":"S"} SEGUIDA${seg===1?"":"S"} NA META</span></div>
+  <div class="cz-bar"><i style="width:${atual}%;background:${atual>=META?"#4f7a3a":"#c8834a"}"></i></div>
+  ${ganhos.length?`<div class="cz-alt">PRÊMIO LIBERADO: ${ganhos.map(x=>x.t.replace(/[<>&]/g,"")).join(" · ")}</div>`:""}
+  <div class="cz-min">${prox?(prox.t?`Próximo prêmio: <b>${prox.t.replace(/[<>&]/g,"")}</b>, com ${prox.s} semana${prox.s>1?"s":""} seguida${prox.s>1?"s":""} na meta. Faltam ${prox.s-seg}.`:`Defina o prêmio de ${prox.s} semana${prox.s>1?"s":""} seguida${prox.s>1?"s":""}.`):"Todos os prêmios conquistados."}</div>
+  <button class="cz-tag" data-prem="1" style="cursor:pointer;background:none;margin-top:6px">definir prêmios</button></div>`}
+function premios(){const pr=ls.get("pz-premios",[{s:1,t:""},{s:4,t:""},{s:12,t:""}]);
+ const m=sheet(`<h2>Seus prêmios</h2><p>Escolha um prêmio para cada marca de semanas seguidas com nota ${META} ou mais. A nota é a parte do plano que você cumpriu na semana, de segunda a domingo.</p>
+  ${pr.map((x,i)=>`<label>${x.s} SEMANA${x.s>1?"S":""} SEGUIDA${x.s>1?"S":""}</label><input data-pi="${i}" maxlength="80" value="${(x.t||"").replace(/"/g,"&quot;")}" placeholder="${["ex.: um café especial","ex.: um tênis novo","ex.: um passeio de fim de semana"][i]||""}" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #b9a98f;font:14px var(--f-mono);margin-bottom:10px">`).join("")}
+  <p style="font-size:12px">Funciona melhor um prêmio que você só recebe se bater a meta, e que não compre antes por conta própria.</p>
+  <div class="bt"><button class="btn primary">Salvar</button></div>`);
+ m.querySelector(".btn.primary").onclick=()=>{m.querySelectorAll("[data-pi]").forEach(i=>pr[+i.dataset.pi].t=i.value.trim());ls.set("pz-premios",pr);m.remove();render()}}
 function histTreino(done,days){const NM=i=>typeof R!=="undefined"&&R[i]?R[i].name:i==="outro"?"outra atividade":"";
  const li=[...days].reverse().map(d=>{const o=done[key(d)]||{},v=o.treino;let t,c;
   if(v==="o"){t="No lugar: "+String(o.alt||"outra atividade").replace(/[<>&]/g,"");c="o"}else if(isY(v)){t="Feito: "+(NM(o.tid)||"treino");c="y"}else if(v==="n"){t="Não fiz";c="n"}else return"";
@@ -1716,7 +1737,7 @@ function perf(done,now){const IT=[["biblia","Leitura bíblica"],["oracao","Oraç
   const pc=c?Math.round(100*y/c):0;return`<div class="cz-it"><div>${n}<span>${y} de ${c} · ${pc}%</span></div>${MIN[k]?`<div class="cz-min">${mins} min no período · ideal em ${idl} dia${idl===1?"":"s"}</div>`:""}<div class="cz-bar"><i style="width:${pc}%"></i></div><div class="cz-dots${per===7?" w":""}">${dots}</div></div>`}).join("");
  let st=0;for(let i=0;i<400;i++){const d=new Date(now);d.setDate(now.getDate()-i);const o=done[key(d)]||{};if(Object.entries(o).some(([k,v])=>isYk(k,v)))st++;else if(i>0)break}
  return`<div class="cz-paper cz-perf2"><div class="cz-h"><h2>Meu desempenho</h2><div class="cz-seg"><button data-per="7" class="${per===7?"on":""}">7 DIAS</button><button data-per="30" class="${per===30?"on":""}">30 DIAS</button></div></div>
-  <div class="cz-big"><b>${tot?Math.round(100*ok/tot):0}%</b><span>DO PLANO CUMPRIDO · ${st} DIA${st===1?"":"S"} SEGUIDO${st===1?"":"S"}</span></div>
+  ${placar(done,now)}<div class="cz-big"><b>${tot?Math.round(100*ok/tot):0}%</b><span>DO PLANO CUMPRIDO · ${st} DIA${st===1?"":"S"} SEGUIDO${st===1?"":"S"}</span></div>
   ${rows}${histTreino(done,days)}${telaPerf(days)}<div class="cz-leg"><span><i style="background:#4f7a3a"></i>feito</span><span><i style="background:#c8834a"></i>fiz outra coisa</span><span><i style="background:#a2432c"></i>não fiz</span><span><i style="background:#e7dcc9;border:1px solid #d3c5ad"></i>sem marcar</span></div></div>`}
 /* cabeçalho da tela Hoje */
 const top=document.createElement("div");top.className="cz-top";
