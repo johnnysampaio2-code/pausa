@@ -1397,7 +1397,12 @@ html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 7
 .cz-chip small{font:10px var(--f-mono);color:#7a6a58}.cz-chip p{margin:2px 0 0;font-family:var(--f-display);font-size:15px;line-height:1.15}
 .cz-th.no::after{content:"✕";position:absolute;inset:0;display:grid;place-items:center;background:rgba(162,67,44,.85);color:var(--paper);border-radius:7px;font-size:20px}
 .cz-yn{display:flex;gap:6px;margin-top:7px}.cz-yn{flex-wrap:wrap}.cz-yn button{white-space:nowrap;font:700 11px var(--f-mono);letter-spacing:.04em;border:1px solid #b9a98f;background:none;color:#5f5244;border-radius:999px;padding:4px 10px;cursor:pointer}
-.cz-yn button.y.on{background:#4f7a3a;border-color:#4f7a3a;color:#fff}.cz-yn button.n.on{background:#a2432c;border-color:#a2432c;color:#fff}
+.cz-yn button.y.on{background:#4f7a3a;border-color:#4f7a3a;color:#fff}.cz-yn button.o.on{background:#c8834a;border-color:#c8834a;color:#1b140f}
+.cz-hl{display:grid;grid-template-columns:78px 1fr;gap:8px;padding:6px 0;border-top:1px dashed #d3c5ad;font:12px var(--f-mono)}.cz-hl b{font-weight:700}.cz-hl.y span{color:#4f7a3a}.cz-hl.o span{color:#8a5a2e}.cz-hl.n span{color:#a2432c}
+.cz-dots i.o{background:#c8834a!important}
+.cz-alt{font:12px var(--f-mono);color:#8a5a2e;margin-top:4px}
+.cz-ck{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 12px}.cz-ck button{border:1px solid #b9a98f;background:none;border-radius:999px;padding:8px 14px;font:700 13px var(--f-mono);color:inherit;cursor:pointer}.cz-ck button.on{background:#4f7a3a;color:#fff;border-color:#4f7a3a}
+.cz-yn button.n.on{background:#a2432c;border-color:#a2432c;color:#fff}
 .cz-perf2{margin-top:26px}.cz-perf2 .cz-h{margin-bottom:10px}
 .cz-seg{display:flex;gap:4px;background:var(--paper2);border-radius:999px;padding:3px}.cz-seg button{border:0;background:none;font:700 11px var(--f-mono);padding:4px 10px;border-radius:999px;color:#6d5f50;cursor:pointer}.cz-seg button.on{background:var(--ink);color:var(--paper)}
 .cz-big{display:flex;align-items:baseline;gap:10px;margin:2px 0 6px}.cz-big b{font-family:var(--f-display);font-size:44px;line-height:1;color:var(--rust)}.cz-big span{font:12px var(--f-mono);color:#6d5f50;letter-spacing:.06em}
@@ -1475,7 +1480,7 @@ const IC={sun:'<path d="M18 4v4M6 18H2M34 18h-4M8 8l3 3M28 8l-3 3M3 28h30"/><cir
 const svg=(p,vb="0 0 36 36")=>`<svg viewBox="${vb}" aria-hidden="true">${p}</svg>`;
 const dnow=()=>{const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return d};
 let sel=dnow(),per=7;const isY=v=>v===true||v===1||v==="y";
-const MIN={biblia:[20,60],oracao:[10,30]},isYk=(k,v)=>typeof v==="number"?v>=(MIN[k]?MIN[k][0]:1):isY(v);
+const MIN={biblia:[20,60],oracao:[10,30]},isYk=(k,v)=>typeof v==="number"?v>=(MIN[k]?MIN[k][0]:1):isY(v)||(k==="treino"&&v==="o");
 /* treino do dia pela sequência: olha o que foi feito e nunca põe dois dias pesados seguidos */
 const HARD=["longao","tiros","forcaA","forcaB","bike"],WK=["longao","tiros","forcaA","forcaB","mobi","leve","bike","hiit"];
 const SEED={"2026-12-26":"longao","2026-12-27":"forcaA","2026-12-28":"mobi"};
@@ -1530,7 +1535,7 @@ function render(){
   ${isHj?(falta.length?`<div class="cz-cob"><b>!</b><span>${hr>=20||hr<4?"O DIA ESTÁ ACABANDO. ":""}TAREFA OBRIGATÓRIA: FALTA ${falta.map(r=>r.n.toUpperCase()).join(" E ")}</span></div>`:`<div class="cz-cob ok"><b>✓</b><span>TAREFAS OBRIGATÓRIAS EM DIA</span></div>`):""}
   ${isHj?ontemTxt(now):""}<div class="cz-week">${wk}</div><div class="cz-perf"></div>
   ${rows.map((r,i)=>`<div class="cz-row${(r.obr||r.req)&&!isYk(r.k,dd[r.k])?" obr":""}"><span class="cz-th${r.k==="tela"?(r.tl?(r.tl.tot>r.meta?" no":" ok"):""):isYk(r.k,dd[r.k])?" ok":dd[r.k]==="n"?" no":""}">${svg(r.ic)}</span>
-   <div class="cz-r1"><small>${[r.t,r.m].filter(Boolean).join(" · ").toUpperCase()}</small><div>${r.n}${r.obr||r.req?'<span class="cz-obr">OBRIGATÓRIA</span>':""}</div>${r.k==="tela"?(r.tl?`<div class="cz-min${r.tl.tot>r.meta?" b":""}">${fm(r.tl.tot)} no dia${r.tl.tot>r.meta?" · passou da meta":" · dentro da meta ✓"}${r.tl.apps&&r.tl.apps.length?" · mais usado: "+r.tl.apps[0][0]:""}</div>`:`<button class="cz-tag" data-tela="1" style="cursor:pointer;background:none">como limitar</button> <button class="cz-tag" data-cien="1" style="cursor:pointer;background:none">a ciência</button><div class="cz-fato">${FATOS[(sel.getDate()+sel.getMonth()*31)%FATOS.length]}</div>`):r.obr?(typeof dd[r.k]==="number"?`<div class="cz-min${dd[r.k]<MIN[r.k][0]?" b":""}">${dd[r.k]} min registrados${dd[r.k]>=MIN[r.k][1]?" · ideal ★":dd[r.k]>=MIN[r.k][0]?" · mínimo ✓":" · abaixo do mínimo"}</div>`:""):r.href?`<a class="cz-tag" href="${r.href}" target="_blank" rel="noopener">${r.tag}</a>`:`<span class="cz-tag">${r.tag}</span>`}${r.k==="tela"?"":r.obr?`<div class="cz-yn"><button class="y${dd[r.k]===MIN[r.k][0]?" on":""}" data-v="${r.k}:${MIN[r.k][0]}">✓ ${MIN[r.k][0]} min</button><button class="y${dd[r.k]===MIN[r.k][1]?" on":""}" data-v="${r.k}:${MIN[r.k][1]}">★ ${MIN[r.k][1]} min</button></div>`:r.go?`<div class="cz-yn"><button class="y${isY(dd[r.k])?" on":""}" data-y="${r.k}">✓ Feito</button>${r.req?"":`<button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button>`}</div>`:""}</div>
+   <div class="cz-r1"><small>${[r.t,r.m].filter(Boolean).join(" · ").toUpperCase()}</small><div>${r.n}${r.obr||r.req?'<span class="cz-obr">OBRIGATÓRIA</span>':""}</div>${r.k==="treino"&&dd.treino==="o"&&dd.alt?`<div class="cz-alt">No lugar, fiz: ${String(dd.alt).replace(/[<>&]/g,"")}</div>`:""}${r.k==="tela"?(r.tl?`<div class="cz-min${r.tl.tot>r.meta?" b":""}">${fm(r.tl.tot)} no dia${r.tl.tot>r.meta?" · passou da meta":" · dentro da meta ✓"}${r.tl.apps&&r.tl.apps.length?" · mais usado: "+r.tl.apps[0][0]:""}</div>`:`<button class="cz-tag" data-tela="1" style="cursor:pointer;background:none">como limitar</button> <button class="cz-tag" data-cien="1" style="cursor:pointer;background:none">a ciência</button><div class="cz-fato">${FATOS[(sel.getDate()+sel.getMonth()*31)%FATOS.length]}</div>`):r.obr?(typeof dd[r.k]==="number"?`<div class="cz-min${dd[r.k]<MIN[r.k][0]?" b":""}">${dd[r.k]} min registrados${dd[r.k]>=MIN[r.k][1]?" · ideal ★":dd[r.k]>=MIN[r.k][0]?" · mínimo ✓":" · abaixo do mínimo"}</div>`:""):r.href?`<a class="cz-tag" href="${r.href}" target="_blank" rel="noopener">${r.tag}</a>`:`<span class="cz-tag">${r.tag}</span>`}${r.k==="tela"?"":r.obr?`<div class="cz-yn"><button class="y${dd[r.k]===MIN[r.k][0]?" on":""}" data-v="${r.k}:${MIN[r.k][0]}">✓ ${MIN[r.k][0]} min</button><button class="y${dd[r.k]===MIN[r.k][1]?" on":""}" data-v="${r.k}:${MIN[r.k][1]}">★ ${MIN[r.k][1]} min</button></div>`:r.go?`<div class="cz-yn"><button class="y${isY(dd[r.k])?" on":""}" data-y="${r.k}">✓ Feito</button>${r.k==="treino"&&r.id?`<button class="o${dd.treino==="o"?" on":""}" data-o="1">↺ Fiz outra coisa</button>`:""}${r.req?"":`<button class="n${dd[r.k]==="n"?" on":""}" data-n="${r.k}">✕ Não fiz</button>`}</div>`:""}</div>
    ${r.href?`<a class="cz-go" href="${r.href}" target="_blank" rel="noopener" aria-label="Abrir Trajetória W1">↗</a>`:r.go?`<button class="cz-go${r.hot?" hot":""}" data-g="${i}" aria-label="Começar ${r.n}">${r.hot?"▶":"›"}</button>`:""}</div>`).join("")}
  </div>
  <div class="cz-sec"><span>PAUSAS RÁPIDAS</span><button data-t="pausas">ver todas</button></div>
@@ -1542,7 +1547,8 @@ function render(){
  if(isHj&&falta.length&&(hr>=8||hr<4))setTimeout(()=>bloqueio(falta,hr),300);
  hj.querySelectorAll(".cz-d").forEach(b=>b.onclick=()=>{const d=new Date(mon);d.setDate(mon.getDate()+ +b.dataset.d);sel=d;render()});
  const setm=(k,v)=>{const all=ls.get("pz-hj",{}),o=all[dk]||{};if(o[k]===v||(v==="y"&&isY(o[k]))){delete o[k];if(k==="treino")delete o.tid}else{o[k]=v;if(k==="treino"){const r=rows.find(x=>x.k==="treino");if(v==="y")o.tid=(isHj&&o.topen)||(r&&r.id)||o.tid;else delete o.tid}}all[dk]=o;ls.set("pz-hj",all);render()};
- hj.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>setm(b.dataset.y,"y"));hj.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>setm(b.dataset.n,"n"));
+ hj.querySelectorAll("[data-y]").forEach(b=>b.onclick=()=>setm(b.dataset.y,"y"));
+ hj.querySelectorAll("[data-o]").forEach(b=>b.onclick=()=>outro(dk));hj.querySelectorAll("[data-n]").forEach(b=>b.onclick=()=>setm(b.dataset.n,"n"));
  hj.querySelectorAll("[data-tela]").forEach(b=>b.onclick=()=>telaGuia());hj.querySelectorAll("[data-cien]").forEach(b=>b.onclick=()=>ciencia());
  hj.querySelectorAll("[data-v]").forEach(b=>b.onclick=()=>{const [k,v]=b.dataset.v.split(":");setm(k,+v)});
  hj.querySelectorAll("[data-per]").forEach(b=>b.onclick=()=>{per=+b.dataset.per;render()});
@@ -1576,6 +1582,17 @@ function bloqueio(falta,hr){if(q(".cz-blk")||q(".cz-tm")||q(".cz-sh")||hj.hidden
  const a=m.querySelector("#czAd");if(a)a.onclick=()=>{ad2[dk]=usados+1;ls.set("pz-adiou",ad2);ls.set("pz-adiar",Date.now()+18e5);m.remove()}}
 /* volta a cobrar quando o app volta para a frente */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cur==="hoje"&&!hj.hidden)render()});
+/* não fez o treino do plano, mas se mexeu: anota o que fez no lugar */
+function outro(dk){const OP=["Caminhada","Corrida leve","Bike ou MTB","Natação ou água","Mobilidade","Força em casa","Alongamento"];
+ const all0=ls.get("pz-hj",{}),o0=all0[dk]||{};
+ const m=sheet(`<h2>O que você fez no lugar?</h2><p>Marque o que fez. Conta no seu desempenho como dia em que você se mexeu.</p>
+  <div class="cz-ck">${OP.map(x=>`<button data-x="${x}">${x}</button>`).join("")}</div>
+  <label>DETALHE (opcional)</label><input id="czAlt" maxlength="120" placeholder="ex.: andei 2 km, entrei na água fria" style="width:100%;box-sizing:border-box;padding:10px;border-radius:10px;border:1px solid #b9a98f;font:14px var(--f-mono)">
+  <div class="bt">${o0.treino==="o"?'<button class="lk" data-tira="1">Desmarcar</button>':""}<button class="btn primary">Salvar</button></div>`);
+ const sel=new Set();m.querySelectorAll("[data-x]").forEach(b=>b.onclick=()=>{b.classList.toggle("on");sel.has(b.dataset.x)?sel.delete(b.dataset.x):sel.add(b.dataset.x)});
+ const tr=m.querySelector("[data-tira]");if(tr)tr.onclick=()=>{const all=ls.get("pz-hj",{}),o=all[dk]||{};delete o.treino;delete o.alt;delete o.tid;all[dk]=o;ls.set("pz-hj",all);m.remove();render()};
+ m.querySelector(".btn.primary").onclick=()=>{const det=m.querySelector("#czAlt").value.trim(),txt=[[...sel].join(", "),det].filter(Boolean).join(" · ");if(!txt){m.querySelector("#czAlt").focus();return}
+  const all=ls.get("pz-hj",{}),o=all[dk]||{};o.treino="o";o.alt=txt.slice(0,160);o.tid=sel.has("Corrida leve")?"leve":sel.has("Mobilidade")&&sel.size===1?"mobi":"outro";all[dk]=o;ls.set("pz-hj",all);m.remove();render()}}
 function sheet(html){const m=document.createElement("div");m.className="cz-sh";m.innerHTML=`<div>${html}</div>`;m.onclick=e=>{if(e.target===m)m.remove()};document.body.appendChild(m);return m}
 function telaForm(d){const all=ls.get("pz-tela",{}),k=key(d),o=all[k]||{tot:0,apps:[]},meta=ls.get("pz-tela-meta",180),ap=[0,1,2].map(i=>o.apps[i]||["",""]);
  const m=sheet(`<h2>Tempo de tela · ${d.getDate()}/${d.getMonth()+1}</h2><p>No iPhone: Ajustes › Tempo de Uso › Ver Toda a Atividade › Dia. Copie o total e os 3 apps do topo.</p>
@@ -1686,16 +1703,21 @@ function timer(k,n){const[mn,id]=MIN[k],t0=Date.now(),el=document.createElement(
   if(m>=mn&&!b1){b1=1;try{typeof cue==="function"&&cue(2)}catch(e){}}if(m>=id&&!b2){b2=1;try{typeof cue==="function"&&cue(2)}catch(e){}}},500);
  const end=save=>{clearInterval(tk);try{wl&&wl.release()}catch(e){}el.remove();if(save){const m=Math.round((Date.now()-t0)/60000);if(m>0){const all=ls.get("pz-hj",{}),dk=key(dnow()),o=all[dk]||{};o[k]=(typeof o[k]==="number"?o[k]:0)+m;all[dk]=o;ls.set("pz-hj",all)}}render()};
  el.querySelector(".btn:not(.primary)").onclick=()=>end(false);el.querySelector(".btn.primary").onclick=()=>end(true)}
+function histTreino(done,days){const NM=i=>typeof R!=="undefined"&&R[i]?R[i].name:i==="outro"?"outra atividade":"";
+ const li=[...days].reverse().map(d=>{const o=done[key(d)]||{},v=o.treino;let t,c;
+  if(v==="o"){t="No lugar: "+String(o.alt||"outra atividade").replace(/[<>&]/g,"");c="o"}else if(isY(v)){t="Feito: "+(NM(o.tid)||"treino");c="y"}else if(v==="n"){t="Não fiz";c="n"}else return"";
+  return`<div class="cz-hl ${c}"><b>${DN[d.getDay()]} ${d.getDate()}/${d.getMonth()+1}</b><span>${t}</span></div>`}).join("");
+ return`<div class="cz-it"><div>Histórico do treino</div>${li||'<div class="cz-min">Ainda nada marcado. Marque Feito, Fiz outra coisa ou Não fiz no treino do dia.</div>'}</div>`}
 function perf(done,now){const IT=[["biblia","Leitura bíblica"],["oracao","Oração"],["desc","Desconectar às 21h"],["desp","Despertar"],["treino","Treino"],["desl","Desligar"]],days=[];
  for(let i=per-1;i>=0;i--){const d=new Date(now);d.setDate(now.getDate()-i);days.push(d)}
  let tot=0,ok=0;const rows=IT.map(([k,n])=>{let y=0,c=0,mins=0,idl=0;const dots=days.map(d=>{const v=(done[key(d)]||{})[k];
    const rest=k==="treino"&&!PRI.some(i=>typeof R!=="undefined"&&R[i]&&R[i].dows.includes(d.getDay()));if(!rest){c++;if(isYk(k,v))y++}if(typeof v==="number"){mins+=v;if(MIN[k]&&v>=MIN[k][1])idl++}
-   return`<i class="${isYk(k,v)?"y":v==="n"||typeof v==="number"?"n":""}" title="${d.getDate()}/${d.getMonth()+1}"></i>`}).join("");tot+=c;ok+=y;
+   return`<i class="${k==="treino"&&v==="o"?"o":isYk(k,v)?"y":v==="n"||typeof v==="number"?"n":""}" title="${d.getDate()}/${d.getMonth()+1}"></i>`}).join("");tot+=c;ok+=y;
   const pc=c?Math.round(100*y/c):0;return`<div class="cz-it"><div>${n}<span>${y} de ${c} · ${pc}%</span></div>${MIN[k]?`<div class="cz-min">${mins} min no período · ideal em ${idl} dia${idl===1?"":"s"}</div>`:""}<div class="cz-bar"><i style="width:${pc}%"></i></div><div class="cz-dots${per===7?" w":""}">${dots}</div></div>`}).join("");
  let st=0;for(let i=0;i<400;i++){const d=new Date(now);d.setDate(now.getDate()-i);const o=done[key(d)]||{};if(Object.entries(o).some(([k,v])=>isYk(k,v)))st++;else if(i>0)break}
  return`<div class="cz-paper cz-perf2"><div class="cz-h"><h2>Meu desempenho</h2><div class="cz-seg"><button data-per="7" class="${per===7?"on":""}">7 DIAS</button><button data-per="30" class="${per===30?"on":""}">30 DIAS</button></div></div>
   <div class="cz-big"><b>${tot?Math.round(100*ok/tot):0}%</b><span>DO PLANO CUMPRIDO · ${st} DIA${st===1?"":"S"} SEGUIDO${st===1?"":"S"}</span></div>
-  ${rows}${telaPerf(days)}<div class="cz-leg"><span><i style="background:#4f7a3a"></i>feito</span><span><i style="background:#a2432c"></i>não fiz</span><span><i style="background:#e7dcc9;border:1px solid #d3c5ad"></i>sem marcar</span></div></div>`}
+  ${rows}${histTreino(done,days)}${telaPerf(days)}<div class="cz-leg"><span><i style="background:#4f7a3a"></i>feito</span><span><i style="background:#c8834a"></i>fiz outra coisa</span><span><i style="background:#a2432c"></i>não fiz</span><span><i style="background:#e7dcc9;border:1px solid #d3c5ad"></i>sem marcar</span></div></div>`}
 /* cabeçalho da tela Hoje */
 const top=document.createElement("div");top.className="cz-top";
 const n0=dnow();top.innerHTML=`<span class="cz-logo">Pausa</span><span class="cz-stamp"><b>${n0.getDate()}</b><i>${MES[n0.getMonth()]}</i></span>`;
