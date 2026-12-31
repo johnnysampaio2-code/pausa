@@ -1564,7 +1564,7 @@ const fm=m=>m>=60?Math.floor(m/60)+"h"+(m%60?String(m%60).padStart(2,"0"):""):m+
 function ontemTxt(now){const y=new Date(now);y.setDate(y.getDate()-1);const o=ls.get("pz-hj",{})[key(y)]||{};
  const f=[["biblia","LEITURA BÍBLICA"],["oracao","ORAÇÃO"],["desc","DESCONECTAR ÀS 21H"]].filter(([k])=>!isYk(k,o[k])).map(x=>x[1]);
  return f.length?`<div class="cz-ont">ONTEM FICOU PARA TRÁS: ${f.join(", ")}. HOJE NÃO.</div>`:""}
-function bloqueio(falta,hr){if(q(".cz-blk")||q(".cz-tm")||q(".cz-sh")||hj.hidden||[...document.querySelectorAll(".session")].some(x=>!x.hidden))return;
+function bloqueio(falta,hr){if(q(".cz-blk")||q(".cz-tm")||q(".cz-sh")||q(".tz")||hj.hidden||[...document.querySelectorAll(".session")].some(x=>!x.hidden))return;
  const ad=ls.get("pz-adiar",0);if(Date.now()<ad)return;
  const tem=falta.filter(r=>r.go);if(!tem.length)return;
  const dk=key(dnow()),ad2=ls.get("pz-adiou",{}),usados=ad2[dk]||0,podeAdiar=usados<2&&hr>=8&&hr<22;
@@ -1574,12 +1574,13 @@ function bloqueio(falta,hr){if(q(".cz-blk")||q(".cz-tm")||q(".cz-sh")||hj.hidden
   <p>Ainda falta:</p><ul>${falta.map(r=>`<li>✕ ${r.n}${MIN[r.k]?` · mínimo ${MIN[r.k][0]} min`:""}</li>`).join("")}</ul>
   <p>${hr<4?"O relógio já virou. Faça o mínimo antes de dormir.":`Faltam ${Math.floor(mn/60)}h${String(mn%60).padStart(2,"0")} para a meia-noite.`}</p>
   ${tem.map((r,i)=>`<button class="${i?"sn":"go"}" data-i="${i}">${r.k==="desc"?"Já desconectei tudo":"Fazer agora: "+r.n}</button>`).join("")}${falta.some(r=>r.k==="biblia")?'<button class="sn" data-fora="biblia">Já li a Bíblia hoje, fora do app</button>':""}${falta.some(r=>r.k==="oracao")?'<button class="sn" data-fora="oracao">Já orei hoje, fora do app</button>':""}
-  ${podeAdiar?`<button class="no" id="czAd">Adiar 30 min (resta ${2-usados} hoje)</button>`:`<p style="font-size:12px;margin-top:14px;color:#a8957f">Sem adiamentos: ${hr>=22||hr<4?"depois das 22h não dá mais para adiar":"você já adiou 2 vezes hoje"}.</p>`}`;
+  ${podeAdiar?`<button class="no" id="czAd">Adiar 30 min (resta ${2-usados} hoje)</button>`:`<p style="font-size:12px;margin-top:14px;color:#a8957f">Sem adiamentos: ${hr>=22||hr<4?"depois das 22h não dá mais para adiar":"você já adiou 2 vezes hoje"}.</p>`}<button class="no" id="czSos" style="margin-top:14px">⚠ Emergência na trilha (picada, 192)</button>`;
  document.body.appendChild(m);
  m.querySelectorAll("[data-i]").forEach(b=>b.onclick=()=>{const r=tem[+b.dataset.i];
   if(r.k==="desc"){const all=ls.get("pz-hj",{}),o=all[dk]||{};o.desc="y";all[dk]=o;ls.set("pz-hj",all);m.remove();render();return}
   m.remove();r.go()});
  m.querySelectorAll("[data-fora]").forEach(bb=>bb.onclick=()=>{const all=ls.get("pz-hj",{}),o=all[dk]||{};o[bb.dataset.fora]="y";all[dk]=o;ls.set("pz-hj",all);m.remove();render()});
+ const sos=m.querySelector("#czSos");if(sos)sos.onclick=()=>{m.remove();window.trilhaSegura&&window.trilhaSegura()};
  const a=m.querySelector("#czAd");if(a)a.onclick=()=>{ad2[dk]=usados+1;ls.set("pz-adiou",ad2);ls.set("pz-adiar",Date.now()+18e5);m.remove()}}
 /* volta a cobrar quando o app volta para a frente */
 document.addEventListener("visibilitychange",()=>{if(!document.hidden&&cur==="hoje"&&!hj.hidden)render()});
@@ -1770,8 +1771,8 @@ function go(k){
  mark(k);window.scrollTo(0,0)}
 function more(){const m=document.createElement("div");m.className="cz-more";
  const nm=k=>{const b=q("#t-"+k);return b?b.textContent.trim():k};
- m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<button data-guia="1">Tempo de tela · passo a passo</button><button data-cien="1">A ciência do tempo de tela</button><button data-anal="1">Analógico · convites e leituras</button><a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
- m.onclick=e=>{if(e.target.closest("[data-guia]")){m.remove();return telaGuia()}if(e.target.closest("[data-cien]")){m.remove();return ciencia()}if(e.target.closest("[data-anal]")){m.remove();return analogico()}const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
+ m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<button data-guia="1">Tempo de tela · passo a passo</button><button data-cien="1">A ciência do tempo de tela</button><button data-anal="1">Analógico · convites e leituras</button><button data-tri="1">Trilha segura · soro antiveneno</button><a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
+ m.onclick=e=>{if(e.target.closest("[data-guia]")){m.remove();return telaGuia()}if(e.target.closest("[data-cien]")){m.remove();return ciencia()}if(e.target.closest("[data-anal]")){m.remove();return analogico()}if(e.target.closest("[data-tri]")){m.remove();return window.trilhaSegura&&window.trilhaSegura()}const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
  document.body.appendChild(m)}
 bar.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));
 /* volta para a tela Hoje com o plano atualizado depois de cada sessão */
@@ -1781,6 +1782,7 @@ if(typeof openTraining==="function"){const _oT=openTraining;window.openTraining=
 go("hoje");
 })();
 </script>
+<script src="trilha.js"></script>
 <script>if("serviceWorker" in navigator){window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js").catch(()=>{}))}</script>
 
 
