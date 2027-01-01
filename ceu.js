@@ -254,6 +254,22 @@ function prevHTML(p){
  h+=`<details><summary>De 3 em 3 horas (próximas 36 h)</summary><div><table class="cu-t"><tr><th>hora</th><th>temp</th><th>chuva</th><th>vento/rajada km/h (de onde vem)</th><th>CAPE</th></tr>${linhas}</table><p class="cu-n">Linha vermelha: trovoada prevista ou CAPE acima de 1.000 (energia para tempestade).</p></div></details>`;
  return h}
 
+
+/* ---------- MEUS PDFS (guardados só neste aparelho, IndexedDB) ---------- */
+function idb(){return new Promise((ok,no)=>{if(!window.indexedDB)return no("sem");const r=indexedDB.open("pz-ceu-pdf",1);r.onupgradeneeded=()=>r.result.createObjectStore("pdf",{keyPath:"id"});r.onsuccess=()=>ok(r.result);r.onerror=()=>no(r.error)})}
+function pdfTx(modo,fn){return idb().then(db=>new Promise((ok,no)=>{const t=db.transaction("pdf",modo),st=t.objectStore("pdf"),r=fn(st);t.oncomplete=()=>ok(r&&r.result);t.onerror=()=>no(t.error)}))}
+const pdfLista=()=>pdfTx("readonly",st=>st.getAll());
+const pdfPoe=(f)=>pdfTx("readwrite",st=>st.put({id:Date.now()+"",nome:f.name.replace(/\.pdf$/i,""),tam:f.size,t:Date.now(),blob:f}));
+const pdfTira=id=>pdfTx("readwrite",st=>st.delete(id));
+function meusPdfs(box){
+ box.innerHTML=`<p class="cu-n">Manuais em PDF que você escolher ficam guardados <b>só neste iPhone</b> e abrem sem internet. Eles não vão para o site do app (que é público).</p><label class="cu-b" style="text-align:center;display:block;box-sizing:border-box">📄 Escolher PDF do iPhone<input type="file" accept="application/pdf,.pdf" data-pf hidden></label><p class="cu-n" data-pm></p><div data-pl></div>`;
+ const pm=box.querySelector("[data-pm]"),pl=box.querySelector("[data-pl]");
+ const draw=()=>pdfLista().then(L=>{pl.innerHTML=L.length?L.map(x=>`<div class="cu-pt"><div><b>${esc(x.nome)}</b><br><span class="cu-n">${(x.tam/1048576).toFixed(1).replace(".",",")} MB</span></div><div style="display:flex;gap:6px"><button class="cu-b2" data-po="${x.id}">Abrir</button><button class="cu-b2" data-pd="${x.id}">✕</button></div></div>`).join(""):`<p class="cu-n">Nenhum PDF guardado.</p>`}).catch(()=>{pl.innerHTML=`<p class="cu-n">Este navegador não deixa guardar arquivos aqui. Use o app Arquivos ou Livros do iPhone.</p>`});
+ box.querySelector("[data-pf]").onchange=e=>{const f=e.target.files[0];if(!f)return;pm.textContent="Guardando…";pdfPoe(f).then(()=>{pm.textContent="Guardado. Abre sem internet.";draw()}).catch(()=>pm.textContent="Não consegui guardar (pouco espaço?).")};
+ pl.onclick=e=>{const d=e.target.closest("[data-pd]");if(d){if(confirm("Apagar este PDF do iPhone?"))pdfTira(d.dataset.pd).then(draw);return}
+  const o=e.target.closest("[data-po]");if(!o)return;pdfLista().then(L=>{const x=L.find(y=>y.id===o.dataset.po);if(!x)return;const u=URL.createObjectURL(x.blob);const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)})};
+ draw()}
+
 /* ---------- ESTILO ---------- */
 const CSS=`.cu{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6d6);color:var(--ink,#2a2320);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .cu>div{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
@@ -306,8 +322,8 @@ function abaLicoes(el){
  TEMAS.forEach((t,ti)=>{h+=`<details><summary>${ti+1}. ${esc(t.t)}</summary><div>`;
   t.l.forEach((l,li)=>{const i=ti*4+li;h+=`<details${i===at?" open":""}><summary>${f[i]?"✓ ":""}Semana ${i+1} · ${esc(l[0])}</summary><div>${l[1]}<div class="cu-pr"><b>Prática:</b> ${esc(LICOES[i].p)}</div><label class="cu-l"><input type="checkbox" data-f="${i}"${f[i]?" checked":""}> <span>Fiz a prática</span></label></div></details>`});
   h+=`<p class="cu-f"><b>FONTE</b>${esc(t.f)}</p></div></details>`});
- h+=`<h3>DIÁRIO DO CÉU</h3><div class="cu-card"><p class="cu-n">Anote o que viu (nuvens, vento, Lua) e o que aconteceu depois. É assim que você descobre quais sinais funcionam onde você vive.</p><textarea rows="3" data-dtxt placeholder="Ex.: 10h cumulus crescendo, vento norte. Choveu às 15h."></textarea><button class="cu-b" data-dsv>Guardar anotação</button><div data-dl></div></div>`;
- el.innerHTML=h;
+ h+=`<h3>DIÁRIO DO CÉU</h3><div class="cu-card"><p class="cu-n">Anote o que viu (nuvens, vento, Lua) e o que aconteceu depois. É assim que você descobre quais sinais funcionam onde você vive.</p><textarea rows="3" data-dtxt placeholder="Ex.: 10h cumulus crescendo, vento norte. Choveu às 15h."></textarea><button class="cu-b" data-dsv>Guardar anotação</button><div data-dl></div></div><h3>MEUS MANUAIS · SÓ NESTE IPHONE, SEM INTERNET</h3><div class="cu-card" data-mp></div>`;
+ el.innerHTML=h;meusPdfs(el.querySelector("[data-mp]"));
  const drawD=()=>{const d=(ld().diario||[]).slice().reverse();el.querySelector("[data-dl]").innerHTML=d.length?d.slice(0,30).map(x=>`<p class="cu-n" style="border-top:1px solid #d6c8b0;padding-top:6px"><b>${new Date(x.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</b> · ${esc(x.s)}</p>`).join(""):""};
  drawD();
  el.onchange=e=>{const c=e.target.closest("[data-f]");if(!c)return;const o=ld();o.feitas=o.feitas||{};if(c.checked)o.feitas[c.dataset.f]=Date.now();else delete o.feitas[c.dataset.f];sv(o);abaLicoes(el)};
