@@ -172,7 +172,10 @@ const EST={
  acen:{n:"Alfa do Centauro",ra:hms(14,39,36.5),dec:dms(60,50,2),m:-0.3},
  bcen:{n:"Beta do Centauro",ra:hms(14,3,49.4),dec:dms(60,22,23),m:0.6},
  mintaka:{n:"Três Marias",ra:hms(5,32,0.4),dec:-0.30,m:2.2},
- antares:{n:"Antares (Escorpião)",ra:hms(16,29,24.5),dec:dms(26,25,55),m:1.0}};
+ antares:{n:"Antares (Escorpião)",ra:hms(16,29,24.5),dec:dms(26,25,55),m:1.0},
+ sirius:{n:"Sirius",ra:hms(6,45,8.9),dec:dms(16,42,58),m:-1.5},
+ betel:{n:"Betelgeuse",ra:hms(5,55,10.3),dec:7.407,m:0.5},
+ rigel:{n:"Rigel",ra:hms(5,14,32.3),dec:dms(8,12,6),m:0.1}};
 function faseLua(dt){const e=nrm(lua(dt).lon-sol(dt).lon),ilum=(1-Math.cos(e*R))/2,cres=e<180;
  let nome;if(ilum<0.03)nome="Nova";else if(ilum>0.97)nome="Cheia";else if(ilum>0.45&&ilum<0.55)nome=cres?"Quarto crescente":"Quarto minguante";else nome=cres?(ilum<0.5?"Crescente fina":"Crescente gibosa"):(ilum<0.5?"Minguante fina":"Minguante gibosa");
  return{e,ilum,cres,nome}}
@@ -270,6 +273,56 @@ function meusPdfs(box){
   const o=e.target.closest("[data-po]");if(!o)return;pdfLista().then(L=>{const x=L.find(y=>y.id===o.dataset.po);if(!x)return;const u=URL.createObjectURL(x.blob);const a=document.createElement("a");a.href=u;a.target="_blank";a.rel="noopener";document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(u),60000)})};
  draw()}
 
+
+/* ---------- COMECE POR AQUI: trilha por níveis ----------
+   [nível, título, faça (10 min), como saber que conseguiu, título da lição para ler mais, estrelas para "onde olhar agora"] */
+const NIV=["Primeiros olhares","Orientar-se","Lua, estrelas e planetas","Ler o tempo","Juntar tudo"];
+const TRI=[
+[0,"Ache as Três Marias","Numa noite limpa, saia por 10 minutos e olhe para o lado leste. Procure três estrelas iguais, em fila, bem juntinhas. Em janeiro, por volta das 21h, elas estão a nordeste, já altas.","Você consegue mostrar as Três Marias para alguém sem olhar o celular.","Três Marias: o leste e o oeste",["mintaka"]],
+[0,"Betelgeuse, Rigel e Sirius","Ache de novo as Três Marias. De um lado delas há uma estrela alaranjada (Betelgeuse); do outro, uma branco-azulada (Rigel). Siga a linha das Três Marias para o lado que desce até a estrela mais brilhante da noite: Sirius.","Você aponta as três e sabe dizer qual é a alaranjada.","Estrela ou planeta?",["betel","rigel","sirius"]],
+[0,"Veja o céu girar","Olhe as Três Marias e anote onde estão (perto de que árvore, prédio ou antena). Volte 2 horas depois, no mesmo lugar. Elas andaram para o oeste, como o Sol faz de dia.","Você percebeu sozinho que as estrelas nascem no leste e se põem no oeste.","A cruz gira: um relógio de estrelas",["mintaka"]],
+[0,"Ache o Cruzeiro do Sul","Olhe para o sul. Procure uma cruz pequena de 4 estrelas e uma quinta mais fraca. Dois pontos muito brilhantes ao lado (os ponteiros) mostram o caminho. De dezembro a fevereiro ela só fica alta de madrugada; de abril a setembro, logo que escurece.","Você acha a cruz verdadeira e não confunde com a Falsa Cruz.","Achar a cruz",["acrux","acen"]],
+[1,"Do Cruzeiro até o Sul","Prolongue o braço maior da cruz 4,5 vezes, a partir do pé. Desça reto até o horizonte. Marque uma árvore ou morro nessa direção.","No dia seguinte, a sombra do graveto confirma o sul que você marcou.","Do Cruzeiro até o Sul",["acrux"]],
+[1,"A sombra do graveto","De dia, finque um graveto, marque a ponta da sombra, espere 15 minutos e marque de novo. A linha da 1ª para a 2ª marca aponta para o leste.","Você acha o norte e o sul só com um graveto e duas pedrinhas.","A sombra do graveto",[]],
+[1,"Onde o Sol nasce hoje","Olhe onde o Sol nasce ou se põe de um lugar fixo. Confira em Agora no céu o rumo exato de hoje.","Você sabe que o Sol só nasce exato no leste em março e setembro, e para que lado ele está desviado neste mês.","Onde o Sol nasce de verdade",[]],
+[1,"Meça o céu com a mão","Braço esticado: dedo mínimo 1°, três dedos 5°, punho 10°, mão aberta 20°. Meça a altura da Lua ou de uma estrela e compare com o app.","Sua medida bate com o app com erro de até 10° (um punho).","Medir o céu com a mão",[]],
+[1,"Treino: ache o sul com erro pequeno","Na aba Agora no céu, faça o treino Achar o sul, de dia pelo Sol ou de noite pelo Cruzeiro.","Seu erro fica abaixo de 20° em dois treinos seguidos.","Norte verdadeiro e norte da bússola",[]],
+[1,"Marque um ponto e volte","Numa caminhada curta, marque o ponto de saída na aba Pontos. Na volta, tente achar o rumo pelo Sol antes de olhar o app.","Você voltou ao ponto usando o céu e o app só confirmou.","Voltar pelo mesmo caminho",[]],
+[2,"As fases e o C","Olhe a Lua em 3 noites diferentes e desenhe a forma.","Você diz se a Lua está crescendo (C) ou minguando (D) só de olhar.","As fases e o “C”",[]],
+[2,"Onde a Lua está","Sem olhar o app, diga a fase da Lua só pela hora e pelo lugar em que ela aparece. Depois confira.","Você acerta a fase em 2 de 3 tentativas.","Onde a Lua está em cada fase",[]],
+[2,"Planeta ou estrela?","Procure um ponto muito brilhante que não pisca. Veja se ele anda perto da faixa por onde passam o Sol e a Lua.","Você reconhece Vênus ou Júpiter quando aparecem.","Estrela ou planeta?",[]],
+[2,"Enxergar no escuro","Fique 20 minutos sem tela olhando o céu. Conte as estrelas do Cruzeiro.","Você viu a Intrometida (a quinta estrela da cruz).","Enxergar no escuro",["acrux"]],
+[3,"Cumulus de tempo bom","Olhe o céu às 10h e às 15h. Procure as bolas de algodão de base reta.","Você reconhece cumulus e sabe que, pequenos, indicam dia bom.","Cumulus de tempo bom",[]],
+[3,"Nuvens altas","Procure fios brancos lá no alto (cirrus) e um véu com anel em volta do Sol ou da Lua (halo).","Você separa nuvem alta (fios, véu) de nuvem baixa (bolas grandes, cinza).","Cirrus: os fios lá no alto",[]],
+[3,"Quando o algodão vira torre","Num dia quente, compare as nuvens às 10h e ao meio-dia. Estão crescendo para cima?","Você previu uma pancada da tarde pelo crescimento das nuvens de manhã.","Quando o algodão vira torre",[]],
+[3,"De onde vem o vento","Vire o rosto até o vento bater igual nas duas orelhas. Dê o nome pelo rumo (vento sul vem do sul).","Você acerta a direção do vento comparando com a previsão guardada.","De onde vem o vento",[]],
+[3,"Conte os segundos do trovão","Na próxima trovoada, conte do relâmpago ao trovão e divida por 3.","Você sabe dizer se a tempestade está chegando ou indo.","Contar segundos: a que distância está",[]],
+[3,"Sua regra de volta","Escreva no diário do céu sua regra para abandonar a trilha (ex.: primeiro trovão, desço).","A regra está escrita e você a levou na trilha.","Quando voltar da trilha",[]],
+[4,"Junte os sinais","Faça a conta de sinais de piora e de tempo bom por 5 dias.","Você acertou a previsão do dia seguinte em pelo menos 3 dos 5 dias.","Juntar os sinais",[]],
+[4,"Leia a previsão","Antes de um fim de semana, abra Previsão e mapa: vento, chuva e CAPE. Guarde a cópia offline.","Você explica para alguém o que a previsão diz para o sábado.","Como ler a previsão (Windy)",[]],
+[4,"Planeje uma trilha pelo tempo","Use o roteiro: previsão 2 dias antes, cópia guardada na véspera, céu de manhã cedo, regra de volta e hora limite.","Você fez uma trilha real seguindo o roteiro.","Planejar uma trilha pelo tempo",[]],
+[4,"Prova final: o sul sem app","Ache o sul de dia por 2 métodos e à noite por 2 métodos, sem celular. Só depois confira.","Nas quatro vezes, erro menor que 20°. O céu agora é seu.","Seu ano de céu",[]]];
+function ondeAgora(keys){if(!keys.length)return"";const loc=local(),dt=new Date();
+ const P=keys.map(k=>{const a=altaz(EST[k].ra,EST[k].dec,dt,loc.lat,loc.lon);return a.alt>3?`${EST[k].n}: ${Math.round(a.alt)}° de altura, para o ${rumoNome(a.az)}`:`${EST[k].n}: abaixo do horizonte agora`});
+ const s=sol(dt),ps=altaz(s.ra,s.dec,dt,loc.lat,loc.lon);
+ return`<p class="cu-n"><b>Onde olhar agora:</b> ${P.map(esc).join(" · ")}${ps.alt>-6?" (agora é dia: use o horário da noite)":""}.</p>`}
+const licIdx=t=>LICOES.findIndex(l=>l.t===t);
+function abaComece(el,irLicao){
+ const o=ld(),d=(o.trilha||{}),n=TRI.length;let at=0;while(at<n&&d[at])at++;
+ const pct=Math.round(at/n*100);
+ let h=`<div class="cu-card"><span class="cu-sem">SEU CAMINHO · PASSO ${Math.min(at+1,n)} DE ${n}</span><div class="cu-bar"><i style="width:${pct}%"></i></div><p class="cu-n">Do zero ao céu de trilha, em ${NIV.length} níveis. Um passo de cada vez, uns 10 minutos cada. O próximo abre quando você marca que conseguiu.</p></div>`;
+ if(at<n){const t=TRI[at],li=licIdx(t[4]);
+  h+=`<div class="cu-card cu-now"><span class="cu-sem">NÍVEL ${t[0]+1} · ${esc(NIV[t[0]].toUpperCase())}</span><h4 style="font-size:17px">${esc(t[1])}</h4><p><b>Faça (10 min):</b> ${esc(t[2])}</p>${ondeAgora(t[5])}<div class="cu-pr"><b>Como saber que conseguiu:</b> ${esc(t[3])}</div><button class="cu-b" data-ok>✓ Consegui</button>${li>=0?`<button class="cu-b2" data-lic="${li}">Ler mais: ${esc(t[4])}</button>`:""}<p class="cu-n">Não deu hoje? Tudo bem: o passo espera por você.</p></div>`}
+ else h+=`<div class="cu-card cu-now"><h4 style="font-size:17px">Você completou o caminho!</h4><p>Agora o céu é seu. As lições continuam para consulta, e o treino e os pontos seguem funcionando.</p></div>`;
+ NIV.forEach((nv,ni)=>{const it=TRI.map((t,i)=>[t,i]).filter(x=>x[0][0]===ni);const feitos=it.filter(x=>d[x[1]]).length;
+  h+=`<details${it.some(x=>x[1]===at)?" open":""}><summary>${feitos===it.length?"✓ ":""}Nível ${ni+1} · ${esc(nv)} (${feitos}/${it.length})</summary><div>${it.map(([t,i])=>`<div class="cu-pt"><span style="${i>at?"opacity:.45":""}">${d[i]?"✓":i===at?"→":"🔒"} ${esc(t[1])}</span>${d[i]?`<button class="cu-b2" data-un="${i}">Refazer</button>`:""}</div>`).join("")}</div></details>`});
+ el.innerHTML=h;
+ el.onclick=e=>{const o=ld();o.trilha=o.trilha||{};
+  if(e.target.closest("[data-ok]")){o.trilha[at]=Date.now();sv(o);abaComece(el,irLicao);el.closest(".cu").scrollTo(0,0);return}
+  const u=e.target.closest("[data-un]");if(u){const k=+u.dataset.un;for(const j in o.trilha)if(+j>=k)delete o.trilha[j];sv(o);return abaComece(el,irLicao)}
+  const l=e.target.closest("[data-lic]");if(l)irLicao(+l.dataset.lic)};
+}
+
 /* ---------- ESTILO ---------- */
 const CSS=`.cu{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6d6);color:var(--ink,#2a2320);overflow-y:auto;-webkit-overflow-scrolling:touch}
 .cu>div{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
@@ -309,25 +362,26 @@ const CSS=`.cu{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6
 .cu .cu-pt{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #d6c8b0;padding:8px 0}
 .cu .cu-seta{font-size:42px;line-height:1;display:inline-block;transition:transform .2s}
 .cu iframe{width:100%;height:340px;border:0;border-radius:12px;background:#ddd}
+.cu .cu-bar{height:8px;border-radius:6px;background:#d6c8b0;overflow:hidden}.cu .cu-bar i{display:block;height:100%;background:var(--rust,#b4552f)}
+.cu .cu-now{border:2px solid var(--rust,#b4552f)}
 .cu .cu-sem{font-size:11px;font-weight:700;font-family:var(--f-mono,monospace);color:var(--rust,#b4552f)}
 @media (min-width:900px){.cu>div{max-width:880px;padding-left:32px;padding-right:32px}.cu .cu-kv{grid-template-columns:repeat(4,1fr)}.cu .cu-dias{grid-template-columns:repeat(4,1fr)}.cu svg{max-height:340px}.cu iframe{height:480px}.cu .cu-b{max-width:420px}}`;
 
 /* ---------- TELAS ---------- */
-function semanaAtual(){const ini=new Date(2027,0,1),h=new Date();return Math.max(0,Math.min(51,Math.floor((h-ini)/(7*86400000))))}
 
-function abaLicoes(el){
- const o=ld(),f=o.feitas||{},at=semanaAtual(),n=Object.keys(f).length;
- const L=LICOES[at];
- let h=`<div class="cu-card"><span class="cu-sem">SEMANA ${at+1} DE 52 · ${esc(L.tema.toUpperCase())}</span><h4>${esc(L.t)}</h4>${L.h}<div class="cu-pr"><b>Prática da semana:</b> ${esc(L.p)}</div><label class="cu-l"><input type="checkbox" data-f="${at}"${f[at]?" checked":""}> <span>Fiz a prática desta semana</span></label><p class="cu-f"><b>FONTE</b>${esc(L.f)}</p></div>
- <p class="cu-n">${n} de 52 práticas feitas. Você pode abrir qualquer lição, adiantar ou voltar.</p>`;
- TEMAS.forEach((t,ti)=>{h+=`<details><summary>${ti+1}. ${esc(t.t)}</summary><div>`;
-  t.l.forEach((l,li)=>{const i=ti*4+li;h+=`<details${i===at?" open":""}><summary>${f[i]?"✓ ":""}Semana ${i+1} · ${esc(l[0])}</summary><div>${l[1]}<div class="cu-pr"><b>Prática:</b> ${esc(LICOES[i].p)}</div><label class="cu-l"><input type="checkbox" data-f="${i}"${f[i]?" checked":""}> <span>Fiz a prática</span></label></div></details>`});
+
+function abaLicoes(el,alvo){
+ const o=ld(),f=o.feitas||{},n=Object.keys(f).length,at=alvo==null?-1:alvo;
+ let h=`<p class="cu-n">As 52 lições para consultar quando quiser, em qualquer ordem. O passo a passo está em <b>Comece por aqui</b>. ${n} de 52 práticas feitas.</p>`;
+ TEMAS.forEach((t,ti)=>{h+=`<details${Math.floor(at/4)===ti?" open":""}><summary>${ti+1}. ${esc(t.t)}</summary><div>`;
+  t.l.forEach((l,li)=>{const i=ti*4+li;h+=`<details${i===at?" open data-alvo":""}><summary>${f[i]?"✓ ":""}Lição ${i+1} · ${esc(l[0])}</summary><div>${l[1]}<div class="cu-pr"><b>Prática:</b> ${esc(LICOES[i].p)}</div><label class="cu-l"><input type="checkbox" data-f="${i}"${f[i]?" checked":""}> <span>Fiz a prática</span></label></div></details>`});
   h+=`<p class="cu-f"><b>FONTE</b>${esc(t.f)}</p></div></details>`});
  h+=`<h3>DIÁRIO DO CÉU</h3><div class="cu-card"><p class="cu-n">Anote o que viu (nuvens, vento, Lua) e o que aconteceu depois. É assim que você descobre quais sinais funcionam onde você vive.</p><textarea rows="3" data-dtxt placeholder="Ex.: 10h cumulus crescendo, vento norte. Choveu às 15h."></textarea><button class="cu-b" data-dsv>Guardar anotação</button><div data-dl></div></div><h3>MEUS MANUAIS · SÓ NESTE IPHONE, SEM INTERNET</h3><div class="cu-card" data-mp></div>`;
  el.innerHTML=h;meusPdfs(el.querySelector("[data-mp]"));
  const drawD=()=>{const d=(ld().diario||[]).slice().reverse();el.querySelector("[data-dl]").innerHTML=d.length?d.slice(0,30).map(x=>`<p class="cu-n" style="border-top:1px solid #d6c8b0;padding-top:6px"><b>${new Date(x.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})}</b> · ${esc(x.s)}</p>`).join(""):""};
  drawD();
- el.onchange=e=>{const c=e.target.closest("[data-f]");if(!c)return;const o=ld();o.feitas=o.feitas||{};if(c.checked)o.feitas[c.dataset.f]=Date.now();else delete o.feitas[c.dataset.f];sv(o);abaLicoes(el)};
+ el.onchange=e=>{const c=e.target.closest("[data-f]");if(!c)return;const o=ld();o.feitas=o.feitas||{};if(c.checked)o.feitas[c.dataset.f]=Date.now();else delete o.feitas[c.dataset.f];sv(o)};
+ const tg=el.querySelector("[data-alvo]");if(tg)setTimeout(()=>tg.scrollIntoView({block:"start"}),50);
  el.querySelector("[data-dsv]").onclick=()=>{const t=el.querySelector("[data-dtxt]"),s=t.value.trim();if(!s)return;const o=ld();o.diario=o.diario||[];o.diario.push({t:Date.now(),s});sv(o);t.value="";drawD()};
 }
 
@@ -407,15 +461,16 @@ function abaPrev(el){
 function abrir(aba){
  if(!document.getElementById("cu-css")){const s=document.createElement("style");s.id="cu-css";s.textContent=CSS;document.head.appendChild(s)}
  const m=document.createElement("div");m.className="cu";
- m.innerHTML=`<div><button class="cu-x" data-x>FECHAR ✕</button><h2>Céu</h2><p>Ler o tempo e se orientar pelo céu, uma lição por semana em 2027. Lições, desenho do céu, treino e pontos abrem sem internet.</p>
- <div class="cu-tabs"><button data-a="licoes">Lições</button><button data-a="agora">Agora no céu</button><button data-a="pontos">Pontos</button><button data-a="prev">Previsão e mapa</button></div><div data-c style="display:flex;flex-direction:column;gap:12px"></div></div>`;
+ m.innerHTML=`<div><button class="cu-x" data-x>FECHAR ✕</button><h2>Céu</h2><p>Ler o tempo e se orientar pelo céu, do zero, um passo de cada vez. Tudo abre sem internet, menos o Windy e o mapa.</p>
+ <div class="cu-tabs"><button data-a="comece">Comece por aqui</button><button data-a="licoes">Lições</button><button data-a="agora">Agora no céu</button><button data-a="pontos">Pontos</button><button data-a="prev">Previsão e mapa</button></div><div data-c style="display:flex;flex-direction:column;gap:12px"></div></div>`;
  document.body.appendChild(m);
  const c=m.querySelector("[data-c]");
- const vai=a=>{m.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a));c.onclick=null;c.onchange=null;
-  ({licoes:abaLicoes,agora:abaAgora,pontos:abaPontos,prev:abaPrev}[a])(c);const o=ld();o.aba=a;sv(o)};
+ const vai=(a,arg)=>{m.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a));c.onclick=null;c.onchange=null;
+  if(a==="comece")abaComece(c,i=>{m.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a==="licoes"));c.onclick=null;abaLicoes(c,i)});
+  else if(a==="licoes")abaLicoes(c,arg);else ({agora:abaAgora,pontos:abaPontos,prev:abaPrev}[a])(c);const o=ld();o.aba=a;sv(o)};
  m.querySelector(".cu-tabs").onclick=e=>{const b=e.target.closest("[data-a]");if(b){vai(b.dataset.a);m.scrollTo(0,0)}};
  m.querySelector("[data-x]").onclick=()=>m.remove();
- vai(aba||ld().aba||"licoes");
+ const o0=ld(),fim=Object.keys(o0.trilha||{}).length>=TRI.length;vai(aba||(!fim?"comece":(o0.aba||"comece")));
 }
 window.ceuAbrir=abrir;
 window.ceuCalc={sol,lua,altaz,faseLua,eventosSol,EST,carta,rumo,dist}; // para testes
