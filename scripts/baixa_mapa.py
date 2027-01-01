@@ -56,5 +56,19 @@ def main():
     with open("dados/mapa.json", "w", encoding="utf8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
 
+def status(ok, msg=""):
+    import os
+    st = {}
+    if os.path.exists("dados/status.json"):
+        try: st = json.load(open("dados/status.json"))
+        except Exception: st = {}
+    st["mapa"] = {"ok": ok, "t": int(time.time()), "msg": str(msg)[:400]}
+    json.dump(st, open("dados/status.json", "w"), ensure_ascii=False)
+
 if __name__ == "__main__":
-    main()
+    import os, sys, traceback
+    os.makedirs("dados", exist_ok=True)
+    try:
+        main(); status(True)
+    except Exception as e:
+        status(False, repr(e) + " " + traceback.format_exc()[-300:]); sys.exit(1)

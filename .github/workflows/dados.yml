@@ -26,8 +26,10 @@ jobs:
         with:
           python-version: "3.12"
       - name: Previsão (Open-Meteo)
+        continue-on-error: true
         run: python scripts/atualiza_previsao.py
       - name: Mapa (OpenStreetMap)
+        continue-on-error: true
         if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mapa) || github.event.schedule == '40 6 1 * *' || hashFiles('dados/mapa.json') == ''
         run: python scripts/baixa_mapa.py
       - name: Gravar
