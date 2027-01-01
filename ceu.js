@@ -244,7 +244,7 @@ function baixaPrev(loc){
  const ac=window.AbortController?new AbortController():null,tm=setTimeout(()=>ac&&ac.abort(),20000);
  return fetch(u,{cache:"no-store",signal:ac?ac.signal:undefined}).finally(()=>clearTimeout(tm)).then(r=>{if(!r.ok)throw 0;return r.json()}).then(j=>{const o=ld();o.prev={t:Date.now(),lat:loc.lat,lon:loc.lon,j};sv(o);return o.prev})}
 function prevHTML(p){
- if(!p)return NO_CLAUDE?`<p class="cu-n">Nenhuma previsão guardada nesta versão. Baixe pelo Pausa da tela inicial do iPhone.</p>`:`<p class="cu-n">Nenhuma previsão guardada ainda. Com internet, toque em “Atualizar e guardar”.</p>`;
+ if(!p)return NO_CLAUDE?`<p class="cu-n">Carregando a cópia automática da previsão…</p>`:`<p class="cu-n">Nenhuma previsão guardada ainda. Com internet, toque em “Atualizar e guardar”.</p>`;
  const j=p.j,idade=(Date.now()-p.t)/3600000,dd=j.daily;
  const velha=idade>24?`<p class="cu-al">⚠ Esta previsão tem ${Math.round(idade/24)} dia(s). Quanto mais velha, menos confiável.</p>`:"";
  let h=`<p class="cu-n">Guardada em ${new Date(p.t).toLocaleString("pt-BR",{day:"2-digit",month:"2-digit",hour:"2-digit",minute:"2-digit"})} · ${p.lat.toFixed(2)}, ${p.lon.toFixed(2)}</p>${velha}<div class="cu-dias">`;
@@ -672,25 +672,86 @@ function abaPontos(el){
 /* dentro do app do Claude a página roda numa caixa fechada: sites de fora (Windy, mapa, Open-Meteo) são bloqueados */
 const NO_CLAUDE=(()=>{try{return window.self!==window.top&&!/github\.io$|vercel\.app$|^localhost$|^127\./.test(location.hostname)}catch(e){return true}})();
 const PWA_URL="https://johnnysampaio2-code.github.io/pausa/";
+/* ---------- MAPA DO APP E PREVISÃO DE QUALQUER VERSÃO ---------- */
+/* dados/mapa.json: OpenStreetMap (ODbL), baixado pela rotina do GitHub. dados/previsao.json: Open-Meteo (CC BY 4.0), a cada 3 h.
+   Na versão do Claude a página não busca sites de fora: lê os arquivos do próprio app e a cópia que o robô grava no banco do app. */
+const DB_PREV="ceu/p4x9q2";let _mapa=null,_prevArq=null;
+function pegaJSON(u){return fetch(u,{cache:"no-cache"}).then(r=>{if(!r.ok)throw 0;return r.json()})}
+function carregaMapa(){return _mapa?Promise.resolve(_mapa):pegaJSON("dados/mapa.json").then(j=>_mapa=j)}
+function prevDoBanco(){if(!(window.claude&&window.claude.use))return Promise.reject(0);
+ return Promise.race([window.claude.use("db"),new Promise(r=>setTimeout(()=>r(null),10000))]).then(db=>{if(!db)throw 0;return db.doc(DB_PREV).get()}).then(s=>{if(!s||!s.exists)throw 0;const d=s.data();return JSON.parse(d.s)})}
+function carregaPrevArq(){if(_prevArq)return Promise.resolve(_prevArq);
+ const arq=()=>pegaJSON("dados/previsao.json");
+ const p=NO_CLAUDE?prevDoBanco().then(a=>arq().then(b=>b.t>a.t?b:a,()=>a),()=>arq()):arq();
+ return p.then(j=>{_prevArq=j;return j})}
+const dist2=(a,b,c,d)=>{const x=(d-b)*Math.cos(a*R),y=c-a;return x*x+y*y};
+function prevDaCidade(P,loc){let best=null;for(const k in P.cidades){const c=P.cidades[k],d=dist2(loc.lat,loc.lon,c.lat,c.lon);if(!best||d<best.d)best={d,c}}
+ return best&&{t:P.t,lat:best.c.lat,lon:best.c.lon,nome:best.c.nome,j:best.c.j,robo:1}}
+function mapaSVG(M,G,ti,cam,v,loc){
+ const W=340,H=300,k=v.z*W/2.2,cl=Math.cos(v.y*R),X=lon=>W/2+(lon-v.x)*cl*k,Y=lat=>H/2-(lat-v.y)*k,f=n=>n.toFixed(1);
+ const lin=(p,st)=>`<path d="M${p.map(q=>f(X(q[0]))+","+f(Y(q[1]))).join(" L")}" ${st} fill="none"/>`;
+ let g=`<svg viewBox="0 0 ${W} ${H}" class="cu-fig" data-map style="touch-action:none;cursor:grab;background:#eef0e4" role="img" aria-label="Mapa da região"><rect width="${W}" height="${H}" fill="#eef0e4"/>`;
+ if(M){M.rios.forEach(r=>g+=lin(r.p,`stroke="#7fb3d5" stroke-width="${v.z>2?1.4:1}"`));
+  M.estradas.filter(e=>e.k==="p").forEach(e=>g+=lin(e.p,`stroke="#e0b96a" stroke-width="${v.z>2?1.6:1}"`));
+  M.estradas.filter(e=>e.k!=="p").forEach(e=>g+=lin(e.p,`stroke="#d2733b" stroke-width="${v.z>2?2.6:1.8}"`));
+  if(v.z>=3)M.picos.forEach(p=>{const x=X(p.x),y=Y(p.y);if(x<0||x>W||y<0||y>H)return;g+=`<path d="M${f(x)},${f(y-5)} l4,7 h-8z" fill="#6b5b45"/><text x="${f(x+6)}" y="${f(y+3)}" font-size="8.5" fill="#6b5b45">${esc(p.n)} ${p.e} m</text>`});
+  M.cidades.forEach(c=>{const x=X(c.x),y=Y(c.y);if(x<-20||x>W+20||y<-10||y>H+10)return;const big=c.k==="c";if(!big&&v.z<2)return;
+   g+=`<circle cx="${f(x)}" cy="${f(y)}" r="${big?3.2:2.2}" fill="#2b2b2b"/><text x="${f(x+5)}" y="${f(y-4)}" font-size="${big?10.5:9}" font-weight="${big?700:400}" fill="#222" stroke="#eef0e4" stroke-width="2.5" paint-order="stroke">${esc(c.n)}</text>`})}
+ if(G&&cam!=="nada"){G.pontos.forEach((p,i)=>{const la=G.lats[Math.floor(i/G.lons.length)],lo=G.lons[i%G.lons.length],x=X(lo),y=Y(la);if(x<-10||x>W+10||y<-10||y>H+10)return;
+   if(cam==="chuva"){const c=p.c[ti]||0,kk=p.k[ti]||0;if(c>0.05)g+=`<circle cx="${f(x)}" cy="${f(y)}" r="${f(Math.min(16,4+c*4))}" fill="#2f6fd0" opacity=".35"/><text x="${f(x)}" y="${f(y+3)}" font-size="8.5" text-anchor="middle" fill="#123">${c.toFixed(1)}</text>`;
+    if(kk>1000)g+=`<text x="${f(x+9)}" y="${f(y-6)}" font-size="11" fill="#c0392b">⚡</text>`}
+   else{const s=p.v[ti],d=p.d[ti];if(s==null||d==null)return;const L=Math.min(22,6+s*0.8),a=(d+180)*R,dx=Math.sin(a)*L,dy=-Math.cos(a)*L,col=s<15?"#2e7d32":s<30?"#e0a100":s<45?"#e65100":"#b71c1c",x2=x+dx/2,y2=y+dy/2,x1=x-dx/2,y1=y-dy/2,ang=Math.atan2(dy,dx);
+    g+=`<line x1="${f(x1)}" y1="${f(y1)}" x2="${f(x2)}" y2="${f(y2)}" stroke="${col}" stroke-width="2"/><path d="M${f(x2)},${f(y2)} L${f(x2-6*Math.cos(ang-0.5))},${f(y2-6*Math.sin(ang-0.5))} L${f(x2-6*Math.cos(ang+0.5))},${f(y2-6*Math.sin(ang+0.5))}z" fill="${col}"/><text x="${f(x)}" y="${f(y+13)}" font-size="8" text-anchor="middle" fill="${col}">${Math.round(s)}</text>`}})}
+ (ld().pontos||[]).forEach(p=>{const x=X(p.lon),y=Y(p.lat);if(x<0||x>W||y<0||y>H)return;g+=`<path d="M${f(x)},${f(y)} l-5,-10 a5.5,5.5 0 1 1 10,0z" fill="#c0392b"/><text x="${f(x+7)}" y="${f(y-6)}" font-size="9" font-weight="700" fill="#7b1f14" stroke="#eef0e4" stroke-width="2.5" paint-order="stroke">${esc(p.n)}</text>`});
+ if(loc){const x=X(loc.lon),y=Y(loc.lat);g+=`<circle cx="${f(x)}" cy="${f(y)}" r="9" fill="#1e88e5" opacity=".2"/><circle cx="${f(x)}" cy="${f(y)}" r="4.5" fill="#1e88e5" stroke="#fff" stroke-width="1.5"/>`}
+ const km=[5,10,20,50,100].find(q=>q*k/111>50)||100,px=km*k/111;
+ g+=`<rect x="8" y="${H-24}" width="${f(px+40)}" height="18" fill="#fff" opacity=".8" rx="4"/><line x1="12" y1="${H-12}" x2="${f(12+px)}" y2="${H-12}" stroke="#222" stroke-width="2"/><text x="${f(16+px)}" y="${H-9}" font-size="9" fill="#222">${km} km</text><text x="${W-6}" y="12" font-size="11" font-weight="700" text-anchor="end" fill="#222">N ↑</text></svg>`;
+ return g}
+function abaMapa(box,loc){
+ const o=ld();let v={x:loc.lon,y:loc.lat,z:o.mz||1.5},cam=o.mcam||"vento",ti=0,M=null,G=null;
+ box.innerHTML=`<div class="cu-seg"><button data-cm="vento">Vento</button><button data-cm="chuva">Chuva e raio</button><button data-cm="nada">Só o mapa</button><span style="flex:1"></span><button data-zm="-1" aria-label="Diminuir">−</button><button data-zm="1" aria-label="Aumentar">+</button><button data-ctr>⌖</button></div>
+ <div data-mv><p class="cu-n">Carregando o mapa…</p></div><label class="cu-l" data-tl hidden><span data-tt style="min-width:120px"></span><input type="range" min="0" value="0" data-tr style="flex:1"></label><p class="cu-n" data-ml></p>`;
+ const mv=box.querySelector("[data-mv]"),tr=box.querySelector("[data-tr]");
+ const draw=()=>{mv.innerHTML=mapaSVG(M,G,ti,cam,v,loc);box.querySelectorAll("[data-cm]").forEach(b=>b.classList.toggle("on",b.dataset.cm===cam));
+  if(G){const t=G.tempos[ti];box.querySelector("[data-tt]").textContent=new Date(t).toLocaleString("pt-BR",{weekday:"short",day:"2-digit",hour:"2-digit"})+"h"}
+  const x=ld();x.mz=v.z;x.mcam=cam;sv(x)};
+ box.querySelector("[data-ml]").innerHTML=`Setas: para onde o vento sopra, com a velocidade em km/h (verde fraco, amarelo moderado, laranja forte, vermelho muito forte). Chuva: mm em 1 hora; ⚡ = energia para tempestade (CAPE acima de 1.000). Arraste para mover. Mapa: © colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a> (ODbL), desenhado pelo app. Vento e chuva: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0).`;
+ carregaMapa().then(j=>{M=j;draw()},()=>{mv.innerHTML=`<p class="cu-n">O mapa ainda não foi baixado. Ele chega sozinho com a próxima atualização do app (precisa de internet uma vez).</p>`});
+ carregaPrevArq().then(P=>{G=P.grade;if(!G)return;const ag=Date.now();ti=Math.max(0,G.tempos.findIndex(t=>new Date(t).getTime()>ag-5400e3));tr.max=G.tempos.length-1;tr.value=ti;box.querySelector("[data-tl]").hidden=false;draw()},()=>{});
+ tr.oninput=()=>{ti=+tr.value;draw()};
+ box.onclick=e=>{const c=e.target.closest("[data-cm]");if(c){cam=c.dataset.cm;return draw()}const z=e.target.closest("[data-zm]");if(z){v.z=Math.max(0.8,Math.min(12,v.z*(+z.dataset.zm>0?1.6:1/1.6)));return draw()}if(e.target.closest("[data-ctr]")){v.x=loc.lon;v.y=loc.lat;draw()}};
+ let dr=null;mv.onpointerdown=e=>{if(!e.target.closest("[data-map]"))return;const r=mv.querySelector("svg").getBoundingClientRect();dr={x:e.clientX,y:e.clientY,vx:v.x,vy:v.y,s:340/r.width};mv.setPointerCapture&&mv.setPointerCapture(e.pointerId)};
+ mv.onpointermove=e=>{if(!dr)return;const k=v.z*340/2.2,cl=Math.cos(v.y*R);v.x=dr.vx-(e.clientX-dr.x)*dr.s/(k*cl);v.y=dr.vy+(e.clientY-dr.y)*dr.s/k;mv.innerHTML=mapaSVG(M,G,ti,cam,v,loc)};
+ mv.onpointerup=mv.onpointercancel=()=>{dr=null}}
 function abaPrev(el){
- const loc=local(),o=ld();
+ const o=ld();let loc=local();
  const wUrl=`https://embed.windy.com/embed.html?type=map&location=coordinates&metricRain=mm&metricTemp=%C2%B0C&metricWind=km%2Fh&zoom=8&overlay=wind&product=ecmwf&level=surface&lat=${loc.lat.toFixed(3)}&lon=${loc.lon.toFixed(3)}&detailLat=${loc.lat.toFixed(3)}&detailLon=${loc.lon.toFixed(3)}&detail=true&message=true`;
  const d=0.08,bb=[loc.lon-d,loc.lat-d*0.8,loc.lon+d,loc.lat+d*0.8].map(x=>x.toFixed(4)).join(",");
  const oUrl=`https://www.openstreetmap.org/export/embed.html?bbox=${bb}&layer=mapnik&marker=${loc.lat.toFixed(5)},${loc.lon.toFixed(5)}`;
  const on=navigator.onLine&&!NO_CLAUDE;
- const aviso=NO_CLAUDE?`<div class="cu-card cu-now"><p><b>Nesta versão, dentro do app do Claude, o Windy, o mapa e o download da previsão não abrem.</b> O Claude bloqueia sites de fora dentro dele, por segurança. Não é falta de internet.</p><p>Para ver tudo: abra o <b>Pausa pelo ícone na tela inicial do iPhone</b> (a versão <a href="${PWA_URL}" target="_blank" rel="noopener">github.io ↗</a>). Lá o Windy e o mapa carregam com internet, e a previsão fica guardada para a trilha.</p><p class="cu-n">Aqui mesmo, os botões abaixo abrem o Windy e o mapa fora do Claude.</p></div>`:"";
- el.innerHTML=`${aviso}<p class="cu-n">${NO_CLAUDE?"":on?"Você está com internet. ":"Você está sem internet: aparece só a previsão guardada. "}Local: ${esc(loc.nome==="GPS"?"sua última posição do GPS":loc.nome)}.</p>
- <h3>PREVISÃO GUARDADA · FUNCIONA SEM INTERNET</h3>
- <div class="cu-card"><div data-pv>${prevHTML(o.prev)}</div>${NO_CLAUDE?"":`<button class="cu-b" data-at>Atualizar e guardar (precisa de internet)</button>`}<p class="cu-n" data-pm></p><p class="cu-n">Guarde antes de sair para a trilha. Dados: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modelos de vários institutos.</p></div>
+ const cidades=[["GPS","Usar o GPS"],["-19.92,-43.94","Belo Horizonte"],["-21.13,-44.26","São João del-Rei"],["-21.11,-44.18","Tiradentes"],["-20.39,-43.50","Ouro Preto"],["-21.23,-43.77","Barbacena"]];
+ el.innerHTML=`<div class="cu-card"><label class="cu-l"><span>Lugar:</span><select data-cid2 style="flex:1;font-size:16px;padding:6px;border-radius:8px">${cidades.map(([k,n])=>`<option value="${k}"${(k==="GPS"&&loc.nome==="GPS")||(loc.nome===n)?" selected":""}>${n}</option>`).join("")}</select></label>${NO_CLAUDE?`<p class="cu-n">Dentro do app do Claude o GPS não funciona: escolha a cidade mais perto.</p>`:""}</div>
+ <h3>PREVISÃO · FUNCIONA SEM INTERNET</h3>
+ <div class="cu-card"><div data-pv><p class="cu-n">Carregando…</p></div>${NO_CLAUDE?"":`<button class="cu-b" data-at>Atualizar e guardar (precisa de internet)</button>`}<p class="cu-n" data-pm></p><p class="cu-n">${NO_CLAUDE?"Nesta versão a previsão chega por uma cópia que o app recebe várias vezes por dia (de Belo Horizonte e de São João del-Rei). ":""}Guarde antes de sair para a trilha. Dados: <a href="https://open-meteo.com/" target="_blank" rel="noopener">Open-Meteo.com</a> (CC BY 4.0), modelos de vários institutos.</p></div>
+ <h3>MAPA DE VENTO E CHUVA · FEITO PELO APP, FUNCIONA EM QUALQUER VERSÃO</h3>
+ <div class="cu-card" data-mapa></div>
+ ${NO_CLAUDE?`<div class="cu-card"><p class="cu-n">O Windy ao vivo e o mapa de ruas com zoom do OpenStreetMap não abrem dentro do Claude (ele bloqueia sites e imagens de fora). No Pausa do ícone do iPhone eles aparecem aqui embaixo. Daqui, abra fora: <a href="https://www.windy.com/${loc.lat.toFixed(3)}/${loc.lon.toFixed(3)}?${loc.lat.toFixed(3)},${loc.lon.toFixed(3)},8" target="_blank" rel="noopener">Windy ↗</a> · <a href="https://www.openstreetmap.org/#map=14/${loc.lat.toFixed(4)}/${loc.lon.toFixed(4)}" target="_blank" rel="noopener">mapa de ruas ↗</a></p></div>`:`
  <h3>WINDY AO VIVO · PRECISA DE INTERNET</h3>
- <div class="cu-card">${on?`<iframe src="${wUrl}" title="Windy" allow="fullscreen"></iframe>`:NO_CLAUDE?`<a class="cu-b" style="display:block;text-align:center;text-decoration:none" href="https://www.windy.com/${loc.lat.toFixed(3)}/${loc.lon.toFixed(3)}?${loc.lat.toFixed(3)},${loc.lon.toFixed(3)},8" target="_blank" rel="noopener">Abrir o Windy ↗</a>`:`<p>Sem internet, o Windy não carrega. Use a previsão guardada acima.</p>`}<p class="cu-n">Troque as camadas no próprio mapa (vento, chuva, CAPE, raios). Veja a lição “Como ler a previsão (Windy)”. <a href="https://www.windy.com/${loc.lat.toFixed(3)}/${loc.lon.toFixed(3)}" target="_blank" rel="noopener">Abrir no Windy ↗</a></p></div>
- <h3>MAPA · PRECISA DE INTERNET</h3>
- <div class="cu-card">${on?`<iframe src="${oUrl}" title="Mapa OpenStreetMap"></iframe>`:NO_CLAUDE?`<a class="cu-b" style="display:block;text-align:center;text-decoration:none" href="https://www.openstreetmap.org/#map=14/${loc.lat.toFixed(4)}/${loc.lon.toFixed(4)}" target="_blank" rel="noopener">Abrir o mapa ↗</a>`:`<p>Sem internet, o mapa não carrega. Seus pontos marcados e a seta de volta continuam funcionando (aba Pontos).</p>`}<p class="cu-n">© colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. <a href="https://www.openstreetmap.org/#map=14/${loc.lat.toFixed(4)}/${loc.lon.toFixed(4)}" target="_blank" rel="noopener">Abrir no OpenStreetMap ↗</a></p>
- <details><summary>Por que o mapa não fica offline aqui?</summary><div><p>As regras do OpenStreetMap proíbem baixar o mapa em massa para usar sem internet a partir do servidor deles. Para ter mapa offline na trilha, use o app <b>Organic Maps</b> (grátis, sem anúncios, feito com os dados do OpenStreetMap): baixe a região em casa, com Wi-Fi, e ele funciona sem sinal. Link: <a href="https://organicmaps.app/" target="_blank" rel="noopener">organicmaps.app ↗</a></p><p>O Windy também não guarda previsão offline em sites. Por isso o app guarda a própria cópia da previsão (acima).</p></div></details></div>`;
- const pm=el.querySelector("[data-pm]");
- const at=el.querySelector("[data-at]");if(at)at.onclick=()=>{pm.textContent="Baixando…";baixaPrev(local()).then(p=>{el.querySelector("[data-pv]").innerHTML=prevHTML(p);pm.textContent="Guardada. Agora abre mesmo sem internet."}).catch(()=>pm.textContent="Não consegui baixar. O sinal pode estar fraco: tente de novo em um lugar com Wi-Fi ou 4G melhor.")};
- // atualiza sozinho se estiver com internet e a cópia tiver mais de 3 h
- if(on&&(!o.prev||Date.now()-o.prev.t>3*3600000))baixaPrev(loc).then(p=>{const x=el.querySelector("[data-pv]");if(x)x.innerHTML=prevHTML(p)}).catch(()=>{});
+ <div class="cu-card">${on?`<iframe src="${wUrl}" title="Windy" allow="fullscreen"></iframe>`:`<p>Sem internet, o Windy não carrega. Use a previsão e o mapa do app, acima.</p>`}<p class="cu-n">Troque as camadas no próprio mapa (vento, chuva, CAPE, raios). Veja a lição “Como ler a previsão (Windy)”. <a href="https://www.windy.com/${loc.lat.toFixed(3)}/${loc.lon.toFixed(3)}" target="_blank" rel="noopener">Abrir no Windy ↗</a></p></div>
+ <h3>MAPA DE RUAS · PRECISA DE INTERNET</h3>
+ <div class="cu-card">${on?`<iframe src="${oUrl}" title="Mapa OpenStreetMap"></iframe>`:`<p>Sem internet, o mapa de ruas não carrega. O mapa do app, acima, e seus pontos continuam funcionando.</p>`}<p class="cu-n">© colaboradores do <a href="https://www.openstreetmap.org/copyright" target="_blank" rel="noopener">OpenStreetMap</a>. <a href="https://www.openstreetmap.org/#map=14/${loc.lat.toFixed(4)}/${loc.lon.toFixed(4)}" target="_blank" rel="noopener">Abrir no OpenStreetMap ↗</a></p></div>`}
+ <details><summary>Por que o mapa de ruas não fica offline?</summary><div><p>As regras do OpenStreetMap proíbem baixar as imagens do mapa em massa para usar sem internet. Por isso o app desenha o próprio mapa com os dados abertos (estradas principais, rios, cidades e picos). Para trilha com mapa detalhado sem sinal, use o app <b>Organic Maps</b> (grátis, feito com os dados do OpenStreetMap): baixe a região em casa, com Wi-Fi. <a href="https://organicmaps.app/" target="_blank" rel="noopener">organicmaps.app ↗</a></p></div></details>`;
+ const pv=el.querySelector("[data-pv]"),pm=el.querySelector("[data-pm]");
+ const mostra=p=>{pv.innerHTML=prevHTML(p)+(p&&p.nome?`<p class="cu-n">Previsão de ${esc(p.nome)}${p.robo?" (cópia automática)":""}.</p>`:"")};
+ const daCopia=()=>carregaPrevArq().then(P=>{const p=prevDaCidade(P,loc);const x=ld();if(p&&(!x.prev||x.prev.t<p.t||dist2(loc.lat,loc.lon,x.prev.lat,x.prev.lon)>0.05)){x.prev=p;sv(x)}mostra(ld().prev)});
+ mostra(o.prev&&dist2(loc.lat,loc.lon,o.prev.lat,o.prev.lon)<0.3?o.prev:null);
+ abaMapa(el.querySelector("[data-mapa]"),loc);
+ el.querySelector("[data-cid2]").onchange=e=>{const vv=e.target.value,x=ld();if(vv==="GPS"){pm.textContent="Pegando o GPS…";pegaGPS(()=>abaPrev(el),m=>pm.textContent=m);return}
+  const [la,lo]=vv.split(",").map(Number);x.loc={lat:la,lon:lo,nome:e.target.selectedOptions[0].textContent};sv(x);abaPrev(el)};
+ const at=el.querySelector("[data-at]");if(at)at.onclick=()=>{pm.textContent="Baixando…";baixaPrev(local()).then(p=>{mostra(p);pm.textContent="Guardada. Agora abre mesmo sem internet."}).catch(()=>daCopia().then(()=>pm.textContent="A fonte não respondeu; mostrei a cópia automática mais recente.",()=>pm.textContent="Não consegui baixar. O sinal pode estar fraco: tente de novo em um lugar com Wi-Fi ou 4G melhor."))};
+ if(NO_CLAUDE)daCopia().catch(()=>{if(!ld().prev)pv.innerHTML=`<p class="cu-n">A cópia automática da previsão ainda não chegou. Tente de novo mais tarde.</p>`});
+ else if(on&&(!o.prev||Date.now()-o.prev.t>3*3600000||o.prev.robo))baixaPrev(loc).then(mostra).catch(()=>daCopia().catch(()=>{}));
+ else if(!o.prev)daCopia().catch(()=>{});
 }
 
 function abrir(aba){

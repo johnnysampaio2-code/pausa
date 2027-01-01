@@ -1,5 +1,8 @@
 name: Dados do Céu (previsão e mapa)
 on:
+  push:
+    branches: [main]
+    paths: ["scripts/**", ".github/workflows/dados.yml"]
   schedule:
     - cron: "20 */3 * * *"   # previsão a cada 3 horas
     - cron: "40 6 1 * *"     # mapa uma vez por mês
@@ -25,7 +28,7 @@ jobs:
       - name: Previsão (Open-Meteo)
         run: python scripts/atualiza_previsao.py
       - name: Mapa (OpenStreetMap)
-        if: github.event_name == 'workflow_dispatch' && inputs.mapa || github.event.schedule == '40 6 1 * *' || hashFiles('dados/mapa.json') == ''
+        if: github.event_name == 'push' || (github.event_name == 'workflow_dispatch' && inputs.mapa) || github.event.schedule == '40 6 1 * *' || hashFiles('dados/mapa.json') == ''
         run: python scripts/baixa_mapa.py
       - name: Gravar
         run: |
