@@ -1,7 +1,7 @@
 // Pausa do Johnny: guarda o app no celular para funcionar sem internet.
 // Com internet, sempre busca a versão nova primeiro; sem internet, usa a guardada.
-const CACHE = "pausa-v31";
-const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "trilha.js", "biblioteca.js"];
+const CACHE = "pausa-v32";
+const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "trilha.js", "biblioteca.js", "ceu.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"})))).then(() => self.skipWaiting()));
@@ -24,6 +24,7 @@ self.addEventListener("fetch", e => {
   if (req.method !== "GET") return;
   const url = new URL(req.url);
   const doApp = url.origin === self.location.origin;
+  if (url.hostname === "api.open-meteo.com") return; // previsão: sempre da rede (o app guarda a própria cópia)
   if (doApp) {
     // rede primeiro (no máximo 4 s), depois a cópia guardada
     e.respondWith(new Promise(resolve => {
