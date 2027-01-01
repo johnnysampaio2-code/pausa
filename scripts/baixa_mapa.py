@@ -7,8 +7,8 @@ BBOX = "-22.3,-45.6,-19.3,-42.8"
 Q = f"""[out:json][timeout:240];
 (way["highway"~"^(motorway|trunk|primary)$"]({BBOX});way["waterway"="river"]["name"]({BBOX}););
 out tags geom qt;
-node["place"~"^(city|town)$"]({BBOX});out tags qt;
-node["natural"="peak"]["name"]["ele"]({BBOX});out tags qt;"""
+node["place"~"^(city|town)$"]({BBOX});out body qt;
+node["natural"="peak"]["name"]["ele"]({BBOX});out body qt;"""
 
 def dp(pts, tol):
     """Douglas-Peucker em graus."""
