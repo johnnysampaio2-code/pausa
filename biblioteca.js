@@ -1,0 +1,366 @@
+/* Biblioteca de preparo e sobrevivência — Pausa do Johnny.
+   Guia essencial escrito em português, guardado no app (abre sem internet),
+   + catálogo com links para InfoAlfasa, Sobrevivencialismo e Ready.gov (precisa de internet). */
+(function(){
+const D="https://drive.google.com/file/d/";
+const IA="https://www.infoalfasa.com.br/p/";
+const SV="https://sobrevivencialismo.com/";
+
+/* ---------- GUIA ESSENCIAL (offline) ----------
+   Cada tópico: [id, título, html, fonte] */
+const GUIA=[
+["calma","Primeiro: calma e PARE",`
+<p>Em qualquer emergência, antes de agir: <b>P</b>are, <b>A</b>valie (respire e olhe em volta), <b>R</b>aciocine (o que é mais urgente?), <b>E</b>xecute uma coisa de cada vez.</p>
+<ul><li>Respire devagar: solte o ar mais longo do que puxa (puxa 4, solta 6) por 1 a 2 minutos. Respiração lenta reduz a ativação do corpo e ajuda a pensar.</li>
+<li>Prioridade: 1) segurança (saia do perigo), 2) pedir ajuda, 3) sangramento e respiração de quem está ferido, 4) abrigo, 5) água, 6) comida.</li>
+<li>Não se culpe no meio da crise. Foque no próximo passo que está no seu controle.</li>
+<li>Quem estudou antes entra menos em pânico. Ler este guia com calma hoje já conta.</li></ul>`,
+"Sobrevivencialismo, “Manter a calma” (2026); Zaccaro et al. 2018, revisão sobre respiração lenta"],
+
+["numeros","Telefones e alertas no Brasil",`
+<ul><li><b>192</b> SAMU · <b>193</b> Bombeiros · <b>199</b> Defesa Civil · <b>190</b> Polícia Militar.</li>
+<li><b>Alerta da Defesa Civil por SMS:</b> mande seu CEP para <b>40199</b> (grátis). Chega aviso de chuva forte, enchente e deslizamento.</li>
+<li>O iPhone também recebe o “Defesa Civil Alerta” na tela. Deixe ligado em Ajustes &gt; Notificações &gt; Alertas de Emergência.</li>
+<li>Ao ligar: diga o que aconteceu, onde (ponto de referência) e quantas pessoas. Siga o que o atendente pedir e não desligue primeiro.</li>
+<li>Sem sinal para ligar? Tente SMS: às vezes passa com sinal fraco. Suba para um ponto mais alto.</li></ul>`,
+"Defesa Civil Nacional (40199); Ministério da Saúde"],
+
+["plano","Plano da família (15 minutos)",`
+<ul><li>Dois pontos de encontro: um perto de casa e um fora do bairro.</li>
+<li>Um contato de referência em outra cidade: todos avisam essa pessoa que estão bem.</li>
+<li>Números importantes anotados em papel na carteira (o celular pode acabar a bateria).</li>
+<li>Documentos (RG, CPF, plano de saúde, receitas) fotografados e numa pasta plástica pronta para pegar.</li>
+<li>Saiba onde fechar o registro de água, o gás e desligar o disjuntor geral.</li>
+<li>Remédios de uso contínuo: tenha reserva de pelo menos 2 semanas e a receita.</li></ul>`,
+"Ready.gov, “Make a plan” (governo dos EUA), adaptado ao Brasil"],
+
+["kit","Kit de emergência de casa",`
+<ul><li><b>Água:</b> 4 litros por pessoa por dia (beber e higiene). Mínimo 3 dias; ideal 2 semanas em casa. No calor, pode dobrar.</li>
+<li><b>Comida</b> que não estraga para vários dias (enlatados, grãos, aveia, castanhas, leite em pó) e abridor de lata manual.</li>
+<li>Lanterna e pilhas extras · rádio a pilha ou a manivela · carregador portátil (power bank) carregado.</li>
+<li>Kit de primeiros socorros · remédios de uso contínuo · apito · máscara PFF2.</li>
+<li>Lona plástica, tesoura e fita adesiva larga · lenço umedecido, sacos de lixo e abraçadeiras.</li>
+<li>Alicate ou chave inglesa (fechar gás e água) · mapa impresso da região · dinheiro trocado.</li>
+<li>Guarde tudo em 1 ou 2 caixas fáceis de carregar. Revise a cada 6 meses: troque o que vence e a água que você mesmo engarrafou.</li></ul>`,
+"Ready.gov, “Build a kit” (1 galão ≈ 4 L por pessoa por dia)"],
+
+["mochila","Mochila da trilha: os 10 essenciais",`
+<ol><li>Navegação: mapa offline no celular + mapa e bússola, se puder.</li><li>Lanterna de cabeça e pilhas.</li><li>Proteção solar: boné, óculos, protetor.</li><li>Primeiros socorros (gaze, esparadrapo, atadura, luvas).</li><li>Canivete ou faca.</li><li>Fogo: isqueiro + fósforo em saco plástico.</li><li>Abrigo: manta térmica ou anorak.</li><li>Comida extra.</li><li>Água extra (e um jeito de tratar).</li><li>Roupa extra seca.</li></ol>
+<p>Mais: <b>apito</b> no peito e <b>avise alguém</b> do roteiro e da hora de volta. Se não voltar, essa pessoa aciona o 193.</p>`,
+"The Mountaineers, “Ten Essentials”; Sobrevivencialismo"],
+
+["agua","Água: quanto guardar e como tratar",`
+<ul><li>Água turva: deixe descansar e coe num pano limpo ou filtro de café <b>antes</b> de tratar.</li>
+<li><b>Ferver (o mais seguro):</b> fervura forte por 1 minuto inteiro. Deixe esfriar. Passar de um pote para outro melhora o gosto.</li>
+<li><b>Água sanitária (hipoclorito 2 a 2,5%, sem perfume, sem alvejante):</b> 2 gotas por litro, misture e espere 30 minutos. Deve ficar um leve cheiro de cloro.</li>
+<li><b>Sol (SODIS):</b> garrafa PET transparente de até 2 L, água clara, deitada ao sol forte por 6 horas (2 dias se estiver nublado). Reserva, quando não há outro jeito.</li>
+<li>Água de enchente não serve para beber nem tratada em casa.</li>
+<li>Água que você mesmo engarrafou: troque a cada 6 meses. Garrafa de fábrica: guarde fechada, em lugar fresco e escuro.</li></ul>`,
+"Ready.gov “Water”; Ministério da Saúde (2 gotas de hipoclorito 2,5%/L); OMS sobre SODIS"],
+
+["enchente","Enchente",`
+<ul><li><b>Nunca atravesse água corrente</b>, a pé ou de carro. 15 cm de água corrente derrubam um adulto; 30 cm arrastam um carro. Dê meia-volta.</li>
+<li>Se a água começar a subir: vá para um lugar alto. Se for seguro, desligue a energia no disjuntor geral.</li>
+<li>Não encoste em fios e postes. Água pode esconder buracos e bueiros abertos.</li>
+<li>Depois: água e lama de enchente são contaminadas (risco de leptospirose). Use bota e luva na limpeza. Febre, dor no corpo e na panturrilha até 30 dias depois: procure atendimento e diga que teve contato com enchente.</li>
+<li>Comida que encostou na água da enchente vai fora, mesmo embalada (exceto lata intacta, lavada e desinfetada).</li></ul>`,
+"Ready.gov “Floods”; Ministério da Saúde (leptospirose)"],
+
+["desliza","Deslizamento de terra",`
+<p>Sinais de perigo: saia de casa já e ligue 199.</p>
+<ul><li>Rachaduras novas em paredes, piso ou no terreno.</li><li>Portas e janelas que começam a emperrar.</li><li>Árvores, postes ou muros inclinando.</li><li>Água barrenta brotando do barranco, ou uma nascente que some de repente.</li><li>Estalos, ronco ou barulho de terra se mexendo.</li></ul>
+<p>Em chuva forte e contínua em área de encosta, durma fora se a Defesa Civil avisar. Não volte para buscar coisas.</p>`,
+"Defesa Civil; Ready.gov “Landslides”"],
+
+["raio","Raio e tempestade",`
+<ul><li><b>Regra dos 30:</b> se o trovão chega menos de 30 segundos depois do clarão, procure abrigo. Espere 30 minutos depois do último trovão para sair.</li>
+<li>Abrigo seguro: prédio fechado ou carro de metal com janelas fechadas. Barraca, quiosque e ponto de ônibus não protegem.</li>
+<li>Na trilha: saia de topo de morro e de campo aberto. Fique longe de árvore isolada, cerca de arame, água e objetos de metal.</li>
+<li>Em grupo, espalhem-se a alguns metros uns dos outros.</li>
+<li>Dentro de casa: evite banho e aparelhos ligados na tomada durante a tempestade.</li>
+<li>Pessoa atingida por raio não fica com carga: pode tocar e socorrer. Sem respiração: 192 e massagem cardíaca.</li></ul>`,
+"NOAA/National Weather Service; Ready.gov; INPE/ELAT"],
+
+["calor","Calor forte e insolação",`
+<ul><li><b>Insolação (grave):</b> pele quente e vermelha, muitas vezes sem suor, confusão, tontura ou desmaio. Ligue 192 e esfrie já: sombra, tire roupa, água fria no corpo todo, gelo no pescoço, axilas e virilha.</li>
+<li><b>Exaustão pelo calor:</b> muito suor, palidez, cãibra, fraqueza, dor de cabeça, enjoo. Vá para lugar fresco, tire excesso de roupa, beba água ou isotônico. Se piorar ou passar de 1 hora, procure atendimento.</li>
+<li>Em dias muito quentes, treine cedo ou dentro de casa e leve água.</li></ul>`,
+"Ready.gov “Extreme heat”"],
+
+["energia","Falta de energia",`
+<ul><li>Geladeira fechada mantém a comida segura por cerca de 4 horas. Freezer cheio, cerca de 48 horas (meio cheio, 24 h). Abra o mínimo possível.</li>
+<li><b>Nunca</b> use gerador, fogareiro, churrasqueira ou carvão dentro de casa ou na garagem: monóxido de carbono mata sem cheiro.</li>
+<li>Desligue aparelhos da tomada para evitar pico quando a luz voltar. Deixe uma lâmpada ligada para saber quando voltou.</li>
+<li>Prefira lanterna a vela.</li></ul>`,
+"Ready.gov “Power outages”; FoodSafety.gov"],
+
+["perdido","Perdido na trilha: fique e sinalize",`
+<ul><li><b>Fique onde está</b>, a não ser que o lugar seja perigoso. É mais fácil o resgate achar quem está parado.</li>
+<li><b>Regra do 3 = socorro:</b> 3 apitos de 1 segundo, pausa de 1 minuto, repita. À noite, a cada 15 a 20 minutos para poupar energia.</li>
+<li><b>Espelho ou tela do celular:</b> no sol, 3 reflexos, pausa, repita. Comece assim que ouvir motor de avião ou helicóptero.</li>
+<li><b>Sinais no chão</b> (pelo menos 3 m, cor que contraste): <b>V</b> = preciso de ajuda · <b>X</b> = preciso de ajuda médica · seta = fui nesta direção.</li>
+<li><b>Fumaça:</b> de dia, folha verde ou capim úmido na fogueira faz fumaça branca. Três fogueiras em triângulo é o sinal máximo (só se for seguro, sem risco de incêndio).</li>
+<li>Roupa colorida ou manta térmica aberta no lugar mais aberto.</li>
+<li>Celular: economize bateria, ligue de tempos em tempos para ver sinal, tente SMS. Se precisar sair, deixe uma marca com direção, data e hora.</li></ul>`,
+"Resumo de Sobrevivencialismo, “Maneiras de sinalizar” (2026); sinais terra-ar da OACI"],
+
+["orienta","Orientação sem GPS",`
+<ul><li><b>Antes de sair:</b> baixe o mapa offline da região (Apple Mapas ou Google Maps &gt; baixar mapa offline). O GPS do iPhone funciona sem internet.</li>
+<li><b>Sol:</b> nasce mais ou menos a leste e se põe a oeste. No Brasil (hemisfério sul), perto do meio-dia o sol fica para o <b>norte</b>.</li>
+<li><b>Cruzeiro do Sul (à noite):</b> prolongue o braço maior da cruz cerca de 4,5 vezes o tamanho dele. Desse ponto, desça reto até o horizonte: ali é o sul.</li>
+<li>Siga rio ou córrego para baixo só se o terreno for seguro: costuma levar a estradas e casas, mas pode ter cachoeira e barranco.</li>
+<li>Marque pontos de referência enquanto anda (e olhe para trás: o caminho de volta parece diferente).</li></ul>`,
+"Manual de orientação com mapa e bússola (InfoAlfasa); Sobrevivencialismo, “Leitura de mapas” e “Navegação noturna”"],
+
+["fogo","Fogo com segurança",`
+<ul><li>Fogo precisa de 3 coisas: calor, combustível e ar.</li>
+<li>Junte antes de acender, tudo seco: <b>isca</b> (capim seco, casca fina, algodão), <b>gravetos</b> (finos como palito, depois como lápis) e <b>lenha</b> (grossura do pulso).</li>
+<li>Monte em forma de tenda com a isca no meio, acenda por baixo e sopre de leve na base.</li>
+<li>Limpe 3 metros em volta (sem folha seca), longe de árvores e raízes. Nunca deixe o fogo sozinho.</li>
+<li>Para apagar: água, mexa as cinzas, mais água, até ficar frio ao toque.</li>
+<li>Em parques e unidades de conservação, fogueira costuma ser proibida. Veja a regra do local.</li></ul>`,
+"Série Ar Livre vol. 14 e manuais de bushcraft (InfoAlfasa); ICMBio"],
+
+["abrigo","Abrigo, frio e hipotermia",`
+<ul><li>Em emergência, abrigo vem antes de comida. Regra aproximada dos 3: 3 minutos sem ar, 3 horas sem abrigo no frio intenso, 3 dias sem água, 3 semanas sem comida.</li>
+<li>O chão rouba mais calor que o ar: isole o corpo com folhas secas, mochila ou galhos (uns 20 cm).</li>
+<li>Proteja do vento e da chuva: lona ou manta térmica amarrada entre árvores, com inclinação para a água escorrer.</li>
+<li>Abrigo pequeno aquece mais rápido. Roupa molhada tira calor: troque assim que puder.</li>
+<li><b>Hipotermia:</b> tremor forte, mãos desajeitadas, fala enrolada, confusão. Tire a roupa molhada, agasalhe (cabeça também), manta térmica, bebida morna e doce se estiver acordado. Tremor que para com confusão é grave: 193.</li></ul>`,
+"Manual de campanha (abrigo) do Exército Brasileiro e Série Ar Livre vol. 2 (InfoAlfasa); Sobrevivencialismo, “Quanto frio um ser humano aguenta?”"],
+
+["nos","4 nós que resolvem quase tudo",`
+<ul><li><b>Nó direito:</b> une duas pontas de mesma grossura (atadura, amarrar pacote). Direita sobre esquerda e passa por baixo; depois esquerda sobre direita e passa por baixo.</li>
+<li><b>Lais de guia:</b> laço fixo que não aperta (em volta da cintura, num tronco). Faça uma pequena volta na corda, passe a ponta por dentro dela (“o coelho sai da toca”), dê a volta atrás da corda principal (“contorna a árvore”) e volte pela mesma volta (“entra na toca”). Aperte.</li>
+<li><b>Volta do fiel:</b> prende a corda num poste ou galho. Duas voltas cruzadas em volta do poste, com a ponta passando por baixo da segunda.</li>
+<li><b>Nó de oito:</b> trava na ponta da corda para ela não escapar. Faça um laço, dê meia volta em torno da corda e passe a ponta pelo laço: fica um “8”.</li></ul>
+<p class="bz-n">Para ver com desenhos: apostilas de nós na lista abaixo (Escotismo e Bushcraft).</p>`,
+"Apostila de nós e amarras AR-38 e Série Ar Livre vol. 1 (InfoAlfasa)"],
+
+["socorro","Primeiros socorros essenciais",`
+<p><b>Sempre:</b> veja se o lugar é seguro, ligue 192 e use luva ou saco plástico nas mãos se tiver.</p>
+<h4>Sangramento forte</h4><ul><li>Pressione firme com pano limpo, direto no ferimento, por 10 minutos sem tirar para olhar. Se encharcar, ponha outro pano por cima.</li><li>Sangramento de braço ou perna que não para com pressão e ameaça a vida: torniquete 5 a 8 cm acima do ferimento (nunca em cima da articulação), aperte até parar e anote a hora.</li></ul>
+<h4>Não respira ou não responde</h4><ul><li>Ligue 192 no viva-voz. Massagem no centro do peito, mãos sobrepostas, braços retos: 100 a 120 por minuto, afundando 5 a 6 cm. Não pare até o socorro chegar ou a pessoa reagir. Se houver desfibrilador (DEA), ligue e siga a voz.</li></ul>
+<h4>Engasgo (adulto consciente que não consegue falar nem tossir)</h4><ul><li>Manobra de Heimlich: por trás, punho fechado acima do umbigo, a outra mão por cima, puxe para dentro e para cima com força, até sair. Se desmaiar: 192 e massagem cardíaca.</li></ul>
+<h4>Queimadura</h4><ul><li>Água corrente fria (não gelada) por 20 minutos. Tire anel e relógio antes de inchar.</li><li>Cubra com plástico filme ou pano limpo. Não passe pasta de dente, manteiga, pó de café. Não estoure bolhas.</li><li>192 se for grande, no rosto, mãos, pés, genitais, ou se for elétrica ou química.</li></ul>
+<h4>Corte, arranhão e perfuração</h4><ul><li>Lave muito com água e sabão, tire sujeira visível, cubra. Furo de prego ou arame parece pequeno mas pode ser fundo: procure atendimento.</li><li>Vacina antitetânica: reforço a cada 10 anos.</li></ul>
+<h4>Torção e fratura</h4><ul><li>Suspeita de fratura: não tente pôr no lugar. Imobilize como está (tala com galho ou papelão e atadura) e leve para atendimento.</li><li>Torção: repouso, gelo enrolado em pano por 20 minutos, membro elevado.</li></ul>
+<h4>Picada de cobra, escorpião ou aranha</h4><ul><li>Veja a tela <b>Trilha segura</b>: o que fazer e hospitais com soro perto de você.</li></ul>
+<p class="bz-n">Isto não substitui um curso prático. Vale muito fazer um curso de primeiros socorros (Cruz Vermelha, SAMU, Bombeiros).</p>`,
+"Ministério da Saúde; diretrizes AHA 2020/2025 de RCP; Stop the Bleed (ACS); Cruz Vermelha; Sociedade Brasileira de Queimaduras"],
+
+["despensa","Despensa e conservação de alimentos",`
+<ul><li>Base que dura: arroz, feijão, macarrão, aveia, farinha, enlatados (atum, sardinha, milho), óleo, sal, açúcar, leite em pó, castanhas.</li>
+<li>Compre um pouco a mais do que já come e use em rodízio: o mais antigo sai primeiro.</li>
+<li>Guarde em lugar fresco, seco e escuro, em pote fechado (protege de umidade e bichos).</li>
+<li>Lata estufada, amassada na emenda, vazando ou com cheiro estranho: jogue fora sem provar. Conserva caseira mal feita pode causar botulismo.</li>
+<li>Desidratar, congelar e embalar a vácuo aumentam a validade. Congelado depende de energia.</li></ul>`,
+"Sobrevivencialismo, “Produtos básicos da despensa” (2026); manuais de conservação e desidratação (InfoAlfasa); Anvisa"],
+
+["radio","Rádio e comunicação de reserva",`
+<ul><li>Um rádio a pilha (AM/FM) recebe avisos quando internet e celular caem.</li>
+<li>Para <b>transmitir</b> em rádio amador é preciso o certificado COER da Anatel. Ouvir é livre.</li>
+<li>Pedido de socorro por voz: “MAYDAY, MAYDAY, MAYDAY”, quem é, onde está, o que aconteceu.</li>
+<li>Alfabeto fonético (soletrar nome e lugar): Alfa, Bravo, Charlie, Delta, Echo, Foxtrot, Golf, Hotel, India, Juliett, Kilo, Lima, Mike, November, Oscar, Papa, Quebec, Romeo, Sierra, Tango, Uniform, Victor, Whiskey, X-ray, Yankee, Zulu.</li></ul>`,
+"Apostilas de radioamador e código Q (InfoAlfasa); Anatel"],
+];
+
+/* ---------- CATÁLOGO (precisa de internet) ---------- */
+const CAT=[
+{t:"InfoAlfasa · Sobrevivência",u:IA+"sobrevivencia.html",it:[
+["Manual de orientação com mapa e bússola",D+"0B1N3W5MhHVUSOXY5MkhzUmhOT2M/view?usp=sharing&resourcekey=0-2xaWscoYljfzVmVbhDjSBA"],
+["Manual de sobrevivência",D+"0B1N3W5MhHVUSUDJOdEFGdWZJNDg/view?usp=sharing&resourcekey=0-8Mxx9lT6Cn1an8_80bxVnQ"],
+["Captação emergencial e uso doméstico de água de chuva",D+"0B1N3W5MhHVUSb2Q1QjVWQk43N28/view?usp=sharing&resourcekey=0-WK7IobPj7F5iiAT5mWQgMw"],
+["Segurança pessoal em áreas de alto risco",D+"0B1N3W5MhHVUSelFpRE81WVBqZmM/view?usp=sharing&resourcekey=0-odt_35Ph1uwvaZxQc-D2KQ"],
+["Você é um sobrevivencialista de verdade? (Julio Lobo)",D+"0B1N3W5MhHVUSUGFfdkoxT3B1NE0/view?usp=sharing&resourcekey=0-_Bjgly2VkX5siKNMRliwdQ"],
+["Autossuficiência para mil dias",D+"1VlwmPlFwThH6Xbcf1tf0_fVg8rlS4hAo/view?usp=sharing"],
+["Caderno de consumo sustentável: construções",D+"1kecyio4ETBoi5jndKeF2ADH4XJkaqjRz/view?usp=sharing"],
+["Curso de bioconstrução",D+"1DaInOCIpmVDdPcKpssyf8WQx9ZSODziD/view?usp=sharing"],
+["Manual de sobrevivência completo (US Army)",D+"1HllswQTG4o6tuVJ64JJ2wb1PrBcWQmE_/view?usp=sharing"],
+["Manual técnico de plantas comestíveis (identificação em campo)",D+"1hfrcFsrl_cfMb2EJqMjHhmCOw9cXk-m8/view?usp=sharing"],
+["Sobrevivencialismo",D+"1C2HJIjHBXfJvs5TdhPrYfChznP-SNlL5/view?usp=sharing"],
+["Guia básico de sobrevivência (Giuliano Toniolo) · livro à venda","https://loja.uiclap.com/titulo/ua34904/"]]},
+{t:"InfoAlfasa · Primeiros socorros",u:IA+"primeiros-socorros.html",it:[
+["Cartilha para tratamento de emergência das queimaduras",D+"1UR5NdHOiuog9b6UcpoU0aUsZvgV3d8IZ/view?usp=sharing"],
+["Orientação para vítimas de queimaduras de 1º grau",D+"1mUaEFytv1VPWwaWEHNz3zW6k6mmtlT73/view?usp=sharing"],
+["Orientação para vítimas de queimaduras de 2º grau",D+"1IYrt11OR8L9dajWLMwZtuA9Hug0FAt9z/view?usp=sharing"],
+["Tratamento de emergência das queimaduras",D+"1_Iety8vp7gwzFBAH8gh-RDxqY0XFj5mu/view?usp=sharing"],
+["Manual de diluição de medicamentos injetáveis (profissionais)",D+"0B1N3W5MhHVUSVlZBZUszTnNfdWs/view?usp=sharing&resourcekey=0-o17T6LaUNbmD03_ZN_HKkQ"]]},
+{t:"InfoAlfasa · Preparação",u:IA+"preparacao.html",it:[
+["Guia de mochilas improvisadas",D+"0B1N3W5MhHVUSd245YlFfd1FFdlk/view?usp=sharing&resourcekey=0-2Y0FSnxOc2_Q51An1ivbAw"],
+["Conservação de alimentos",D+"1H2nmOe3WqN0QBJmLeHMoOJKt4fhFAHcq/view?usp=sharing"],
+["Manual de desidratação de alimentos",D+"0B1N3W5MhHVUSTTNieDhOWlBlV3M/view?usp=sharing&resourcekey=0-V77dEKl9pA1w4531aNBptg"],
+["Dossiê de alimentos desidratados",D+"1cUWYmIlk5mhDAw-jGPu3R2djSgSpVks0/view?usp=sharing"],
+["Vegetais desidratados",D+"1pyWe8XqGUfWqtuRu4OOZLe08OZT4p-gO/view?usp=sharing"],
+["A utilização de açúcar como conservante",D+"1XMnidH8UM6YePFa1rY3AVlI_PXDrpf-o/view?usp=sharing"],
+["Captação emergencial de água de chuva",D+"1oTQaYvD7HBqbzsdovmIlaGJ9Eqizu-Le/view?usp=sharing"],
+["Produção de carvão ativado a partir de resíduos vegetais",D+"15rsK1m32fMF3EOchYSnepfHlJVMsS9hT/view?usp=sharing"],
+["Construção e instalação de aquecedor solar",D+"0B1N3W5MhHVUSZ1RINWRRNTBpdVk/view?usp=sharing&resourcekey=0-De9cREQazRn_O2p8Kd1xbA"],
+["Construção de um biodigestor caseiro",D+"0B1N3W5MhHVUScTN5aEIzbWJLTk0/view?usp=sharing&resourcekey=0-W6VaYkWPLw6YQbfCd8HvPw"],
+["Gerador eólico com motor de ventilador de teto",D+"1fdunJbtJgPf7VV3M4RIwAcR8l8abcbfD/view?usp=sharing"],
+["Curso de bioconstrução",D+"0B1N3W5MhHVUSVjFxbDdLbGFEZHM/view?usp=sharing&resourcekey=0-djKD4HvdjjxD6ejCrOr-3A"],
+["Anzóis: como escolher o anzol correto",D+"1HoFKNQzwlXPAX7vbafehUffWHBI5uWLe/view?usp=sharing"],
+["Máscara improvisada de gás lacrimogêneo",D+"0B1N3W5MhHVUSX0E3c3pfc0k5bTg/view?usp=sharing&resourcekey=0-SbWgyXmSU9i6VJ54JM-eLg"],
+["Simpósio sobre o descarte correto do óleo de cozinha",D+"1sQT4XQ-WsWgW_90BsZ2Ufy6I9sft_2c1/view?usp=sharing"]]},
+{t:"InfoAlfasa · Bushcraft e artes mateiras",u:IA+"blog-page.html",it:[
+["Manual de campanha (abrigo) do Exército Brasileiro",D+"0B1N3W5MhHVUSZFJsU1RCWE5iWlU/view?usp=sharing&resourcekey=0-u750AD7j7YKvkhAvmyBelA"],
+["Apostila de nós e amarras (especialidade AR-38)",D+"1ghO0I-mlR5cQmemJYxlWwJyEtJvUt9Tj/view?usp=sharing"],
+["Pegadas: série boas práticas, livro 3",D+"1BYiyVOmkihctcXiACxLbUii4Jq04wcBn/view?usp=sharing"],
+["Bushcraft first aid (Dave Canterbury) · inglês",D+"1pwp0z9Da3ChiRHH4KICaT7dR3go7As7n/view?usp=sharing"],
+["Essential bushcraft (Ray Mears) · inglês",D+"1Q0zBigGOaj2Pr5LpwmgGZ-L6ppWyhvBJ/view?usp=sharing"],
+["Bushcraft: outdoor skills and wilderness survival (Mors Kochanski) · inglês",D+"1Qc38IkCz8n_BR--2VNZEiz5YaJUiPgAJ/view?usp=sharing"],
+["Northern bushcraft (Mors Kochanski) · inglês",D+"1f4m_SCoyYYRYnUi9VLyBNOUZpcgGoFXm/view?usp=sharing"],
+["Advanced bushcraft · inglês",D+"1e_kc7Wvhi12ksss0GVOukS2PsFnLZaPA/view?usp=sharing"],
+["Bushcraft: the ultimate guide to survival in the wilderness · inglês",D+"1JIGZtBw3YMgtVgvC6ih2No1c08ozWcWx/view?usp=sharing"],
+["Bushcraft & survival skills · inglês",D+"1N8e0f-dIDl7z0oCf7lcBlG3z2N2l5KqJ/view?usp=sharing"],
+["Primitive skills and crafts · inglês",D+"1J6uQxBZNiGlObhltOTf3Rubn9GKM9hB2/view?usp=sharing"],
+["Pioneering knots & lashings (Troop 24) · inglês",D+"1PN6SK9xL3-AC6pYXq07u9w1UOjVn8brM/view?usp=sharing"],
+["Bush leatherwork (Ron Edwards) · inglês",D+"1QCLDU6RE9CjPrUH4sjOjmekwo2iZ6vjS/view?usp=sharing"],
+["Spoon carving (Peter Follansbee) · inglês",D+"1qUDSV28gUajhGU-eisH8l5jfjrfAEfs1/view?usp=sharing"]]},
+{t:"InfoAlfasa · Escotismo",u:IA+"blog-page_9.html",it:[
+["Guia de identificação de pegadas",D+"0B1N3W5MhHVUSdnpLcTFzVFRoRkk/view?usp=sharing&resourcekey=0-jrys1R2K1pYsDoQLhpsEfw"],
+["Manual do escoteiro 7: abrigos",D+"1eJ5L1qNVLRKhFncQ9Nh-3VbGIq3O-wWU/view?usp=sharing"],
+["Curso técnico de nós e amarras",D+"12tMR92q2-rExYSgp_t-51_roqB_r2nvg/view?usp=sharing"],
+["Manual de nós avançado (Daniel Maldonado)",D+"117DnBmYyr8xvKnyRkj9hgcPorqumjidT/view?usp=sharing"],
+["Série Ar Livre 1: nós e amarras",D+"1XNFKhC6OiQKZFgF0w855drECIIBNiNXb/view?usp=sharing"],
+["Série Ar Livre 2: abrigos e barracas",D+"0B1N3W5MhHVUSYXM3QVRmQlJVSW8/view?usp=sharing&resourcekey=0-pPV8TS8jdHFIyrxJ30IGHQ"],
+["Série Ar Livre 3: ferramentas no campo",D+"1oauh10Eqpx8wwfBs02cI2yrL1alG_BM9/view?usp=sharing"],
+["Série Ar Livre 4: balsas e canoas",D+"1O9D3DUHVrDsnj_okwK8k0EVqc9wp8d_7/view?usp=sharing"],
+["Série Ar Livre 5: pontes",D+"1MbRh4AiW4S-PYhme74YtJJU9CyWaLNiT/view?usp=sharing"],
+["Série Ar Livre 6: torres e mastros",D+"1D8BcVNu9Pg8Kt-zyWn0lYdVVWMqssWvC/view?usp=sharing"],
+["Série Ar Livre 7: instalações no campo",D+"1WLfWgYJajQP3DZoMVqH3z_fW2YjEUi_s/view?usp=sharing"],
+["Série Ar Livre 8: truques e habilidades",D+"0B1N3W5MhHVUSYkRaOGNDMTB2RFE/view?usp=sharing&resourcekey=0-TuuWXlagrPLy0rOGNFCSMw"],
+["Série Ar Livre 9: atividades e jogos",D+"1bpkl3Nq9B8G_8R1vyQ_cLEyqe3D0w455/view?usp=sharing"],
+["Série Ar Livre 10: instalações de cozinha",D+"1DjoEcIPKZ24khazYhzBage0d-5cb7Gzc/view?usp=sharing"],
+["Série Ar Livre 11: trabalho com cabos",D+"1tEPK1iTCu8bJmnWVRYXy785Htppg-vgQ/view?usp=sharing"],
+["Série Ar Livre 12: instalações de campo II",D+"17gjlmTQtUy_f_fHeV_GaU5TnaAVL-b8Z/view?usp=sharing"],
+["Série Ar Livre 13: instalações de cozinha II",D+"1_knenvjZCL0HeS7F63o-GQgKzpvvimt3/view?usp=sharing"],
+["Série Ar Livre 14: fogo e cozinha mateira",D+"0B1N3W5MhHVUSM1E3RS1kZWZUcGM/view?usp=sharing&resourcekey=0-gZ6SZYaC4jlb9ATo-LJlAA"],
+["Guia de mochilas improvisadas",D+"12VMGm2E67USn93TgWfFvN7Jiod29vpFd/view?usp=sharing"],
+["Manual do escoteiro mirim (3ª edição)",D+"0B1N3W5MhHVUSUWI0X3IyeGZuX00/view?usp=sharing&resourcekey=0-PJCjOxCOYkUQoWNqhyCtkw"],
+["Biblioteca do escoteiro mirim",D+"1wyTqW3Q_KaPL_cnwZgaCdj-PstMwKKGv/view?usp=sharing"],
+["Escotistas em ação",D+"1xx8umAEkgfTEp_nRvPNcYk3m6vOsPFQL/view?usp=sharing"],
+["Estatuto 2018 da União dos Escoteiros do Brasil",D+"1b4H4avBEZ7VbuMA-6xqZqQ-V4F9GpGXr/view?usp=sharing"]]},
+{t:"InfoAlfasa · Radioamadorismo",u:IA+"radioamadorismo.html",it:[
+["Procedimento para obtenção do COER",D+"16IdYU64jYfi1dRXTeQmL7tx8OcqiUEnA/view?usp=sharing"],
+["Apostila COER: rádio amador",D+"1abVcEUcN956PE9wl6g49l4M0k3_I41sQ/view?usp=sharing"],
+["Apostila LABRE-DF: ética e técnica operacional",D+"1FlYTvIJewUFkfiP2RL4M6A87f2LByVR4/view?usp=sharing"],
+["Código Q completo",D+"1kiEhFFD3bmGOChcGv_GbaspDHLzjrx5V/view?usp=sharing"],
+["Código Q e código fonético",D+"1HLXfV_oxDNsCVzWRNChupfJ21qWdWl4L/view?usp=sharing"],
+["Teste: legislação de telecomunicações",D+"1zMtKPE2B2UUHyU-NIXDKk8EmuJ9gd5ZI/view?usp=sharing"],
+["Teste: radioeletricidade",D+"1cIvWeuwYFVve2qvqeYQVXEY4wdLcTj8i/view?usp=sharing"],
+["Teste: técnica e ética operacional",D+"1g_Jv9CkT1WPsU_7dUJ8ZHtSdYmBa0fsM/view?usp=sharing"],
+["Erratas das apostilas de exame",D+"1FKoUPZL4nzti3o2TGGSHopLRDoKBgwhU/view?usp=sharing"],
+["Estatuto LABRE-RJ 2017",D+"10HBkQyvGP8bCqtihDywN7VNS8q4PFkPW/view?usp=sharing"],
+["Manual do usuário Baofeng UV-5R",D+"1hwWNf4DdphZ3vLM2Eo7sG_5O8B32bVOj/view?usp=sharing"]]},
+{t:"InfoAlfasa · Plantas e saúde natural",u:IA+"medicina-alternativa.html",nota:"Conteúdo tradicional, sem comprovação científica na maior parte. Não troque tratamento médico por ele.",it:[
+["Manual técnico de plantas comestíveis (identificação em campo)",D+"0B1N3W5MhHVUSRGlPVUl3TVc4YVU/view?usp=sharing&resourcekey=0-hVc6rWLMB7_-dlLLO65c6g"],
+["Frutíferas e plantas úteis na vida amazônica",D+"1TqEQk3TE-MuHUykrmKziJFHc08FWzwrs/view?usp=sharing"],
+["Tratado das plantas medicinais mineiras, nativas e cultivadas",D+"0B1N3W5MhHVUSRlpWdUZKejNFdkE/view?usp=sharing&resourcekey=0-l9JN-8LeHuhXUUFSpCq_vg"],
+["Plantas medicinais da Caatinga em remédios caseiros",D+"1wYTKPU7B5RN-Q--Ltchg7gJqSJSj8ddz/view?usp=sharing"],
+["Cogumelos: compostos ativos para bioprodutos",D+"1QOM6kBGWLqr_X66zMFZZ1W_g5I-rN9dU/view?usp=sharing"],
+["Common edible mushrooms (Christensen) · inglês",D+"15jO3ch3Sxa0GKc2i4Yd05zX1pOdWyMpU/view?usp=sharing"],
+["O que é carvão ativado",D+"1HyOpVx9lAv4KI987_qDNCevH44C08fWx/view?usp=sharing"],
+["Medicina alternativa de A a Z (6ª edição)",D+"1fGW3DU_b7xzjNq64URZ81LwhTSfchUjf/view?usp=sharing"]]},
+{t:"InfoAlfasa · Criação de animais",u:IA+"criacao-de-animais.html",it:[
+["Como criar codornas de forma prática",D+"0B1N3W5MhHVUSLWU2ZXpoTVpqY2c/view?usp=sharing&resourcekey=0-kl4tFh8faS8T8-ICqFDjIA"],
+["Criação de abelhas sem ferrão",D+"1CIhASMFIN5j8pNRkPAkZHGY6JR23LRm5/view?usp=sharing"],
+["Vida e criação de abelhas sem ferrão (Paulo Nogueira Neto)",D+"1Hm6S9y8Qm2F_IqtBYMBwbYiswZRlg0ma/view?usp=sharing"]]},
+{t:"InfoAlfasa · Defesa pessoal e livros",u:IA+"livros.html",it:[
+["Treinamento físico militar: lutas (C20-50)",D+"1V9GKQNl7NbuxipFy3C7GSUvbEmuLcJ7S/view?usp=sharing"],
+["Defesa com facas",D+"0B1N3W5MhHVUSUGR1cEJmUFpFcjA/view?usp=sharing&resourcekey=0-jDXahmxQhxlXLRiYNr8mYQ"],
+["Na natureza selvagem (Jon Krakauer)",D+"0B1N3W5MhHVUSVG5IVi1MdWRiLW8/view?usp=sharing&resourcekey=0-FaCmx8jCevgGOsV9BhQiQg"]]},
+{t:"Sobrevivencialismo · artigos úteis",u:SV,it:[
+["Maneiras de sinalizar para pedir ajuda em áreas selvagens",SV+"2026/08/18/maneiras-de-sinalizar-para-pedir-ajuda-em-areas-selvagens/"],
+["Manter a calma: uma dica essencial para emergências",SV+"2026/12/15/manter-a-calma-uma-dica-essencial-para-emergencias/"],
+["Produtos básicos da despensa",SV+"2026/12/31/produtos-basicos-da-despensa/"],
+["Lesões que você realmente verá após um desastre",SV+"2026/09/03/lesoes-que-voce-realmente-vera-apos-um-desastre/"],
+["Dicas de navegação noturna",SV+"2026/05/12/dicas-de-navegacao-noturna/"],
+["Habilidades essenciais: leitura de mapas",SV+"2024/07/30/habilidades-essenciais-leitura-de-mapas/"],
+["Quanto frio um ser humano consegue aguentar?",SV+"2024/07/09/quanto-frio-um-ser-humano-consegue-aguentar/"],
+["Por que uma corda salva vidas em situações de sobrevivência",SV+"2024/06/18/por-que-uma-corda-salva-vidas-em-situacoes-de-sobrevivencia/"],
+["A mentalidade das habilidades antes dos equipamentos",SV+"2024/09/24/a-mentalidade-das-habilidades-antes-dos-equipamentos/"],
+["Cicatrizes de treinamento médico",SV+"2026/11/18/cicatrizes-de-treinamento-medico/"],
+["Grande parte da sua cadeia de suprimentos passa por um único edifício",SV+"2026/10/14/grande-parte-da-sua-cadeia-de-suprimentos-passa-por-um-unico-edificio/"]]},
+{t:"Sobrevivencialismo · seções do site",u:SV,it:[
+["Sobrevivência em selva",SV+"category/sobrevivencia-em-selva/"],
+["Situações de emergência",SV+"category/situacoes-de-emergencia/"],
+["Cuidados médicos",SV+"category/cuidados-medicos/"],
+["Sobrevivência urbana",SV+"category/sobrevivencia-urbana/"],
+["Armazenamento",SV+"category/sobrevivencia-urbana/armazenamento/"],
+["Produção",SV+"category/sobrevivencia-urbana/producao/"],
+["Preparado",SV+"category/preparado/"],
+["Livros e resenhas",SV+"category/livros-e-resenhas/"]]},
+{t:"Ready.gov (governo dos EUA) · inglês",u:"https://www.ready.gov/",it:[
+["Build a kit (kit de emergência)","https://www.ready.gov/kit"],
+["Water (guardar e tratar água)","https://www.ready.gov/water"],
+["Floods (enchente)","https://www.ready.gov/floods"],
+["Extreme heat (calor extremo)","https://www.ready.gov/heat"]]},
+];
+
+const nz=s=>(s||"").normalize("NFD").replace(/[\u0300-\u036f]/g,"").toLowerCase();
+const esc=s=>(s||"").replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
+const txt=h=>h.replace(/<[^>]+>/g," ");
+
+const CSS=`.bz{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6d6);color:var(--ink,#2a2320);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.bz>div{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.bz h2{font-family:var(--f-display,Georgia,serif);margin:0;font-size:24px}
+.bz h3{font:700 12px var(--f-mono,monospace);letter-spacing:.08em;color:#6d5f50;margin:10px 0 0}
+.bz h4{font:700 13px var(--f-mono,monospace);margin:10px 0 2px;color:var(--rust,#b4552f)}
+.bz p{margin:0;font-size:14px;line-height:1.45;color:#4f4439}
+.bz .bz-x{align-self:flex-end;background:none;border:0;font:700 14px var(--f-mono,monospace);color:var(--rust,#b4552f);cursor:pointer;padding:4px}
+.bz .bz-sos{display:grid;grid-template-columns:repeat(4,1fr);gap:8px}
+.bz .bz-sos a{display:block;text-align:center;background:#a2432c;color:#fff;border-radius:12px;padding:10px 4px;font:700 16px var(--f-mono,monospace);text-decoration:none}
+.bz .bz-sos a:nth-child(n+2){background:#2a2b31}
+.bz .bz-sos small{display:block;font-size:10px;font-weight:400;opacity:.9}
+.bz input{font:16px var(--f-mono,monospace);background:var(--paper2,#e2d5bf);color:var(--ink,#2a2320);border:1px solid #c9bba4;border-radius:10px;padding:10px;width:100%;box-sizing:border-box}
+.bz details{background:var(--paper2,#e2d5bf);border:1px solid #c9bba4;border-radius:14px;padding:10px 12px}
+.bz summary{font:700 14px var(--f-mono,monospace);cursor:pointer}
+.bz details>div{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bz ul,.bz ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px;font-size:14px;line-height:1.45}
+.bz .bz-f{font-size:11px;color:#6d5f50;border-top:1px dashed #c9bba4;padding-top:6px;margin-top:4px}
+.bz .bz-f b{font:700 10px var(--f-mono,monospace);background:#4f7a3a;color:#fff;border-radius:6px;padding:1px 5px;margin-right:4px}
+.bz .bz-n{font-size:12px;color:#6d5f50}
+.bz .bz-l{display:flex;flex-direction:column;gap:2px}
+.bz .bz-l a{font-size:14px;color:var(--ink,#2a2320);text-decoration:none;padding:7px 0;border-bottom:1px solid #d6c8b0}
+.bz .bz-l a::after{content:" ↗";color:var(--rust,#b4552f)}
+.bz .bz-b{background:var(--ink,#2a2320);color:var(--paper,#efe6d6);border:0;border-radius:12px;padding:12px;font:700 13px var(--f-mono,monospace);cursor:pointer;width:100%}
+.bz .bz-on{font:700 11px var(--f-mono,monospace);color:#6d5f50}`;
+
+function guiaHTML(q){
+ const L=q?GUIA.filter(g=>nz(g[1]+" "+txt(g[2])).includes(q)):GUIA;
+ return L.length?L.map(g=>`<details${q?" open":""}><summary>${g[1]}</summary><div>${g[2]}<p class="bz-f"><b>FONTE</b>${esc(g[3])}</p></div></details>`).join(""):`<p class="bz-n">Nada no guia com essa palavra.</p>`}
+function catHTML(q){
+ const out=CAT.map(c=>{const it=q?c.it.filter(i=>nz(i[0]+" "+c.t).includes(q)):c.it;if(!it.length)return"";
+  return `<details${q?" open":""}><summary>${esc(c.t)} (${it.length})</summary><div>${c.nota?`<p class="bz-n">⚠ ${esc(c.nota)}</p>`:""}<div class="bz-l">${it.map(i=>`<a href="${esc(i[1])}" target="_blank" rel="noopener">${esc(i[0])}</a>`).join("")}</div><a class="bz-n" href="${esc(c.u)}" target="_blank" rel="noopener">Abrir a página no site ↗</a></div></details>`}).join("");
+ return out||`<p class="bz-n">Nenhum material com essa palavra.</p>`}
+
+function abrir(){
+ if(!document.getElementById("bz-css")){const s=document.createElement("style");s.id="bz-css";s.textContent=CSS;document.head.appendChild(s)}
+ const m=document.createElement("div");m.className="bz";
+ const n=CAT.reduce((a,c)=>a+c.it.length,0);
+ m.innerHTML=`<div>
+ <button class="bz-x" data-x>FECHAR ✕</button>
+ <h2>Biblioteca de preparo</h2>
+ <p>Guia essencial de emergência e sobrevivência, adaptado ao Brasil. O guia abre sem internet.</p>
+ <div class="bz-sos"><a href="tel:192">192<small>SAMU</small></a><a href="tel:193">193<small>Bombeiros</small></a><a href="tel:199">199<small>Def. Civil</small></a><a href="tel:190">190<small>Polícia</small></a></div>
+ <button class="bz-b" data-tri>⚠ Picada de cobra ou escorpião · Trilha segura</button>
+ <input type="search" placeholder="Buscar (ex.: água, raio, nó, queimadura)" data-q>
+ <h3>GUIA ESSENCIAL · SEM INTERNET</h3>
+ <div data-g style="display:flex;flex-direction:column;gap:10px"></div>
+ <h3>PDFS E ARTIGOS · PRECISA DE INTERNET</h3>
+ <p class="bz-on" data-on></p>
+ <div data-c style="display:flex;flex-direction:column;gap:10px"></div>
+ <details><summary>Como guardar um PDF para ler sem internet</summary><div><ol><li>Com internet, toque no PDF da lista. Ele abre no Google Drive.</li><li>Toque nos três pontinhos ou em “Abrir em” / Baixar.</li><li>Toque em Compartilhar e escolha <b>Salvar em Arquivos</b> (ou abra no app <b>Livros</b>).</li><li>Depois ele abre sem internet no app Arquivos ou no Livros.</li></ol><p class="bz-n">Alguns links do Drive podem estar quebrados: o próprio InfoAlfasa avisa que uma mudança do Google quebrou parte deles.</p></div></details>
+ <p class="bz-n">${n} materiais de InfoAlfasa (infoalfasa.com.br), Sobrevivencialismo (sobrevivencialismo.com) e Ready.gov. Os PDFs e artigos são dos autores e ficam nos sites deles. O guia acima é um resumo próprio, com a fonte de cada parte. Não substitui curso prático de primeiros socorros.</p>
+ </div>`;
+ document.body.appendChild(m);
+ const g=m.querySelector("[data-g]"),c=m.querySelector("[data-c]"),on=m.querySelector("[data-on]");
+ const draw=v=>{const q=nz(v.trim());g.innerHTML=guiaHTML(q);c.innerHTML=catHTML(q)};
+ on.textContent=navigator.onLine?"Você está com internet agora.":"Você está sem internet: os links só abrem quando voltar.";
+ m.querySelector("[data-x]").onclick=()=>m.remove();
+ m.querySelector("[data-tri]").onclick=()=>{m.remove();window.trilhaSegura&&window.trilhaSegura()};
+ m.querySelector("[data-q]").oninput=e=>draw(e.target.value);
+ draw("")}
+window.bibliotecaPreparo=abrir;
+})();
