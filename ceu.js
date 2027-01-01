@@ -689,7 +689,8 @@ function prevDaCidade(P,loc){let best=null;for(const k in P.cidades){const c=P.c
  return best&&{t:P.t,lat:best.c.lat,lon:best.c.lon,nome:best.c.nome,j:best.c.j,robo:1}}
 function mapaSVG(M,G,ti,cam,v,loc){
  const W=340,H=300,k=v.z*W/2.2,cl=Math.cos(v.y*R),X=lon=>W/2+(lon-v.x)*cl*k,Y=lat=>H/2-(lat-v.y)*k,f=n=>n.toFixed(1);
- const lin=(p,st)=>`<path d="M${p.map(q=>f(X(q[0]))+","+f(Y(q[1]))).join(" L")}" ${st} fill="none"/>`;
+ const bx=p=>p._b||(p._b=p.reduce((b,q)=>[Math.min(b[0],q[0]),Math.min(b[1],q[1]),Math.max(b[2],q[0]),Math.max(b[3],q[1])],[180,90,-180,-90]));
+ const lin=(p,st)=>{const b=bx(p);if(X(b[2])<0||X(b[0])>W||Y(b[1])<0||Y(b[3])>H)return"";return`<path d="M${p.map(q=>f(X(q[0]))+","+f(Y(q[1]))).join(" L")}" ${st} fill="none"/>`};
  let g=`<svg viewBox="0 0 ${W} ${H}" class="cu-fig" data-map style="touch-action:none;cursor:grab;background:#eef0e4" role="img" aria-label="Mapa da região"><rect width="${W}" height="${H}" fill="#eef0e4"/>`;
  if(M){M.rios.forEach(r=>g+=lin(r.p,`stroke="#7fb3d5" stroke-width="${v.z>2?1.4:1}"`));
   M.estradas.filter(e=>e.k==="p").forEach(e=>g+=lin(e.p,`stroke="#e0b96a" stroke-width="${v.z>2?1.6:1}"`));

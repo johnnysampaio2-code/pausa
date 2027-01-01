@@ -2,6 +2,7 @@
 e grava dados/mapa.json simplificado, para o app desenhar o próprio mapa (funciona sem internet e dentro do Claude).
 Dados © colaboradores do OpenStreetMap, licença ODbL. Roda no GitHub Actions (manual ou uma vez por mês)."""
 import json, time, urllib.request, urllib.parse
+from collections import defaultdict
 
 BBOX = "-22.3,-45.6,-19.3,-42.8"
 Q = f"""[out:json][timeout:240];
@@ -23,6 +24,31 @@ def dp(pts, tol):
         return dp(pts[:idx + 1], tol)[:-1] + dp(pts[idx:], tol)
     return [a, b]
 
+def junta(linhas):
+    """une trechos que se tocam nas pontas (mesma estrada/rio)"""
+    linhas=[l[:] for l in linhas if len(l)>=2]
+    ends=defaultdict(list)
+    for i,l in enumerate(linhas):
+        ends[tuple(l[0])].append(i);ends[tuple(l[-1])].append(i)
+    usado=[False]*len(linhas);out=[]
+    for i in range(len(linhas)):
+        if usado[i]:continue
+        usado[i]=True;cur=linhas[i][:]
+        for lado in (0,1):
+            while True:
+                p=tuple(cur[-1]) if lado==0 else tuple(cur[0])
+                nxt=None
+                for j in ends[p]:
+                    if not usado[j]:nxt=j;break
+                if nxt is None:break
+                usado[nxt]=True;l=linhas[nxt]
+                if lado==0:
+                    cur+= (l[1:] if tuple(l[0])==p else l[::-1][1:])
+                else:
+                    cur= (l[:-1] if tuple(l[-1])==p else l[::-1][:-1])+cur
+        out.append(cur)
+    return out
+
 def main():
     body = urllib.parse.urlencode({"data": Q}).encode()
     for tent in range(4):
@@ -38,7 +64,7 @@ def main():
     for el in j["elements"]:
         t = el.get("tags", {})
         if el["type"] == "way" and "geometry" in el:
-            pts = dp([[round(g["lon"], 4), round(g["lat"], 4)] for g in el["geometry"]], 0.004)
+            pts = [[round(g["lon"], 4), round(g["lat"], 4)] for g in el["geometry"]]
             if "highway" in t:
                 est.append({"k": t["highway"][0], "r": t.get("ref", ""), "p": pts})
             else:
@@ -49,10 +75,18 @@ def main():
             try: ele = int(float(str(t["ele"]).replace(",", ".").split()[0]))
             except Exception: continue
             pic.append({"n": t["name"], "e": ele, "x": round(el["lon"], 4), "y": round(el["lat"], 4)})
-    # junta trechos de estrada com o mesmo número para reduzir o arquivo
+    # junta trechos da mesma estrada/rio, simplifica e arredonda (~100 m) para o arquivo ficar leve
+    def prep(p):
+        return [[round(a, 3), round(b, 3)] for a, b in dp(p, 0.003)]
+    g = defaultdict(list)
+    for e in est: g[(e["k"], e["r"])].append(e["p"])
+    est = [{"k": k, "r": r, "p": prep(p)} for (k, r), ls in g.items() for p in junta(ls)]
+    g = defaultdict(list)
+    for e in rios: g[e["n"]].append(e["p"])
+    rios = [{"n": n, "p": prep(p)} for n, ls in g.items() for p in junta(ls)]
     out = {"t": int(time.time() * 1000), "bbox": [-45.6, -22.3, -42.8, -19.3],
            "fonte": "© colaboradores do OpenStreetMap, licença ODbL (openstreetmap.org/copyright)",
-           "estradas": est, "rios": rios, "cidades": cid, "picos": sorted(pic, key=lambda p: -p["e"])[:80]}
+           "estradas": est, "rios": rios, "cidades": cid, "picos": sorted(pic, key=lambda p: -p["e"])[:250]}
     with open("dados/mapa.json", "w", encoding="utf8") as f:
         json.dump(out, f, ensure_ascii=False, separators=(",", ":"))
 
