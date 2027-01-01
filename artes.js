@@ -309,6 +309,8 @@ const CSS=`.ar{display:flex;flex-direction:column;gap:14px;--ar-tam:15px;--ar-bg
 .ar .ar-passos{font-size:14px}.ar .ar-datas span{background:#f3e9dc;border-radius:12px;padding:6px 10px;font-size:13px}
 @media (min-width:900px){.ar .ar-mec{grid-template-columns:repeat(4,1fr)}}
 .ar .ar-bd{font-style:normal;background:#a33b22;color:#fff;border-radius:99px;padding:1px 7px;font-size:11px;margin-left:4px}.ar .ar-vazio{background:var(--ar-card);border-radius:20px;padding:18px;text-align:center;color:#8a7362}
+.ar .ar-um{background:#fbe7c8;border-radius:16px;padding:11px 13px;font-weight:700;color:#1d130f;display:flex;flex-direction:column;gap:3px}.ar .ar-um small,.ar .ar-lem small{font:800 10px "Inter",system-ui,sans-serif;letter-spacing:.08em;color:#b0562e}
+.ar .ar-lem{background:#e7efdf;border-radius:16px;padding:11px 13px;color:#1d130f}.ar .ar-lem small{color:#4f7a3a}.ar .ar-lem ol{margin:4px 0 0;padding-left:20px;display:flex;flex-direction:column;gap:3px}
 .ar .ar-lista{display:flex;flex-direction:column;gap:10px}
 .ar .ar-p{background:var(--ar-card);border-radius:24px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 0 var(--ar-ln)}
 .ar .ar-p>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center}
@@ -357,10 +359,16 @@ const CSS=`.ar{display:flex;flex-direction:column;gap:14px;--ar-tam:15px;--ar-bg
 
 function quizHTML(q,id){return q.map((x,k)=>`<div class="ar-q" data-qz="${id}-${k}"><p>${esc(x[0])}</p><div class="ar-row">${x[1].map((o,j)=>`<button class="ar-b2" data-op="${j}">${esc(o)}</button>`).join("")}</div><p class="ar-exp" hidden></p></div>`).join("")}
 
+/* resumo fácil: [em uma frase, [3 pontos para lembrar]] */
+const RES={
+ "As 10 classes de palavras":["Toda palavra tem um trabalho na frase, e são só 10 trabalhos possíveis.",["Substantivo dá nome; verbo diz a ação ou o estado.","Adjetivo e advérbio dão detalhe: um ao nome, outro à ação.","Na dúvida, pergunte o que a palavra está fazendo na frase."]],
+ "O monocórdio: música é proporção":["Metade da corda soa a mesma nota, só que mais aguda: música bonita é conta simples.",["Corda inteira ÷ 2 = oitava (1:2).","Dois terços da corda = quinta (2:3); três quartos = quarta (3:4).","Razões simples soam “redondas” para quem cresceu ouvindo música ocidental (o gosto também é cultural)."]],
+ "A Lua, o calendário e a Páscoa":["A Páscoa cai no domingo depois da primeira Lua cheia a partir de 21 de março.",["De uma Lua nova à outra passam 29,5 dias.","Em 19 anos as fases voltam às mesmas datas (235 luas).","Carnaval é 47 dias antes da Páscoa; Corpus Christi, 60 depois."]]
+};
 function passoHTML(item,idx,feito,aberto,bloq){const p=item.p,id=idx;
  const esq=`${p.fig?p.fig():""}${p.fer?`<div data-fer="${p.fer}"></div>`:""}`;
  const dir=`${p.x}${p.q?quizHTML(p.q,id):""}${p.links?`<div class="ar-row">${p.links.map(l=>`<a class="ar-b2" href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div><p class="ar-n">Precisa de internet.</p>`:""}${p.lnk==="bib"?`<button class="ar-b2" data-bib>Abrir o guia de rádio na Biblioteca</button>`:""}`;
- return `<details class="ar-p${bloq?" ar-lock":""}${feito?" ar-feito":""}" data-pi="${id}"${aberto?" open":""}><summary><span class="ar-num">${feito?"✓":bloq?"🔒":idx+1}</span><span class="ar-pt"><b>${esc(p.t)}</b>${selo(p.sel)}</span></summary><div><div>${esq}</div><div style="display:flex;flex-direction:column;gap:9px"><div class="ar-tam"><span>Aa</span><button data-tam="-1" aria-label="diminuir">−</button><b data-tamv>${ld().tam||15}</b><button data-tam="1" aria-label="aumentar">+</button></div>${dir}</div>
+ return `<details class="ar-p${bloq?" ar-lock":""}${feito?" ar-feito":""}" data-pi="${id}"${aberto?" open":""}><summary><span class="ar-num">${feito?"✓":bloq?"🔒":idx+1}</span><span class="ar-pt"><b>${esc(p.t)}</b>${selo(p.sel)}</span></summary><div><div>${esq}</div><div style="display:flex;flex-direction:column;gap:9px"><div class="ar-tam"><span>Aa</span><button data-tam="-1" aria-label="diminuir">−</button><b data-tamv>${ld().tam||15}</b><button data-tam="1" aria-label="aumentar">+</button></div>${RES[p.t]?`<div class="ar-um"><small>EM UMA FRASE</small>${esc(RES[p.t][0])}</div>`:""}${dir}${RES[p.t]?`<div class="ar-lem"><small>LEMBRE</small><ol>${RES[p.t][1].map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}</div>
  <div class="ar-full" style="display:flex;flex-direction:column;gap:8px">${p.pr?`<div class="ar-pr"><b>Prática:</b> ${esc(p.pr)}</div>`:""}${feito?`<button class="ar-b2" data-desf="${id}">Desmarcar</button>`:`<button class="ar-b" data-ok="${id}">Consegui ✓ · abrir o próximo</button>`}<p class="ar-f"><b>FONTE</b>${esc(p.f)}</p></div></div></details>`}
 
 function abaTrilha(el,foco){const o=ld(),f0=o.feitas||{},f={},n=TODOS.filter((t,i)=>(f[i]=f0[t.id])).length,prox=TODOS.findIndex((_,i)=>!f[i]),alvo=foco!=null?foco:prox,nSel=o.niv!=null&&foco==null?o.niv:(alvo>=0?TODOS[alvo].ni:0);
