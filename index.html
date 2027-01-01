@@ -1427,13 +1427,20 @@ html{background:#2e2419 linear-gradient(180deg,#1d2026 0,#22211f 380px,#2e2419 7
 .cz-ont{background:#3a1d14;color:#ffd9c7;border-radius:10px;padding:9px 12px;margin:0 0 12px;font:700 12px var(--f-mono);line-height:1.35}
 .cz-cob b{font-size:18px}.cz-cob.ok{background:#4f7a3a}
 .cz-tm{position:fixed;inset:0;z-index:30;background:#2e2419 linear-gradient(180deg,#1d2026,#3a2c20);display:flex;flex-direction:column;padding:calc(env(safe-area-inset-top) + 16px) 16px calc(env(safe-area-inset-bottom) + 20px)}
-.cz-tm .pp{flex:1;background:var(--paper);color:var(--ink);border-radius:16px;margin:14px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
+.cz-tm .pp{flex:1;min-height:0;overflow-y:auto;background:var(--paper);color:var(--ink);border-radius:16px;margin:14px 0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:20px;text-align:center}
 .cz-tm h2{font-family:var(--f-display);color:#efe6d6;margin:0;font-size:22px}
 .cz-tm .t{font:700 64px var(--f-mono);font-variant-numeric:tabular-nums}
 .cz-tm .lv{font:12px var(--f-mono);letter-spacing:.12em;color:#6d5f50}
 .cz-tm .tr{width:100%;max-width:320px;height:10px;background:var(--paper2);border-radius:9px;position:relative;overflow:visible}.cz-tm .tr i{display:block;height:100%;background:var(--rust);border-radius:9px;max-width:100%}
 .cz-tm .tr u{position:absolute;top:-5px;bottom:-5px;width:3px;background:var(--ink);border-radius:2px}
 .cz-tm .bt{display:flex;gap:10px;justify-content:space-between}
+.cz-tm .cz-oi{background:none;border:1px solid #b9a98f;border-radius:20px;color:var(--rust);font:700 13px var(--f-mono);padding:8px 14px;cursor:pointer}
+.cz-tm .cz-ob{width:100%;max-width:460px;display:flex;flex-direction:column;gap:10px;border-top:1px solid #d8cbb5;padding-top:14px}
+.cz-tm .cz-ob .tx{white-space:pre-wrap;text-align:left;font-size:16px;line-height:1.55;max-height:38vh;overflow-y:auto;color:var(--ink)}
+.cz-tm .cz-ob .au{text-align:right;font:12px var(--f-mono);color:#6d5f50}.cz-tm .cz-ob .vz{font-size:14px;color:#4f4439;margin:0}
+.cz-tm .cz-ob .ac{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}.cz-tm .cz-ob .ac button{background:var(--paper2);border:1px solid #c9bba4;border-radius:16px;color:var(--ink);font:12px var(--f-mono);padding:7px 11px;cursor:pointer}
+.cz-sh textarea{font:15px/1.45 var(--f-body,inherit);background:var(--paper2);color:var(--ink);border:1px solid #c9bba4;border-radius:10px;padding:9px 10px;width:100%;box-sizing:border-box;resize:vertical}
+.cz-ol{display:flex;gap:10px;align-items:flex-start;justify-content:space-between;border-bottom:1px solid #d8cbb5;padding-bottom:8px;font-size:14px;color:#4f4439}.cz-ol span{display:block;font:11px var(--f-mono);color:#6d5f50;margin-top:3px}
 .cz-sh{--good:#4f7a3a;--warn:#9a6a10;--weak:#a2432c;position:fixed;inset:0;z-index:30;background:rgba(10,8,6,.6);display:flex;align-items:flex-end}
 .cz-sh>div{background:var(--paper);color:var(--ink);width:100%;max-width:560px;margin:0 auto;border-radius:18px 18px 0 0;padding:18px 16px calc(22px + env(safe-area-inset-bottom));max-height:88vh;overflow-y:auto;display:flex;flex-direction:column;gap:12px}
 .cz-sh h2{font-family:var(--f-display);margin:0;color:var(--ink)}.cz-sh p,.cz-sh li{font-size:14px;color:#4f4439;line-height:1.45}.cz-sh ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:10px}.cz-sh li b{color:var(--ink)}
@@ -1701,12 +1708,36 @@ function telaPerf(days){const all=ls.get("pz-tela",{}),meta=ls.get("pz-tela-meta
 /* cronômetro da leitura e da oração */
 function timer(k,n){const[mn,id]=MIN[k],t0=Date.now(),el=document.createElement("div");el.className="cz-tm";
  el.innerHTML=`<h2>${n}</h2><div class="pp"><div class="lv">MÍNIMO ${mn} MIN · IDEAL ${id} MIN</div><div class="t">0:00</div><div class="tr"><i></i><u style="left:${100*mn/id}%"></u></div><div class="lv st">COMECE QUANDO QUISER</div></div><div class="bt"><button class="btn">Cancelar</button><button class="btn primary">Encerrar e salvar</button></div>`;
- document.body.appendChild(el);let wl=null;try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wl=w).catch(()=>{})}catch(e){}
+ document.body.appendChild(el);if(k==="oracao")semIdeia(el);let wl=null;try{navigator.wakeLock&&navigator.wakeLock.request("screen").then(w=>wl=w).catch(()=>{})}catch(e){}
  let b1=0,b2=0;const tk=setInterval(()=>{const sec=Math.floor((Date.now()-t0)/1000),m=Math.floor(sec/60);el.querySelector(".t").textContent=m+":"+String(sec%60).padStart(2,"0");el.querySelector(".tr i").style.width=Math.min(100,100*sec/(id*60))+"%";
   el.querySelector(".st").textContent=m>=id?"IDEAL ALCANÇADO ★":m>=mn?"MÍNIMO FEITO ✓ · FALTAM "+(id-m)+" MIN PARA O IDEAL":"FALTAM "+(mn-m)+" MIN PARA O MÍNIMO";
   if(m>=mn&&!b1){b1=1;try{typeof cue==="function"&&cue(2)}catch(e){}}if(m>=id&&!b2){b2=1;try{typeof cue==="function"&&cue(2)}catch(e){}}},500);
  const end=save=>{clearInterval(tk);try{wl&&wl.release()}catch(e){}el.remove();if(save){const m=Math.round((Date.now()-t0)/60000);if(m>0){const all=ls.get("pz-hj",{}),dk=key(dnow()),o=all[dk]||{};o[k]=(typeof o[k]==="number"?o[k]:0)+m;all[dk]=o;ls.set("pz-hj",all)}}render()};
  el.querySelector(".btn:not(.primary)").onclick=()=>end(false);el.querySelector(".btn.primary").onclick=()=>end(true)}
+/* "Estou sem ideia de oração": orações que o Johnny guarda (só no aparelho, localStorage pz-oracoes) */
+const escO=t=>String(t||"").replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;").replace(/"/g,"&quot;");
+function semIdeia(el){const pp=el.querySelector(".pp"),b=document.createElement("button");b.className="cz-oi";b.textContent="Estou sem ideia de oração";
+ const bx=document.createElement("div");bx.className="cz-ob";bx.hidden=true;pp.appendChild(b);pp.appendChild(bx);let at=-1;
+ const mostra=()=>{const L=ls.get("pz-oracoes",[]);bx.hidden=false;b.hidden=true;
+  if(!L.length){bx.innerHTML=`<p class="vz">Você ainda não guardou nenhuma oração. Adicione a primeira e ela aparece aqui sempre que precisar.</p><div class="ac"><button data-o="add">+ Adicionar oração</button><button data-o="fecha">Fechar</button></div>`;return}
+  if(L.length>1){let n;do n=Math.floor(Math.random()*L.length);while(n===at);at=n}else at=0;const o=L[at];
+  bx.innerHTML=`<div class="tx">${escO(o.t)}</div>${o.a?`<div class="au">${escO(o.a)}</div>`:""}<div class="ac">${L.length>1?'<button data-o="outra">Outra</button>':""}<button data-o="add">+ Adicionar</button><button data-o="lista">Minhas orações (${L.length})</button><button data-o="fecha">Fechar</button></div>`};
+ b.onclick=mostra;
+ bx.onclick=e=>{const a=e.target.dataset&&e.target.dataset.o;if(!a)return;if(a==="fecha"){bx.hidden=true;b.hidden=false}else if(a==="outra")mostra();else if(a==="add")oracaoNova(mostra);else if(a==="lista")oracoesLista(mostra)}}
+function oracaoNova(depois){const m=sheet(`<h2>Adicionar oração</h2><p>Cole o texto como está na fonte. Fica guardada só neste aparelho.</p>
+  <label>ORAÇÃO</label><textarea class="cz-ota" rows="9" placeholder="Cole aqui o texto da oração"></textarea>
+  <label>AUTOR OU FONTE</label><input class="cz-oa" maxlength="120" placeholder="ex.: nome do livro, autor, página">
+  <div class="bt"><button class="btn" data-x="1">Cancelar</button><button class="btn primary" data-s="1">Guardar</button></div>`);
+ m.querySelector("[data-x]").onclick=()=>m.remove();
+ m.querySelector("[data-s]").onclick=()=>{const t=m.querySelector(".cz-ota").value.trim();if(!t){m.querySelector(".cz-ota").focus();return}
+  const L=ls.get("pz-oracoes",[]);L.push({t,a:m.querySelector(".cz-oa").value.trim(),d:key(dnow())});ls.set("pz-oracoes",L);m.remove();depois&&depois()}}
+function oracoesLista(depois){const L=ls.get("pz-oracoes",[]);
+ const m=sheet(`<h2>Minhas orações</h2><p>${L.length} guardada${L.length===1?"":"s"} neste aparelho.</p>
+  ${L.map((o,i)=>`<div class="cz-ol"><div>${escO(o.t.length>140?o.t.slice(0,140)+"…":o.t)}${o.a?`<span>${escO(o.a)}</span>`:""}</div><button class="lk" data-del="${i}">apagar</button></div>`).join("")}
+  <div class="bt"><button class="btn" data-x="1">Fechar</button><button class="btn primary" data-n="1">+ Adicionar</button></div>`);
+ m.querySelector("[data-x]").onclick=()=>{m.remove();depois&&depois()};
+ m.querySelector("[data-n]").onclick=()=>{m.remove();oracaoNova(depois)};
+ m.querySelectorAll("[data-del]").forEach(x=>x.onclick=()=>{const l=ls.get("pz-oracoes",[]),i=+x.dataset.del;if(!confirm("Apagar esta oração?"))return;l.splice(i,1);ls.set("pz-oracoes",l);m.remove();oracoesLista(depois)})}
 /* nota da semana (segunda a domingo), meta e prêmios */
 const META=80,PITENS=["biblia","oracao","desc","desp","treino","desl"];
 function semPct(done,mon,ate){let c=0,y=0;for(let i=0;i<7;i++){const d=new Date(mon);d.setDate(mon.getDate()+i);if(d>ate)break;const o=done[key(d)]||{};
