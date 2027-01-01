@@ -429,15 +429,22 @@ function calcCafe(){const o=ld();const k=o.met||"coado",ml=o.ml||300;const m=MET
 function abaAprender(c){
  const o=ld();let t=o.trilha||"cozinha";
  const draw=()=>{const x=ld();const f=x.feitas||{};const tr=TR.find(z=>z[0]===t);const n=tr[4].filter((_,i)=>f[t+":"+i]).length;
+  const N=tr[4].length,cur=tr[4].findIndex((_,i)=>!f[t+":"+i]);
+  const niv=i=>i<Math.ceil(N/3)?"Básico":i<Math.ceil(2*N/3)?"Intermediário":"Avançado";
+  const passo=cur<0?`<div class="cz-card"><b>Trilha completa ✓</b><p>Você passou pelos ${N} passos. Volte às lições quando quiser revisar.</p></div>`:
+  `<div class="cz-card" style="border:2px solid var(--ink,#2a2320)"><span class="cz-n">Seu próximo passo · ${cur+1} de ${N} · ${niv(cur)}</span><h2 style="font-size:20px">${esc(tr[4][cur][0])}</h2>${tr[4][cur][1]}
+  <div class="cz-card" style="background:#f6efe1"><b>Prática</b><p>${esc(tr[4][cur][2])}</p><button class="cz-b" data-fz="${cur}">Consegui, abrir o próximo passo</button></div></div>`;
   c.innerHTML=`<div class="cz-q"><div class="op">${TR.map(z=>`<button data-t="${z[0]}" class="${z[0]===t?"on":""}">${z[1].replace(" com e sem álcool","")}</button>`).join("")}</div></div>
-  <p>${esc(tr[2])}</p><div class="cz-n">${n} de ${tr[4].length} lições praticadas</div><div style="height:8px;background:#e2d5bf;border-radius:6px;overflow:hidden"><div style="height:100%;width:${Math.round(n/tr[4].length*100)}%;background:#4f7a3a"></div></div>
-  ${t==="cafe"?calcCafe():""}
-  <div class="cz-lista">${tr[4].map((l,i)=>`<details><summary>${f[t+":"+i]?"✓ ":""}${i+1}. ${esc(l[0])}</summary><div>${l[1]}<div class="cz-card" style="background:#f6efe1"><b>Prática</b><p>${esc(l[2])}</p><button class="cz-b2" data-fz="${i}">${f[t+":"+i]?"Praticada ✓ (desfazer)":"Fiz essa prática"}</button></div></div></details>`).join("")}</div>
+  <p>${esc(tr[2])} Um passo por vez, do básico ao avançado: o próximo abre quando você marca que conseguiu.</p>
+  <div style="display:flex;gap:4px">${tr[4].map((_,i)=>`<div title="${i+1}" style="flex:1;height:10px;border-radius:5px;background:${f[t+":"+i]?"#4f7a3a":i===cur?"var(--ink,#2a2320)":"#d8cab2"}"></div>`).join("")}</div><div class="cz-n">${n} de ${N} passos feitos</div>
+  ${t==="cafe"?calcCafe():""}${passo}
+  <h3>TODOS OS PASSOS (PARA CONSULTA)</h3>
+  <div class="cz-lista">${tr[4].map((l,i)=>`<details><summary>${f[t+":"+i]?"✓":i===cur?"→":"·"} ${i+1}. ${esc(l[0])} <span class="cz-n">${niv(i)}</span></summary><div>${l[1]}<div class="cz-card" style="background:#f6efe1"><b>Prática</b><p>${esc(l[2])}</p>${f[t+":"+i]?`<button class="cz-b2" data-fz="${i}">Desmarcar</button>`:""}</div></div></details>`).join("")}</div>
   <p class="cz-f">Texto próprio, com base em: ${esc(tr[3])}.${t==="drinks"?" Bebida alcoólica só para maiores de 18. Se beber, não dirija.":""}</p>`};
  draw();
  c.onclick=e=>{const b=e.target.closest("[data-t]");if(b){t=b.dataset.t;const x=ld();x.trilha=t;sv(x);draw();return}
   const m=e.target.closest("[data-met]");if(m){const x=ld();x.met=m.dataset.met;sv(x);c.querySelector("[data-calc]").outerHTML=calcCafe();return}
-  const z=e.target.closest("[data-fz]");if(z){const x=ld();x.feitas=x.feitas||{};const k=t+":"+z.dataset.fz;if(x.feitas[k])delete x.feitas[k];else x.feitas[k]=Date.now();sv(x);const op=[...c.querySelectorAll("details")].map(d=>d.open);draw();c.querySelectorAll("details").forEach((d,i)=>d.open=op[i])}};
+  const z=e.target.closest("[data-fz]");if(z){const x=ld();x.feitas=x.feitas||{};const k=t+":"+z.dataset.fz;if(x.feitas[k])delete x.feitas[k];else x.feitas[k]=Date.now();sv(x);const op=[...c.querySelectorAll("details")].map(d=>d.open);draw();c.querySelectorAll("details").forEach((d,i)=>d.open=op[i]);const pc=c.closest(".cz");if(pc&&!z.classList.contains("cz-b2"))pc.scrollTo({top:0,behavior:"smooth"})}};
  c.oninput=e=>{if(e.target.id==="cz-ml"){const v=+e.target.value;if(v>=50&&v<=2000){const x=ld();x.ml=v;sv(x);c.querySelector("[data-calc]").outerHTML=calcCafe();const i=c.querySelector("#cz-ml");i.focus()}}};
 }
 
