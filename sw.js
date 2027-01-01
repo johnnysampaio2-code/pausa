@@ -1,6 +1,6 @@
 // Pausa do Johnny: guarda o app no celular para funcionar sem internet.
 // Com internet, sempre busca a versão nova primeiro; sem internet, usa a guardada.
-const CACHE = "pausa-v35";
+const CACHE = "pausa-v36";
 const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "trilha.js", "biblioteca-img.js", "bib/mamona.jpg", "bib/comigo-ninguem-pode.jpg", "bib/espirradeira.jpg", "bib/copo-de-leite.jpg", "bib/mandioca.jpg", "biblioteca.js", "ceu.js"];
 
 self.addEventListener("install", e => {
