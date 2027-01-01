@@ -36,7 +36,8 @@ const CSS=`.tz{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6
 .tz .tz-no li::marker{content:"✕  ";color:#a2432c}
 .tz details{background:var(--paper2,#e2d5bf);border-radius:14px;padding:10px 12px}
 .tz summary{font:700 14px var(--f-mono,monospace);cursor:pointer}
-.tz .tz-n{font-size:12px;color:#6d5f50}`;
+.tz .tz-n{font-size:12px;color:#6d5f50}
+@media (min-width:900px){.tz>div{max-width:980px;padding-left:32px;padding-right:32px}.tz [data-list]{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}}`;
 let st={q:"",uf:"",an:"",pos:null};
 try{const s=JSON.parse(localStorage.getItem("pz-trilha")||"{}");if(s.pos)st.pos=s.pos;if(s.uf)st.uf=s.uf}catch(e){}
 function save(){try{localStorage.setItem("pz-trilha",JSON.stringify({pos:st.pos,uf:st.uf}))}catch(e){}}

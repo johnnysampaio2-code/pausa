@@ -309,7 +309,8 @@ const CSS=`.cu{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6
 .cu .cu-pt{display:flex;justify-content:space-between;gap:8px;align-items:center;border-bottom:1px solid #d6c8b0;padding:8px 0}
 .cu .cu-seta{font-size:42px;line-height:1;display:inline-block;transition:transform .2s}
 .cu iframe{width:100%;height:340px;border:0;border-radius:12px;background:#ddd}
-.cu .cu-sem{font-size:11px;font-weight:700;font-family:var(--f-mono,monospace);color:var(--rust,#b4552f)}`;
+.cu .cu-sem{font-size:11px;font-weight:700;font-family:var(--f-mono,monospace);color:var(--rust,#b4552f)}
+@media (min-width:900px){.cu>div{max-width:880px;padding-left:32px;padding-right:32px}.cu .cu-kv{grid-template-columns:repeat(4,1fr)}.cu .cu-dias{grid-template-columns:repeat(4,1fr)}.cu svg{max-height:340px}.cu iframe{height:480px}.cu .cu-b{max-width:420px}}`;
 
 /* ---------- TELAS ---------- */
 function semanaAtual(){const ini=new Date(2027,0,1),h=new Date();return Math.max(0,Math.min(51,Math.floor((h-ini)/(7*86400000))))}
