@@ -240,11 +240,27 @@ const CSS=`.cz{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6
 .cz .cz-chat .ia{align-self:flex-start;background:#f6efe1;border-radius:12px 12px 12px 2px;padding:8px 12px;max-width:95%;white-space:pre-wrap;font-size:14px;line-height:1.45}
 .cz .cz-rc{position:fixed;inset:0;z-index:10001;background:rgba(20,15,10,.5);display:flex;align-items:flex-end;justify-content:center}
 .cz .cz-rc>div{background:var(--paper,#efe6d6);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+.cz .cz-r.ft,.cz .cz-ep div.ft{display:flex;flex-direction:row;align-items:center;gap:10px}
+.cz .cz-r>span,.cz .cz-ep div>span{display:flex;flex-direction:column;gap:4px;min-width:0}
+.cz .cz-th{width:68px;height:68px;flex:0 0 68px;object-fit:cover;border-radius:10px;background:#d8ccb6}
+.cz .cz-mi{width:24px;height:24px;border-radius:50%;object-fit:cover;vertical-align:middle;margin:-4px 6px -4px -5px}
+.cz .cz-hero{margin:0;display:flex;flex-direction:column;gap:4px}
+.cz .cz-hero img{width:100%;max-height:260px;object-fit:cover;border-radius:14px;background:#d8ccb6}
+.cz .cz-hero figcaption,.cz .cz-cr{font-size:10.5px;color:#6d5f50}
+.cz .cz-hero a,.cz .cz-cr a{color:inherit}
 @media (min-width:900px){.cz>div{max-width:980px;padding-left:32px;padding-right:32px}
 .cz .cz-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));align-items:start}
 .cz .cz-ep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
 .cz .cz-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
 .cz .cz-rc{align-items:center}.cz .cz-rc>div{border-radius:18px}.cz .cz-b{max-width:420px}}`;
+
+/* ---------- FOTOS ---------- */
+const FT=()=>window.cozinhaFotos||{};
+const fotoKey=k=>FT()[k]?k:"";
+const rFoto=r=>FT()["r-"+r[0]]?["r-"+r[0],0]:(()=>{const k=r[4].find(x=>FT()[x]);return k?[k,1]:null})();
+const img=(k,cls)=>k?`<img class="${cls}" src="cozinha/${k}.jpg" alt="" loading="lazy" decoding="async">`:"";
+const creditos=()=>{const ks=Object.keys(FT());if(!ks.length)return"";return `<details class="cz-cr"><summary>Créditos das fotos (${ks.length})</summary><div>${ks.map(k=>`<span>${esc(k.startsWith("r-")?(R.find(r=>"r-"+r[0]===k)||[0,k])[1]:nm(k))}: ${credito(k)}</span>`).join("")}</div></details>`};
+const credito=k=>{const f=FT()[k];if(!f)return"";const u="https://commons.wikimedia.org/wiki/File:"+encodeURIComponent(f[2].replace(/ /g,"_"));return `Foto: ${esc(f[0])}, ${esc(f[1])}, via <a href="${u}" target="_blank" rel="noopener">Wikimedia Commons</a>`};
 
 /* ---------- RECEITA (janela) ---------- */
 function abreReceita(root,id,tem){
@@ -252,18 +268,20 @@ function abreReceita(root,id,tem){
  const li=k=>`<li>${esc(nm(k))}${naEpoca(k,m)?' <span class="cz-n">(na época)</span>':''}${s.has(k)?' ✓':''}</li>`;
  const ci=CI.find(c=>c[0]===r[7]);
  const w=document.createElement("div");w.className="cz-rc";
- w.innerHTML=`<div><button class="cz-x" data-fx>FECHAR ✕</button><h2>${esc(r[1])}</h2><p class="cz-n">${r[3]} min · ${{c:"café da manhã",a:"almoço ou jantar",l:"lanche"}[r[2]]}</p>
+ const rf=rFoto(r);
+ w.innerHTML=`<div><button class="cz-x" data-fx>FECHAR ✕</button>${rf?`<figure class="cz-hero">${img(rf[0],"")}<figcaption>${rf[1]?"Ingrediente principal. ":""}${credito(rf[0])}</figcaption></figure>`:""}<h2>${esc(r[1])}</h2><p class="cz-n">${r[3]} min · ${{c:"café da manhã",a:"almoço ou jantar",l:"lanche"}[r[2]]}</p>
  <h3>PRECISA</h3><ul>${r[4].map(li).join("")}</ul>${r[5].length?`<h3>SE TIVER</h3><ul>${r[5].map(li).join("")}</ul>`:""}
  <h3>COMO FAZ</h3><ol>${r[6].map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
  ${ci?`<div class="cz-card"><b>Por que funciona: ${esc(ci[1])}</b>${ci[2]}<p class="cz-f">${esc(ci[3])}</p></div>`:""}</div>`;
- w.onclick=e=>{if(e.target===w||e.target.closest("[data-fx]"))w.remove()};
+ w.onclick=e=>{if(e.target.closest("a"))return;if(e.target===w||e.target.closest("[data-fx]"))w.remove()};
  root.appendChild(w);
 }
 function cartao(r,tem,basico){
  const m=mesAtual();const ep=r[4].concat(r[5]).filter(k=>naEpoca(k,m));
  let linha="";
  if(tem){const f=faltam(r,tem,basico);linha=f.length?`<small class="fx">Falta: ${esc(f.map(nm).join(", "))}</small>`:`<small class="ok">Dá pra fazer agora</small>`}
- return `<button class="cz-r" data-r="${r[0]}"><b>${esc(r[1])}</b><small>${r[3]} min${ep.length?" · na época: "+esc(ep.slice(0,3).map(nm).join(", ")):""}</small>${linha}</button>`;
+ const rf=rFoto(r);
+ return `<button class="cz-r${rf?" ft":""}" data-r="${r[0]}">${rf?img(rf[0],"cz-th"):""}<span><b>${esc(r[1])}</b><small>${r[3]} min${ep.length?" · na época: "+esc(ep.slice(0,3).map(nm).join(", ")):""}</small>${linha}</span></button>`;
 }
 
 /* ---------- ABA: DA ESTAÇÃO ---------- */
@@ -274,13 +292,13 @@ function abaEstacao(c,root){
   const itens=Object.keys(EPOCA).filter(k=>naEpoca(k,m));
   const g=gr=>itens.filter(k=>ING[k][1]===gr||(gr==="p"&&["ovo","sardinha","peixe"].includes(k))||(gr==="o"&&k==="amendoim"));
   const rs=R.map(r=>[r,r[4].concat(r[5]).filter(k=>naEpoca(k,m)).length]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,6);
-  const bloco=(t,ks)=>ks.length?`<h3>${t}</h3><div class="cz-ep">${ks.map(k=>`<div><b>${esc(nm(k))}</b><span class="cz-n">${esc(EPOCA[k][1])}</span></div>`).join("")}</div>`:"";
+  const bloco=(t,ks)=>ks.length?`<h3>${t}</h3><div class="cz-ep">${ks.map(k=>`<div class="${fotoKey(k)?"ft":""}">${img(fotoKey(k),"cz-th")}<span><b>${esc(nm(k))}</b><span class="cz-n">${esc(EPOCA[k][1])}</span></span></div>`).join("")}</div>`:"";
   c.innerHTML=`<div class="cz-card"><label class="cz-n" for="cz-cid">Onde estou</label><input id="cz-cid" value="${esc(cidade)}" placeholder="Cidade">
   <p class="cz-n">A época vem da tabela de preços do maior entreposto do Sudeste (Ceagesp). Vale para MG, SP, RJ e ES: Contagem, BH, São João del-Rei, Embu-Guaçu. Fora do Sudeste as épocas mudam e o app ainda não tem essa tabela.</p></div>
   <div class="cz-mes"><button data-m="-1" aria-label="Mês anterior">‹</button><b>${MES[m-1]}${m===mesAtual()?" (agora)":""}</b><button data-m="1" aria-label="Próximo mês">›</button></div>
   ${bloco("FRUTAS",g("f"))}${bloco("LEGUMES",g("l"))}${bloco("VERDURAS E ERVAS",g("v"))}${bloco("PROTEÍNAS E OUTROS",g("p").concat(g("o")))}
   ${rs.length?`<h3>RECEITAS QUE APROVEITAM ${MES[m-1].toUpperCase()}</h3><div class="cz-lista">${rs.map(x=>cartao(x[0])).join("")}</div>`:""}
-  <p class="cz-f">Fonte: Ceagesp, Seção de Economia e Desenvolvimento. Sazonalidade de preço 2023–2025 (2026). Meses de preço favorável no atacado = época de muita oferta. Dicas de preparo: texto próprio, com base em McGee, On Food and Cooking.</p>`;
+  <p class="cz-f">Fonte: Ceagesp, Seção de Economia e Desenvolvimento. Sazonalidade de preço 2023–2025 (2026). Meses de preço favorável no atacado = época de muita oferta. Dicas de preparo: texto próprio, com base em McGee, On Food and Cooking. Fotos: Wikimedia Commons, licenças livres.</p>${creditos()}`;
  };
  draw();
  c.onclick=e=>{const b=e.target.closest("[data-m]");if(b){m=(m+ +b.dataset.m+11)%12+1;const x=ld();x.mes=m===mesAtual()?0:m;sv(x);draw();return}
@@ -331,7 +349,7 @@ function abaTenho(c,root){
   c.innerHTML=`<div class="cz-duo"><div style="display:flex;flex-direction:column;gap:10px">
   <label class="cz-n" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cz-bas" ${basico?"checked":""} style="width:auto"> Tenho o básico (sal, óleo, azeite, alho, cebola, vinagre, pimenta, açúcar, louro)</label>
   <p class="cz-n">● = está na época em ${MES[m-1]}.</p><button class="cz-b2" data-ir>${conta()}</button>
-  ${GRUPOS.map(g=>`<details ${g[0]==="p"||g[0]==="l"?"open":""}><summary>${g[1]}</summary><div class="cz-chips">${Object.keys(ING).filter(k=>ING[k][1]===g[0]).map(k=>`<button data-i="${k}" class="${tem.includes(k)?"on":""} ${naEpoca(k,m)?"ep":""}">${esc(nm(k))}</button>`).join("")}</div></details>`).join("")}
+  ${GRUPOS.map(g=>`<details ${g[0]==="p"||g[0]==="l"?"open":""}><summary>${g[1]}</summary><div class="cz-chips">${Object.keys(ING).filter(k=>ING[k][1]===g[0]).map(k=>`<button data-i="${k}" class="${tem.includes(k)?"on":""} ${naEpoca(k,m)?"ep":""}">${img(fotoKey(k),"cz-mi")}${esc(nm(k))}</button>`).join("")}</div></details>`).join("")}
   <button class="cz-b2" data-limpa>Limpar tudo</button></div>
   <div style="display:flex;flex-direction:column;gap:10px"><h3>O QUE DÁ PRA FAZER</h3><div data-l>${lista()}</div>
   <div class="cz-card" data-pj><b>Pensar junto</b><div data-pjc></div></div></div></div>`;
@@ -426,20 +444,21 @@ function calcCafe(){const o=ld();const k=o.met||"coado",ml=o.ml||300;const m=MET
  return `<div class="cz-card" data-calc><b>Calculadora de café</b><div class="cz-q"><div class="op" style="grid-template-columns:repeat(2,minmax(0,1fr))">${Object.keys(MET).map(x=>`<button data-met="${x}" class="${x===k?"on":""}">${MET[x][0]}</button>`).join("")}</div></div>
  <label class="cz-n" for="cz-ml">Quanto de bebida (ml)</label><input id="cz-ml" type="number" inputmode="numeric" min="50" max="2000" step="50" value="${ml}">
  <div class="cz-ep" style="grid-template-columns:repeat(2,minmax(0,1fr));display:grid;gap:6px"><div><b>${g} g</b><span class="cz-n">de café (≈ ${Math.max(1,Math.round(g/6))} colher${Math.round(g/6)>1?"es":""} de sopa rasa${Math.round(g/6)>1?"s":""})</span></div><div><b>${ml} ml</b><span class="cz-n">de água (1 para ${m[1]})</span></div><div><b>Moagem</b><span class="cz-n">${m[2]}</span></div><div><b>Água e tempo</b><span class="cz-n">${m[3]} · ${m[4]}</span></div></div></div>`}
+const fig=(t,i)=>{const F=window.cozinhaFigs;return F&&F[t+":"+i]?`<div style="background:#f6efe1;border-radius:12px;padding:6px">${F[t+":"+i]}</div>`:""};
 function abaAprender(c){
  const o=ld();let t=o.trilha||"cozinha";
  const draw=()=>{const x=ld();const f=x.feitas||{};const tr=TR.find(z=>z[0]===t);const n=tr[4].filter((_,i)=>f[t+":"+i]).length;
   const N=tr[4].length,cur=tr[4].findIndex((_,i)=>!f[t+":"+i]);
   const niv=i=>i<Math.ceil(N/3)?"Básico":i<Math.ceil(2*N/3)?"Intermediário":"Avançado";
   const passo=cur<0?`<div class="cz-card"><b>Trilha completa ✓</b><p>Você passou pelos ${N} passos. Volte às lições quando quiser revisar.</p></div>`:
-  `<div class="cz-card" style="border:2px solid var(--ink,#2a2320)"><span class="cz-n">Seu próximo passo · ${cur+1} de ${N} · ${niv(cur)}</span><h2 style="font-size:20px">${esc(tr[4][cur][0])}</h2>${tr[4][cur][1]}
+  `<div class="cz-card" style="border:2px solid var(--ink,#2a2320)"><span class="cz-n">Seu próximo passo · ${cur+1} de ${N} · ${niv(cur)}</span><h2 style="font-size:20px">${esc(tr[4][cur][0])}</h2>${fig(t,cur)}${tr[4][cur][1]}
   <div class="cz-card" style="background:#f6efe1"><b>Prática</b><p>${esc(tr[4][cur][2])}</p><button class="cz-b" data-fz="${cur}">Consegui, abrir o próximo passo</button></div></div>`;
   c.innerHTML=`<div class="cz-q"><div class="op">${TR.map(z=>`<button data-t="${z[0]}" class="${z[0]===t?"on":""}">${z[1].replace(" com e sem álcool","")}</button>`).join("")}</div></div>
   <p>${esc(tr[2])} Um passo por vez, do básico ao avançado: o próximo abre quando você marca que conseguiu.</p>
   <div style="display:flex;gap:4px">${tr[4].map((_,i)=>`<div title="${i+1}" style="flex:1;height:10px;border-radius:5px;background:${f[t+":"+i]?"#4f7a3a":i===cur?"var(--ink,#2a2320)":"#d8cab2"}"></div>`).join("")}</div><div class="cz-n">${n} de ${N} passos feitos</div>
   ${t==="cafe"?calcCafe():""}${passo}
   <h3>TODOS OS PASSOS (PARA CONSULTA)</h3>
-  <div class="cz-lista">${tr[4].map((l,i)=>`<details><summary>${f[t+":"+i]?"✓":i===cur?"→":"·"} ${i+1}. ${esc(l[0])} <span class="cz-n">${niv(i)}</span></summary><div>${l[1]}<div class="cz-card" style="background:#f6efe1"><b>Prática</b><p>${esc(l[2])}</p>${f[t+":"+i]?`<button class="cz-b2" data-fz="${i}">Desmarcar</button>`:""}</div></div></details>`).join("")}</div>
+  <div class="cz-lista">${tr[4].map((l,i)=>`<details><summary>${f[t+":"+i]?"✓":i===cur?"→":"·"} ${i+1}. ${esc(l[0])} <span class="cz-n">${niv(i)}</span></summary><div>${fig(t,i)}${l[1]}<div class="cz-card" style="background:#f6efe1"><b>Prática</b><p>${esc(l[2])}</p>${f[t+":"+i]?`<button class="cz-b2" data-fz="${i}">Desmarcar</button>`:""}</div></div></details>`).join("")}</div>
   <p class="cz-f">Texto próprio, com base em: ${esc(tr[3])}.${t==="drinks"?" Bebida alcoólica só para maiores de 18. Se beber, não dirija.":""}</p>`};
  draw();
  c.onclick=e=>{const b=e.target.closest("[data-t]");if(b){t=b.dataset.t;const x=ld();x.trilha=t;sv(x);draw();return}
@@ -456,12 +475,15 @@ function abrir(aba){
  <div class="cz-tabs"><button data-a="tenho">Tenho isso aqui</button><button data-a="ideia">Sem ideia</button><button data-a="epoca">Da estação</button><button data-a="ciencia">Ciência</button><button data-a="aprender">Aprender técnica</button></div><div data-c style="display:flex;flex-direction:column;gap:12px"></div></div>`;
  document.body.appendChild(m);
  const c=m.querySelector("[data-c]");
- const vai=a=>{m.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a));c.onclick=null;c.onchange=null;c.oninput=null;
-  ({aprender:abaAprender,tenho:abaTenho,ideia:abaSemIdeia,epoca:abaEstacao,ciencia:abaCiencia}[a])(c,m);const o=ld();o.aba=a;sv(o)};
+ const T={aprender:abaAprender,tenho:abaTenho,ideia:abaSemIdeia,epoca:abaEstacao,ciencia:abaCiencia};
+ const vai=a=>{if(!T[a])a="tenho";m.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a));c.onclick=null;c.onchange=null;c.oninput=null;
+  T[a](c,m);const o=ld();o.aba=a;sv(o)};
  m.querySelector(".cz-tabs").onclick=e=>{const b=e.target.closest("[data-a]");if(b){vai(b.dataset.a);m.scrollTo(0,0)}};
  m.querySelector("[data-x]").onclick=()=>m.remove();
  vai(aba||ld().aba||"tenho");
 }
-window.cozinhaAbrir=abrir;
+/* guarda as fotos para abrir sem internet (só na versão instalada, uma vez por versão das fotos) */
+function guardaFotos(){try{if(!("serviceWorker" in navigator)||!navigator.serviceWorker.controller||!navigator.onLine)return;const ks=Object.keys(FT());const v="f"+ks.length;if(localStorage.getItem("pz-coz-fotos")===v)return;let i=0;const vai=()=>{if(i>=ks.length){localStorage.setItem("pz-coz-fotos",v);return}fetch("cozinha/"+ks[i++]+".jpg").catch(()=>{}).then(()=>setTimeout(vai,150))};setTimeout(vai,3000)}catch(e){}}
+window.cozinhaAbrir=a=>{abrir(a);guardaFotos()};
 window.cozinhaDados={R,ING,EPOCA,CI,TR,faltam}; // para testes
 })();
