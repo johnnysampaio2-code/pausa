@@ -617,12 +617,19 @@ const CSS=`.bz{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6
 .bz .bz-l a{font-size:14px;color:var(--ink,#2a2320);text-decoration:none;padding:7px 0;border-bottom:1px solid #d6c8b0}
 .bz .bz-l a::after{content:" ↗";color:var(--rust,#b4552f)}
 .bz .bz-b{background:var(--ink,#2a2320);color:var(--paper,#efe6d6);border:0;border-radius:12px;padding:12px;font:700 13px var(--f-mono,monospace);cursor:pointer;width:100%}
+.bz .bz-figs{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:10px;margin:2px 0 6px}
+.bz .bz-fig{margin:0;display:flex;flex-direction:column;gap:4px}
+.bz .bz-fig img{width:100%;border-radius:10px;display:block;aspect-ratio:4/3;object-fit:cover}
+.bz .bz-fig figcaption{font-size:12px;line-height:1.35;color:#4f4439}
+.bz .bz-fig small{display:block;font-size:10px;color:#8a7d6d}
 .bz .bz-on{font:700 11px var(--f-mono,monospace);color:#6d5f50}
 @media (min-width:900px){.bz>div{max-width:980px;padding-left:32px;padding-right:32px}.bz [data-g],.bz [data-a],.bz [data-b],.bz [data-c]{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}.bz details[open]{grid-column:1/-1}}`;
 
+function fig(id){const F=(window.BIB_IMG||{})[id];if(!F||!F.length)return"";
+ return `<div class="bz-figs">${F.map(f=>`<figure class="bz-fig">${typeof f[0]==="string"?f[0]:`<img src="${f[0].img}" alt="${esc(f[1])}" loading="lazy">`}<figcaption>${f[1]}${f[0].cr?`<small>Foto: ${esc(f[0].cr)}</small>`:""}</figcaption></figure>`).join("")}</div>`}
 function guiaHTML(q,G){
  G=G||GUIA;const L=q?G.filter(g=>nz(g[1]+" "+txt(g[2])).includes(q)):G;
- return L.length?L.map(g=>`<details${q?" open":""}><summary>${g[1]}</summary><div>${g[2]}<p class="bz-f"><b>FONTE</b>${esc(g[3])}</p></div></details>`).join(""):`<p class="bz-n">Nada no guia com essa palavra.</p>`}
+ return L.length?L.map(g=>`<details${q?" open":""}><summary>${g[1]}</summary><div>${fig(g[0])}${g[2]}<p class="bz-f"><b>FONTE</b>${esc(g[3])}</p></div></details>`).join(""):`<p class="bz-n">Nada no guia com essa palavra.</p>`}
 function catHTML(q){
  const out=CAT.map(c=>{const it=q?c.it.filter(i=>nz(i[0]+" "+c.t).includes(q)):c.it;if(!it.length)return"";
   return `<details${q?" open":""}><summary>${esc(c.t)} (${it.length})</summary><div>${c.nota?`<p class="bz-n">⚠ ${esc(c.nota)}</p>`:""}<div class="bz-l">${it.map(i=>`<a href="${esc(i[1])}" target="_blank" rel="noopener">${esc(i[0])}</a>`).join("")}</div><a class="bz-n" href="${esc(c.u)}" target="_blank" rel="noopener">Abrir a página no site ↗</a></div></details>`}).join("");
