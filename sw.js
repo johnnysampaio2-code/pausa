@@ -2,7 +2,7 @@
 // Com internet, sempre busca a versão nova primeiro; sem internet, usa a guardada.
 const CACHE = "pausa-v40";
 const FOTOS = "pausa-biomas-fotos-2"; // fotos dos biomas: cache separado, não é apagado a cada versão
-const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "trilha.js", "biblioteca-img.js", "bib/mamona.jpg", "bib/comigo-ninguem-pode.jpg", "bib/espirradeira.jpg", "bib/copo-de-leite.jpg", "bib/mandioca.jpg", "biblioteca.js", "ceu.js", "biomas-dados.js", "biomas-fotos.js", "biomas.js", "cozinha.js", "cozinha-figs.js", "cozinha-fotos.js", "corpo.js"];
+const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "trilha.js", "biblioteca-img.js", "bib/mamona.jpg", "bib/comigo-ninguem-pode.jpg", "bib/espirradeira.jpg", "bib/copo-de-leite.jpg", "bib/mandioca.jpg", "biblioteca.js", "ceu.js", "artes.js", "biomas-dados.js", "biomas-fotos.js", "biomas.js", "cozinha.js", "cozinha-figs.js", "cozinha-fotos.js", "corpo.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"}))))
