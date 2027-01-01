@@ -274,6 +274,178 @@ const GUIA=[
 
 ];
 
+/* ---------- COISAS PARA ARRUMAR (offline, texto próprio) ---------- */
+const ARRUMAR=[
+["seg","Antes de qualquer conserto",`
+<ul><li><b>Elétrica:</b> desligue o disjuntor do circuito (ou o geral) e teste com a luz/aparelho antes de mexer. Chuveiro tem disjuntor próprio.</li>
+<li><b>Água:</b> feche o registro do banheiro/cozinha ou o geral. Abra a torneira para sair a pressão.</li>
+<li><b>Gás:</b> cheiro de gás = não acenda nada nem mexa em interruptor, abra janelas, feche o registro e ligue para a distribuidora ou 193.</li>
+<li>Fotografe antes de desmontar: ajuda a montar de volta. Separe parafusos num pote, na ordem.</li>
+<li>Ferramentas básicas: chaves de fenda e Phillips, alicate universal, chave inglesa, fita veda-rosca, fita isolante, estilete, trena, furadeira, buchas 6 e 8.</li></ul>`,
+"Boas práticas gerais; NBR 5410 (instalações elétricas)"],
+["ralo","Pia ou ralo entupido",`
+<ol><li>Tire a água parada com um copo. Nunca use soda cáustica junto com outro produto.</li>
+<li><b>Água quente:</b> 1 chaleira de água bem quente (não fervente em cano de PVC antigo) devagar no ralo. Resolve gordura leve.</li>
+<li><b>Desentupidor de borracha:</b> tampe o ladrão da pia com pano molhado, cubra o ralo com a ventosa e bombeie firme 15 a 20 vezes.</li>
+<li><b>Sifão:</b> ponha um balde embaixo, desrosqueie o copo do sifão com a mão, limpe, lave e rosqueie de volta sem forçar.</li>
+<li>Bicarbonato (meia xícara) + vinagre (1 xícara), espere 15 min e jogue água quente: ajuda em sujeira leve e mau cheiro.</li>
+<li>Não resolveu: arame ou mola desentupidora pelo ralo. Vaso sanitário: desentupidor próprio (com saia) e, se não sair, chame profissional.</li></ol>`,
+"Baseado em guias do wikiHow (pt.wikihow.com) e iFixit; texto próprio"],
+["torneira","Torneira pingando",`
+<ol><li>Feche o registro e abra a torneira até parar de sair água.</li>
+<li>Tire a tampinha do manípulo (puxe com estilete), solte o parafuso e tire a alavanca.</li>
+<li>Com chave inglesa, desrosqueie a peça de dentro (castelo/mecanismo).</li>
+<li>Torneira de rosca comum: troque a <b>borrachinha (vedante)</b> da ponta. Torneira de 1/4 de volta: troque o <b>reparo</b> inteiro. Leve a peça velha na loja para comprar igual.</li>
+<li>Monte na ordem inversa, sem apertar demais, e abra o registro devagar.</li>
+<li>Vaza pela base da torneira ou na rosca do cano: refaça com fita veda-rosca (5 a 7 voltas no sentido da rosca).</li></ol>`,
+"Baseado em guias de hidráulica do wikiHow e iFixit; texto próprio"],
+["descarga","Descarga que não para de correr",`
+<ul><li><b>Caixa acoplada:</b> tire a tampa. Se a água passa pelo ladrão, a boia está alta: ajuste o parafuso/haste da boia para baixo. Se a água escorre para o vaso sem parar, a <b>comporta (borracha do fundo)</b> está gasta ou torta: troque (peça barata, encaixa sem ferramenta, com o registro fechado).</li>
+<li>Corrente da alavanca muito curta segura a comporta aberta: deixe uma folga pequena.</li>
+<li><b>Válvula de parede (Hydra):</b> se fica disparando, gire o parafuso de regulagem (sob a tampa) e, se não parar, troque o reparo. Feche o registro antes.</li>
+<li>Teste de vazamento: pingue corante ou café na caixa e espere 15 min sem dar descarga. Se colorir o vaso, a comporta vaza.</li></ul>`,
+"Baseado em guias do wikiHow e iFixit; texto próprio"],
+["chuveiro","Chuveiro elétrico sem esquentar",`
+<ol><li><b>Desligue o disjuntor do chuveiro.</b> Espere o chuveiro esfriar.</li>
+<li>Confira se a chave está na posição inverno e se o disjuntor não desarmou.</li>
+<li>Desrosqueie o chuveiro ou abra a tampa de trás. Resistência partida ou com ponto queimado: troque por uma <b>do mesmo modelo e voltagem</b> (127 V ou 220 V, veja na embalagem/no chuveiro).</li>
+<li>Encaixe a resistência nova sem esticar a mola, feche, <b>abra a água primeiro</b> por 30 segundos e só então ligue o disjuntor. Resistência ligada sem água queima na hora.</li>
+<li>Fio derretido, cheiro de queimado ou disjuntor que desarma sempre: chame eletricista (fio fino ou conexão ruim dá incêndio).</li></ol>`,
+"Instruções de fabricantes de chuveiro; NBR 5410; texto próprio"],
+["tomada","Tomada ou interruptor com mau contato",`
+<ol><li>Desligue o disjuntor. Teste com um abajur ou chave de teste que está sem energia.</li>
+<li>Tire o espelho e solte os parafusos do módulo.</li>
+<li>Fio solto ou escurecido: corte a ponta ruim, descasque 1 cm e prenda firme no borne. Padrão de tomada: fase, neutro e terra (verde ou verde-amarelo, no pino do meio).</li>
+<li>Módulo derretido ou frouxo: troque por um igual (10 A ou 20 A, confira).</li>
+<li>Recoloque, ligue o disjuntor e teste. Na dúvida, eletricista.</li></ol>`,
+"NBR 14136 (padrão de plugues e tomadas) e NBR 5410; texto próprio"],
+["furar","Furar parede e pendurar coisas",`
+<ul><li>Antes: não fure acima/abaixo de interruptores e tomadas (o cano e o fio correm na vertical) nem perto de pia e chuveiro. Um detector de metal/cabos ajuda.</li>
+<li>Marque com lápis, use <b>broca de vídia</b> no tijolo/concreto (modo impacto) e broca do mesmo número da bucha (bucha 6 = broca 6).</li>
+<li>Fure reto, um pouco mais fundo que a bucha. Limpe o pó, bata a bucha até ficar rente e aperte o parafuso.</li>
+<li>Drywall (parede oca que soa “tum”): use bucha própria de drywall ou basculante. Para peso grande, prenda no montante de metal.</li>
+<li>Azulejo: fita crepe em cima do X, comece sem impacto até passar o esmalte.</li></ul>`,
+"Baseado em guias do wikiHow e iFixit; texto próprio"],
+["porta","Porta rangendo, arrastando ou sem fechar",`
+<ul><li><b>Rangendo:</b> óleo fino ou grafite em pó nas dobradiças; abra e feche várias vezes.</li>
+<li><b>Arrastando no chão ou batendo em cima:</b> aperte os parafusos das dobradiças. Se o furo está espanado, coloque palitos com cola no furo, corte rente e parafuse de novo (ou parafuso mais longo).</li>
+<li><b>Não trinca ao fechar:</b> a lingueta não encontra o furo. Solte a chapa do batente e desloque alguns milímetros, ou lime a abertura.</li>
+<li>Madeira inchada de umidade: espere o tempo seco antes de lixar, senão fica folgada depois.</li></ul>`,
+"Baseado em guias do wikiHow; texto próprio"],
+["ziper","Zíper, botão e costura de emergência",`
+<ul><li><b>Zíper emperrado:</b> passe grafite de lápis ou sabão seco nos dentes e mexa o cursor devagar. Dente torto: endireite com alicate.</li>
+<li><b>Zíper que abre sozinho atrás do cursor:</b> aperte de leve as laterais do cursor com alicate, um pouco de cada lado, e teste.</li>
+<li><b>Pregar botão:</b> linha dupla com nó na ponta, 6 a 8 passadas por cada par de furos, deixando um palito entre o botão e o tecido para dar folga. Tire o palito, enrole a linha 5 vezes embaixo do botão e arremate com nós no avesso.</li>
+<li><b>Rasgo:</b> ponto atrás pelo avesso, pontos pequenos de 2 a 3 mm. Em tecido de barraca ou mochila: fita reparadora ou silver tape dos dois lados.</li></ul>`,
+"Baseado em guias do wikiHow e iFixit (reparo de roupa e equipamento); texto próprio"],
+["pneu","Pneu de bike furado (câmara)",`
+<ol><li>Solte o freio (V-brake) se precisar e tire a roda (blocagem ou porca). Na traseira, coloque na catraca menor antes.</li>
+<li>Esvazie tudo. Encaixe a espátula na borda do pneu, prenda num raio e passe a segunda espátula uns 10 cm adiante. Corra em volta até soltar um lado.</li>
+<li>Tire a câmara. <b>Passe a mão com cuidado por dentro do pneu</b> para achar espinho, vidro ou arame: se não tirar, fura de novo.</li>
+<li>Ache o furo enchendo um pouco a câmara e ouvindo (ou na água, onde faz bolha). Lixe em volta, passe cola, espere secar ao toque (~3 min) e aperte o remendo por 1 min. Ou troque por câmara nova do mesmo aro e bico (Presta ou Schrader).</li>
+<li>Encha um pouco a câmara para ela pegar forma, coloque primeiro o bico, depois o resto dentro do pneu, e encaixe a borda com os polegares (sem espátula para não beliscar).</li>
+<li>Encha até a pressão escrita na lateral do pneu, confira se a borda está alinhada dos dois lados, recoloque a roda e o freio.</li></ol>
+<p class="bz-n">Tubeless: selante resolve furo pequeno sozinho (gire a roda). Furo maior: macarrão/plug de reparo.</p>`,
+"Baseado em guias de bicicleta do iFixit, Instructables e wikiHow; texto próprio"],
+["corrente","Bike: corrente, marcha e freio",`
+<ul><li><b>Corrente seca ou rangendo:</b> limpe com pano (e desengraxante se muito suja), seque, uma gota de óleo de corrente em cada elo girando o pedal para trás, e tire o excesso com pano. Depois de pedal na lama, sempre.</li>
+<li><b>Corrente caiu:</b> coloque na coroa da frente com a mão e gire o pedal para trás devagar.</li>
+<li><b>Marcha pulando:</b> no câmbio traseiro, gire o ajuste do cabo (barril) meia volta por vez: anti-horário se demora a subir para a catraca maior, horário se demora a descer. Teste a cada meia volta.</li>
+<li><b>Freio a disco fraco ou chiando:</b> pastilha gasta (menos de 1 mm) precisa trocar. Óleo na pastilha ou no disco estraga: limpe o disco com álcool isopropílico.</li>
+<li><b>V-brake:</b> sapata gasta até a marca troca; encoste a sapata inteira no aro, um pouco mais fechada na frente.</li></ul>`,
+"Baseado em guias de bicicleta do iFixit e Instructables; texto próprio"],
+["celular","Celular: bateria, tela e água",`
+<ul><li><b>Bateria do iPhone durando pouco:</b> veja em Ajustes &gt; Bateria &gt; Saúde. Abaixo de 80% vale trocar. Troca em casa exige kit e cuidado (bateria furada pega fogo): o iFixit tem guia com fotos para cada modelo.</li>
+<li><b>Caiu na água:</b> desligue na hora, não carregue, não use secador. Seque por fora, tire capinha e chip e deixe em lugar ventilado por 24 a 48 h. Arroz não ajuda e solta pó.</li>
+<li><b>Não carrega:</b> limpe a entrada com palito de madeira (sem metal), tire o fiapo de bolso. Teste outro cabo e outra tomada.</li>
+<li><b>Tela rachada:</b> película por cima segura os cacos até a troca.</li>
+<li><b>Travado:</b> iPhone 8 ou mais novo: aperte e solte volume +, depois volume −, depois segure o botão lateral até a maçã aparecer.</li></ul>`,
+"Apple Suporte; guias do iFixit (pt.ifixit.com); texto próprio"],
+["pc","Computador lento ou esquentando",`
+<ul><li>Reinicie (não só feche a tampa). Atualize o sistema.</li>
+<li>Veja o que está pesando: Mac &gt; Monitor de Atividade; Windows &gt; Ctrl+Shift+Esc.</li>
+<li>Disco quase cheio deixa tudo lento: deixe pelo menos 15% livre.</li>
+<li>Esquentando: use em superfície dura (não na cama), limpe as saídas de ar com pincel ou ar comprimido, com ele desligado.</li>
+<li>Teclado com líquido: desligue, vire de cabeça para baixo e deixe secar 48 h antes de ligar.</li></ul>`,
+"Apple e Microsoft Suporte; guias do iFixit; texto próprio"],
+["panela","Casa: rejunte, mofo, cola e ferrugem",`
+<ul><li><b>Mofo na parede:</b> água sanitária diluída (1 parte para 3 de água), com luva e janela aberta. Volta sempre? Procure a causa: infiltração, falta de ventilação.</li>
+<li><b>Rejunte sujo ou soltando:</b> raspe o velho com ferramenta própria, aspire, aplique rejunte novo com desempenadeira de borracha em diagonal, limpe o excesso com esponja úmida antes de secar.</li>
+<li><b>Silicone da pia/box velho:</b> corte com estilete, limpe com álcool, fita crepe nos dois lados, passe silicone novo e alise com dedo molhado em água e sabão. Tire a fita na hora.</li>
+<li><b>Cola certa:</b> madeira = cola branca PVA (prensar 1 h); plástico/cerâmica pequena = cianoacrilato; peça que leva força ou preenche buraco = epóxi (massa ou duas bisnagas).</li>
+<li><b>Ferrugem em ferramenta:</b> esponja de aço ou lixa, depois um fio de óleo.</li></ul>`,
+"Baseado em guias do wikiHow e iFixit; texto próprio"],
+["carro","Carro: bateria arriada e pneu furado",`
+<ul><li><b>Chupeta:</b> carros desligados. Cabo vermelho no + da bateria boa e no + da arriada. Cabo preto no − da bateria boa e na <b>parte de metal do motor</b> do carro parado (longe da bateria). Ligue o carro bom, espere 3 min, dê partida no outro. Tire os cabos na ordem inversa. Rode 30 min.</li>
+<li><b>Trocar pneu:</b> pisca-alerta, triângulo a 30 passos (mais em estrada), freio de mão e marcha. Afrouxe os parafusos meia volta com o carro no chão, levante no ponto do macaco (veja o manual), tire, troque, aperte em cruz, baixe e dê o aperto final.</li>
+<li>Estepe fino (temporário): no máximo 80 km/h e até a borracharia.</li></ul>`,
+"Manual do proprietário; Código de Trânsito Brasileiro (triângulo); texto próprio"],
+];
+
+/* ---------- COISAS PARA CONSTRUIR (offline, texto próprio) ---------- */
+const CONSTRUIR=[
+["horta","Horta em vaso ou garrafa PET",`
+<ul><li>Lugar com pelo menos 4 a 6 horas de sol direto por dia.</li>
+<li>Vaso com furo no fundo: 2 dedos de pedrinha ou argila expandida, manta ou pano, terra vegetal misturada com húmus (2 de terra para 1 de húmus).</li>
+<li>Garrafa PET deitada: corte uma janela na lateral, fure o fundo para escorrer, pendure com arame na parede.</li>
+<li>Fáceis para começar: cebolinha, salsinha, manjericão, hortelã (em vaso separado, ela domina), alface, rúcula, pimenta.</li>
+<li>Rega: quando o dedo enfiado 2 cm na terra sair seco. Cedo ou no fim da tarde.</li>
+<li>Reaproveitar: pé de cebolinha e alface com raiz num copo d’água brotam de novo.</li></ul>`,
+"Embrapa Hortaliças; ideias do Instructables e wikiHow; texto próprio"],
+["compost","Composteira caseira de baldes",`
+<ol><li>3 baldes com tampa, iguais, que encaixam um no outro. Os dois de cima com furos no fundo (broca 6 a 8 mm, a cada 3 cm); o de baixo inteiro, com uma torneirinha perto do fundo.</li>
+<li>No balde de cima: camada de restos (casca de fruta, legume, borra de café, casca de ovo) e cubra sempre com <b>material seco</b> (folha seca, serragem, papelão picado), em volume parecido.</li>
+<li>Não coloque: carne, laticínio, gordura, fezes de animal, muito cítrico.</li>
+<li>Cheiro ruim ou mosquinha = faltou seco. Muito seco e parado = borrife água.</li>
+<li>Encheu: troque de lugar com o do meio e espere 60 a 90 dias. O líquido do balde de baixo é adubo: dilua 1 para 10 em água.</li></ol>`,
+"Embrapa; guias do Instructables e wikiHow; texto próprio"],
+["fogao","Fogareiro de lata a álcool (para trilha)",`
+<ul><li>Duas latinhas de refrigerante. Corte o fundo das duas, a uns 3 cm de altura. Fure 16 a 24 furinhos com alfinete em volta da borda de cima de uma delas (a “tampa”).</li>
+<li>Faça um furo maior (uns 5 mm) no centro da tampa para abastecer. Encaixe uma parte na outra (aperte a de baixo com alicate em volta para entrar).</li>
+<li>Use com álcool 70% ou 92,8% (o 46° queima mal). Uns 30 ml fervem meio litro de água em poucos minutos.</li>
+<li><b>Segurança:</b> só em chão de pedra ou terra limpa, longe de barraca e mato. A chama do álcool quase não aparece de dia. Nunca reabasteça com ele aceso ou quente. Tenha água por perto.</li></ul>`,
+"Projeto clássico de “penny stove” / alcohol stove (Instructables); texto próprio"],
+["filtro","Filtro de água de emergência (pré-filtro)",`
+<ul><li>Garrafa PET de 2 L sem o fundo, de cabeça para baixo, com um pano limpo preso no gargalo.</li>
+<li>Camadas, de baixo para cima: pano, carvão vegetal esmagado (sem cinza), areia fina lavada, areia grossa, pedrisco.</li>
+<li>Passe a água duas vezes. Ela sai mais clara, mas <b>ainda não está segura para beber</b>: o filtro tira sujeira, não germes.</li>
+<li>Depois, sempre: ferver 1 minuto ou 2 gotas de água sanitária por litro e esperar 30 min (veja “Água” no guia).</li></ul>`,
+"OMS/CDC (filtração não desinfeta); ideias do Instructables; texto próprio"],
+["prateleira","Prateleira simples de madeira",`
+<ol><li>Tábua de pinus ou MDF de 18 mm, do comprimento que quiser (mais de 80 cm: 3 mãos-francesas).</li>
+<li>Lixe (grão 120, depois 220) e passe verniz ou óleo. Espere secar.</li>
+<li>Marque na parede com nível. Fure, bucha 8 e parafuso, para as mãos-francesas (veja “Furar parede”).</li>
+<li>Apoie a tábua, fure de leve por baixo e prenda com parafuso curto (menor que a espessura da tábua).</li>
+<li>Peso pesado (livros): mão-francesa a cada 50 a 60 cm.</li></ol>`,
+"Baseado em projetos do Instructables e wikiHow; texto próprio"],
+["pallet","Banco ou sofá de pallet",`
+<ul><li>Pallet com carimbo <b>HT</b> (tratado com calor). Evite <b>MB</b> (brometo de metila, tóxico) e pallet manchado de óleo ou produto químico.</li>
+<li>Tire pregos soltos, lixe bem (luva e máscara), passe verniz ou stain para área externa.</li>
+<li>Banco: 2 pallets empilhados, parafusados entre si com parafuso de 8 cm. Encosto: meio pallet parafusado atrás.</li>
+<li>Rodízios embaixo se quiser mover. Almofadas de espuma D28 por cima.</li></ul>`,
+"Projetos do Instructables; norma ISPM 15 (marcação HT/MB); texto próprio"],
+["vela","Lamparina e luz de emergência",`
+<ul><li><b>Lamparina de óleo de cozinha:</b> pote de vidro com 3 dedos de óleo, pavio de algodão (barbante de algodão ou tira de camiseta 100% algodão) passado por um arame ou tampinha furada, com 1 cm para fora do óleo. Dura horas.</li>
+<li><b>Lanterna que ilumina o quarto:</b> aponte a lanterna do celular para cima, dentro de uma garrafa com água (ou galão de leite vazio branco): vira luminária.</li>
+<li>Chama: sempre sobre prato ou superfície que não queima, longe de cortina, fora do alcance de crianças e apagada antes de dormir.</li></ul>`,
+"Ideias do Instructables e wikiHow; Ready.gov (prefira lanterna a vela); texto próprio"],
+["suporte","Suporte de celular e carregador solar",`
+<ul><li><b>Suporte de celular:</b> um prendedor de papel (binder clip) grande com as asas abertas em V, ou papelão dobrado em triângulo com um corte para o celular.</li>
+<li><b>Carregar no sol:</b> compre um painel solar dobrável USB de 20 W ou mais (melhor que montar do zero). Ligue num power bank, não direto no celular: o sol oscila e o carregamento fica melhor.</li>
+<li>Em emergência: carregador do carro com o motor ligado.</li></ul>`,
+"Ideias do Instructables; texto próprio"],
+["kitmochila","Kit de emergência em lata ou pochete",`
+<ul><li>Lata ou pochete pequena que vai sempre na mochila da trilha.</li>
+<li>Dentro: isqueiro + fósforos em saquinho, pedaço de vela, apito, manta térmica, 3 m de cordinha fina, 2 curativos e gaze, 2 comprimidos de remédio de uso pessoal, esparadrapo enrolado num lápis, lâmina ou canivete pequeno, saco plástico (carrega água), 2 balas de açúcar, papel com nome e telefone de contato.</li>
+<li>Revise a cada 6 meses.</li></ul>`,
+"Ideias do Instructables (“altoids survival kit”); Ready.gov; texto próprio"],
+["nos2","Varal, rede e amarração com corda",`
+<ul><li><b>Esticar corda entre árvores (varal ou lona):</b> volta do fiel numa árvore; na outra, “nó de caminhoneiro”: faça uma alça no meio da corda, passe a ponta em volta da árvore e volte pela alça, puxe para esticar e prenda com dois meio-nós.</li>
+<li><b>Rede:</b> fita larga (não corda fina) em volta da árvore protege a casca. Pendure com ângulo de uns 30° e o fundo da rede na altura da cadeira.</li>
+<li>Proteja a árvore: nunca prenda arame ou prego.</li></ul>`,
+"Série Ar Livre vol. 1 e apostilas de nós (InfoAlfasa); texto próprio"],
+];
+
 /* ---------- CATÁLOGO (precisa de internet) ---------- */
 const CAT=[
 {t:"InfoAlfasa · Sobrevivência",u:IA+"sobrevivencia.html",it:[
@@ -402,6 +574,15 @@ const CAT=[
 ["Produção",SV+"category/sobrevivencia-urbana/producao/"],
 ["Preparado",SV+"category/preparado/"],
 ["Livros e resenhas",SV+"category/livros-e-resenhas/"]]},
+{t:"Consertos e projetos · iFixit, wikiHow, Instructables",u:"https://pt.ifixit.com/",it:[
+["iFixit em português: guias de conserto com fotos","https://pt.ifixit.com/"],
+["iFixit: celulares (bateria, tela, entrada de carga)","https://pt.ifixit.com/Device/Phone"],
+["iFixit: bicicletas","https://pt.ifixit.com/Device/Bicycle"],
+["iFixit: Mac","https://pt.ifixit.com/Device/Mac"],
+["wikiHow em português: página principal","https://pt.wikihow.com/P%C3%A1gina-principal"],
+["Instructables: projetos para construir (inglês)","https://www.instructables.com/"],
+["Instructables: oficina (workshop)","https://www.instructables.com/workshop/"],
+["Instructables: ao ar livre (outside)","https://www.instructables.com/outside/"]]},
 {t:"Ready.gov (governo dos EUA) · inglês",u:"https://www.ready.gov/",it:[
 ["Build a kit (kit de emergência)","https://www.ready.gov/kit"],
 ["Water (guardar e tratar água)","https://www.ready.gov/water"],
@@ -438,8 +619,8 @@ const CSS=`.bz{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6
 .bz .bz-b{background:var(--ink,#2a2320);color:var(--paper,#efe6d6);border:0;border-radius:12px;padding:12px;font:700 13px var(--f-mono,monospace);cursor:pointer;width:100%}
 .bz .bz-on{font:700 11px var(--f-mono,monospace);color:#6d5f50}`;
 
-function guiaHTML(q){
- const L=q?GUIA.filter(g=>nz(g[1]+" "+txt(g[2])).includes(q)):GUIA;
+function guiaHTML(q,G){
+ G=G||GUIA;const L=q?G.filter(g=>nz(g[1]+" "+txt(g[2])).includes(q)):G;
  return L.length?L.map(g=>`<details${q?" open":""}><summary>${g[1]}</summary><div>${g[2]}<p class="bz-f"><b>FONTE</b>${esc(g[3])}</p></div></details>`).join(""):`<p class="bz-n">Nada no guia com essa palavra.</p>`}
 function catHTML(q){
  const out=CAT.map(c=>{const it=q?c.it.filter(i=>nz(i[0]+" "+c.t).includes(q)):c.it;if(!it.length)return"";
@@ -453,21 +634,30 @@ function abrir(){
  m.innerHTML=`<div>
  <button class="bz-x" data-x>FECHAR ✕</button>
  <h2>Biblioteca de preparo</h2>
- <p>Guia essencial de emergência e sobrevivência, adaptado ao Brasil. O guia abre sem internet.</p>
+ <p>Emergência e sobrevivência, coisas para arrumar e para construir. Os guias abrem sem internet.</p>
  <div class="bz-sos"><a href="tel:192">192<small>SAMU</small></a><a href="tel:193">193<small>Bombeiros</small></a><a href="tel:199">199<small>Def. Civil</small></a><a href="tel:190">190<small>Polícia</small></a></div>
  <button class="bz-b" data-tri>⚠ Picada de cobra ou escorpião · Trilha segura</button>
- <input type="search" placeholder="Buscar (ex.: água, raio, nó, queimadura)" data-q>
+ <input type="search" placeholder="Buscar (ex.: água, torneira, pneu, horta)" data-q>
  <h3>GUIA ESSENCIAL · SEM INTERNET</h3>
  <div data-g style="display:flex;flex-direction:column;gap:10px"></div>
+ <h3>COISAS PARA ARRUMAR · SEM INTERNET</h3>
+ <div data-a style="display:flex;flex-direction:column;gap:10px"></div>
+ <h3>COISAS PARA CONSTRUIR · SEM INTERNET</h3>
+ <div data-b style="display:flex;flex-direction:column;gap:10px"></div>
+ <h3>BUSCAR NOS SITES · PRECISA DE INTERNET</h3>
+ <div class="bz-l" data-s></div>
  <h3>PDFS E ARTIGOS · PRECISA DE INTERNET</h3>
  <p class="bz-on" data-on></p>
  <div data-c style="display:flex;flex-direction:column;gap:10px"></div>
  <details><summary>Como guardar um PDF para ler sem internet</summary><div><ol><li>Com internet, toque no PDF da lista. Ele abre no Google Drive.</li><li>Toque nos três pontinhos ou em “Abrir em” / Baixar.</li><li>Toque em Compartilhar e escolha <b>Salvar em Arquivos</b> (ou abra no app <b>Livros</b>).</li><li>Depois ele abre sem internet no app Arquivos ou no Livros.</li></ol><p class="bz-n">Alguns links do Drive podem estar quebrados: o próprio InfoAlfasa avisa que uma mudança do Google quebrou parte deles.</p></div></details>
- <p class="bz-n">${n} materiais de InfoAlfasa (infoalfasa.com.br), Sobrevivencialismo (sobrevivencialismo.com) e Ready.gov. Os PDFs e artigos são dos autores e ficam nos sites deles. O guia acima é um resumo próprio, com a fonte de cada parte. Não substitui curso prático de primeiros socorros.</p>
+ <p class="bz-n">${n} links de InfoAlfasa, Sobrevivencialismo, Ready.gov, iFixit, wikiHow e Instructables. Os PDFs e artigos são dos autores e ficam nos sites deles. Os guias acima (emergência, arrumar e construir) são texto próprio, com a fonte de cada parte; nenhum texto ou imagem foi copiado dos sites. Não substitui curso prático de primeiros socorros.</p>
  </div>`;
  document.body.appendChild(m);
  const g=m.querySelector("[data-g]"),c=m.querySelector("[data-c]"),on=m.querySelector("[data-on]");
- const draw=v=>{const q=nz(v.trim());g.innerHTML=guiaHTML(q);c.innerHTML=catHTML(q)};
+ const A=m.querySelector("[data-a]"),B=m.querySelector("[data-b]"),S=m.querySelector("[data-s]");
+ const draw=v=>{const raw=v.trim(),q=nz(raw);g.innerHTML=guiaHTML(q);A.innerHTML=guiaHTML(q,ARRUMAR);B.innerHTML=guiaHTML(q,CONSTRUIR);c.innerHTML=catHTML(q);
+  const e=encodeURIComponent(raw);
+  S.innerHTML=raw?`<a href="https://pt.ifixit.com/Search?query=${e}" target="_blank" rel="noopener">Buscar “${esc(raw)}” no iFixit (consertos)</a><a href="https://pt.wikihow.com/wikiHowTo?search=${e}" target="_blank" rel="noopener">Buscar “${esc(raw)}” no wikiHow (como fazer)</a><a href="https://www.instructables.com/search/?q=${e}" target="_blank" rel="noopener">Buscar “${esc(raw)}” no Instructables (projetos, inglês)</a>`:`<p class="bz-n">Digite na busca lá em cima (ex.: “bateria iphone”, “torneira”, “banco de madeira”) e aparecem aqui os links para buscar no iFixit, no wikiHow e no Instructables.</p>`};
  on.textContent=navigator.onLine?"Você está com internet agora.":"Você está sem internet: os links só abrem quando voltar.";
  m.querySelector("[data-x]").onclick=()=>m.remove();
  m.querySelector("[data-tri]").onclick=()=>{m.remove();window.trilhaSegura&&window.trilhaSegura()};
