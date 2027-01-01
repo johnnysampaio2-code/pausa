@@ -1,0 +1,399 @@
+/* Cozinha — Pausa do Johnny.
+   Da estação (o que está no auge no mês), Sem ideia (3 perguntas e um sorteio),
+   Tenho isso aqui (marca o que tem e vê o que dá pra fazer), Ciência (por que funciona).
+   Tudo abre sem internet. Só o "Pensar junto" (conversa com IA) precisa da versão online.
+   Receitas e textos escritos para o app, com palavras próprias. Livros usados só como referência de técnica. */
+(function(){
+const LS="pz-coz";
+const ld=()=>{try{return JSON.parse(localStorage.getItem(LS))||{}}catch(e){return{}}};
+const sv=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const MES=["janeiro","fevereiro","março","abril","maio","junho","julho","agosto","setembro","outubro","novembro","dezembro"];
+
+/* ---------- INGREDIENTES ----------
+   chave: [nome, grupo]. Grupos: f fruta, l legume, v verdura/erva, p proteína, g grão/massa, d laticínio, o outros */
+const ING={
+abacate:["abacate","f"],abacaxi:["abacaxi","f"],acerola:["acerola","f"],banana:["banana","f"],caju:["caju","f"],caqui:["caqui","f"],kiwi:["kiwi","f"],goiaba:["goiaba","f"],jabuticaba:["jabuticaba","f"],laranja:["laranja","f"],limao:["limão","f"],mamao:["mamão","f"],manga:["manga","f"],maracuja:["maracujá","f"],maca:["maçã","f"],melancia:["melancia","f"],melao:["melão","f"],mexerica:["mexerica","f"],morango:["morango","f"],pera:["pera","f"],uva:["uva","f"],coco:["coco","f"],
+abobora:["abóbora","l"],abobrinha:["abobrinha","l"],batata:["batata","l"],"batata-doce":["batata-doce","l"],berinjela:["berinjela","l"],beterraba:["beterraba","l"],cara:["cará","l"],cenoura:["cenoura","l"],chuchu:["chuchu","l"],ervilha:["ervilha","l"],inhame:["inhame","l"],jilo:["jiló","l"],mandioca:["mandioca","l"],mandioquinha:["mandioquinha","l"],pepino:["pepino","l"],pimentao:["pimentão","l"],quiabo:["quiabo","l"],tomate:["tomate","l"],vagem:["vagem","l"],milho:["milho verde","l"],cebola:["cebola","l"],alho:["alho","l"],gengibre:["gengibre","l"],cogumelo:["cogumelo","l"],
+alface:["alface","v"],acelga:["acelga","v"],agriao:["agrião","v"],brocolis:["brócolis","v"],couve:["couve","v"],"couve-flor":["couve-flor","v"],espinafre:["espinafre","v"],repolho:["repolho","v"],rucula:["rúcula","v"],"cheiro-verde":["cheiro-verde","v"],coentro:["coentro","v"],manjericao:["manjericão","v"],hortela:["hortelã","v"],"alho-poro":["alho-poró","v"],
+ovo:["ovo","p"],frango:["frango","p"],"carne-moida":["carne moída","p"],carne:["carne (bife/cubos)","p"],peixe:["peixe (filé)","p"],sardinha:["sardinha","p"],atum:["atum em lata","p"],feijao:["feijão","p"],lentilha:["lentilha","p"],"grao-de-bico":["grão-de-bico","p"],
+arroz:["arroz","g"],macarrao:["macarrão","g"],pao:["pão","g"],aveia:["aveia","g"],tapioca:["goma de tapioca","g"],flocao:["flocão de milho","g"],"farinha-mandioca":["farinha de mandioca","g"],"farinha-trigo":["farinha de trigo","g"],pipoca:["milho de pipoca","g"],fuba:["fubá","g"],
+queijo:["queijo","d"],iogurte:["iogurte natural","d"],leite:["leite","d"],manteiga:["manteiga","d"],
+castanha:["castanha","o"],amendoim:["amendoim","o"],mel:["mel","o"],canela:["canela","o"],tahine:["tahine","o"],"molho-tomate":["tomate pelado/passata","o"],
+sal:["sal","b"],azeite:["azeite","b"],oleo:["óleo","b"],pimenta:["pimenta-do-reino","b"],vinagre:["vinagre","b"],acucar:["açúcar","b"],louro:["louro","b"]
+};
+const BASICO=Object.keys(ING).filter(k=>ING[k][1]==="b").concat(["cebola","alho"]);
+const GRUPOS=[["p","Proteínas"],["l","Legumes"],["v","Verduras e ervas"],["f","Frutas"],["g","Grãos e massas"],["d","Laticínios"],["o","Outros"]];
+
+/* ---------- ÉPOCA (Sudeste) ----------
+   Meses de preço favorável no entreposto de São Paulo, média 2023–2025 (Ceagesp, Seção de Economia, 2026).
+   Preço baixo no atacado = muita oferta = época boa. Vale como referência para MG, SP, RJ e ES.
+   chave: [meses, dica de preparo] */
+const EPOCA={
+abacate:[[2,3,4,5,6],"Maduro quando cede de leve ao apertar perto do cabo. Salgado com limão vira guacamole; doce com cacau vira creme."],
+abacaxi:[[6,7,8,9,10,11],"Grelhado na frigideira bem quente fica caramelado. Tem uma enzima (bromelina) que amacia carne, mas talha leite e gelatina se estiver cru."],
+acerola:[[1,2,3,12],"Bata com água e pouco açúcar e tome logo: a vitamina C se perde com o tempo e o calor."],
+banana:[[1,2,4,5,6],"Casca com pintas pretas = mais doce, ótima para panqueca e bolo. Assada com canela vira sobremesa sem açúcar."],
+caju:[[8,9,10],"O pseudofruto dá suco e cajuína. A castanha crua não se come: precisa ser torrada por quem sabe."],
+caqui:[[4,5,6],"Espere ficar bem mole para tirar o travo (taninos). Come de colher, gelado."],
+goiaba:[[1,2,3,4,5,6],"Uma das frutas com mais vitamina C. Vai bem em salada com queijo minas e folhas."],
+jabuticaba:[[1,9,10,11],"Dura pouco depois de colhida. O que sobrar vira geleia com a casca, que dá a cor."],
+kiwi:[[2,3,4,5,6,7],"Amacia carne como o abacaxi. Não misture cru com iogurte muito antes de comer: amarga."],
+laranja:[[4,5,6,7,8],"As raspas da casca (sem a parte branca) perfumam bolo, molho e arroz."],
+limao:[[1,5,6,8,9],"Role na pia apertando antes de cortar: solta mais suco. Raspas dão aroma sem acidez."],
+mamao:[[1,5,6,9,10,11,12],"A semente moída tem gosto de pimenta-do-reino. Verde, dá doce ralado e refogado."],
+manga:[[1,10,11,12],"No auge do verão. Vai em salada com pimenta e coentro, ou congelada em pedaços vira sorvete de liquidificador."],
+maracuja:[[1,4,5,6,7,8],"A polpa com sementes dá molho agridoce para peixe e salada."],
+maca:[[3,4,6,7],"Assada com canela no forno ou na air fryer. Com limão não escurece depois de cortada."],
+melancia:[[1,6,7,9,10,11],"Com hortelã e limão vira suco sem açúcar. Com queijo e pimenta-do-reino vira salada."],
+melao:[[1,2,10,11,12],"Cheire a base: perfumado = maduro. Vai bem com presunto cru ou hortelã."],
+mexerica:[[4,5,6,7,8],"Fruta de inverno, fácil de levar na bolsa."],
+morango:[[1,8,9,10],"Lave só na hora de comer, com o cabinho: guarda melhor."],
+pera:[[1,6,11,12],"Cozida em fogo baixo com canela e cravo vira sobremesa."],
+uva:[[7,8,9],"Congelada vira petisco gelado. Assada com frango dá molho agridoce."],
+coco:[[7,8,9,10,11],"Coco fresco ralado na hora é outro sabor. A água é boa para hidratar depois do treino no calor."],
+goma:[[],""],
+abobora:[[6,7,8,9,11,12],"Cabotiá assada com casca fica doce (caramelização). Sopa, purê, quibebe e nhoque."],
+abobrinha:[[2,9,10,11,12],"Fogo alto e pouco tempo: grelhada fica firme. Salgue só no fim para não soltar água."],
+batata:[[8,9,10,11,12],"Cozinhe começando na água fria para cozinhar por igual. Para purê, asterix; para fritar, inglesa."],
+"batata-doce":[[2,3,5,6,7,12],"Assada inteira no forno fica mais doce que cozida: o calor lento transforma amido em açúcar."],
+berinjela:[[2,3,4,5,12],"Assada inteira direto no fogo vira babaganuche defumado. Em rodelas, pincele azeite e leve ao forno."],
+beterraba:[[8,9,10,11],"Assada embrulhada no papel-alumínio concentra o doce. As folhas refogam como couve."],
+cara:[[5,6,7,8,9,10],"Cozido e amassado engrossa caldo sem farinha."],
+cenoura:[[1,2,3,4,5,6,7,8,9,10,11,12],"Tem o ano todo. Assada com cominho, ralada crua na salada ou no bolo."],
+chuchu:[[5,6,7,8,11],"Refogado com alho e cheiro-verde, ou em cubos no ensopado: pega o gosto do caldo."],
+ervilha:[[6,7,8,9,10],"Fresca cozinha em 3 a 5 minutos. Passou disso, fica farinhenta."],
+gengibre:[[4,5,7,8,9],"Ralado congelado dura meses. Vai em sopa, chá, refogado e suco."],
+inhame:[[4,5,6,7,8],"Cozido com casca e descascado depois, vira purê ou sopa cremosa."],
+jilo:[[1,2,3,4,5,12],"Sal e um pouco de vinagre por 20 minutos tiram parte do amargor. Frito ou refogado."],
+mandioca:[[3,4,5,6],"Cozinhe até rachar. Um pouco de água fria no meio do cozimento ajuda a amolecer por igual."],
+mandioquinha:[[1,2,3,11,12],"Cozinha rápido (10 a 15 min). Creme de mandioquinha é o caldo mais fácil que existe."],
+pepino:[[1,4,5,11,12],"Com sal por 10 min e escorrido, fica crocante em salada (osmose)."],
+pimentao:[[1,5,12],"Tostado na chama até a casca queimar, descascado, fica doce e defumado."],
+quiabo:[[1,2,3,12],"Para não babar: fogo alto, quiabo bem seco e sem tampa; limão ou vinagre ajudam."],
+tomate:[[1,8,10,11,12],"Fora da geladeira fica mais saboroso. Maduro e barato, vira molho para congelar."],
+vagem:[[1,2,9,11,12],"Escalde 3 min e jogue em água gelada: fica verde e crocante."],
+milho:[[1,2,3,4,5],"Verão é época de pamonha, curau e milho cozido. Cozinhe sem sal na água, que endurece o grão."],
+cebola:[[8,9,10,11,12],"Fogo baixo e paciência (20 a 30 min) = cebola caramelizada, doce."],
+alho:[[1,2,3,10,11,12],"Picado e descansado 10 min antes de ir ao fogo forma mais alicina (aroma e compostos ativos)."],
+alface:[[6,7,8,9,10,12],"Folhas verdes gostam de frio: no inverno ficam mais crocantes e baratas."],
+acelga:[[6,7,8,9,10,12],"Talo e folha têm tempos diferentes: o talo vai primeiro."],
+agriao:[[7,8,9,10,12],"Salada com laranja, ou sopa com batata."],
+brocolis:[[6,7,8,9,10,11],"Vapor de 4 a 5 minutos: verde vivo. O talo descascado é tão bom quanto a flor."],
+couve:[[8,9,10],"Cortada bem fina e refogada rápido no alho. Crua em tiras finas vai na salada."],
+"couve-flor":[[7,8,9,10,11],"Assada em floretes com azeite fica dourada e doce. Ralada vira 'arroz' de couve-flor."],
+espinafre:[[7,8,9,10],"Reduz muito no fogo: um maço vira um prato pequeno."],
+repolho:[[7,8,9,10,11],"Barato e dura semanas na geladeira. Refogado, salada com limão ou chucrute."],
+rucula:[[6,7,8,9],"Folha picante, vai crua no fim, sobre a massa ou a pizza."],
+"cheiro-verde":[[7,8,9,10],"Salsa em época boa no inverno. Guarde em pote com papel-toalha."],
+coentro:[[8,9,12],"Use também os talos, que têm mais aroma."],
+hortela:[[1,8,9,10,11,12],"Suco, tabule, chá. Rasgue com a mão para não escurecer."],
+manjericao:[[1,2,3,4],"Erva de verão. Vai no fim, fora do fogo, para não perder o aroma."],
+"alho-poro":[[8,9,10,11,12],"Lave bem entre as camadas. Refogado devagar, fica doce."],
+ovo:[[1,9,10,11,12],"Ovo tem o ano todo; estes meses costumam ter o melhor preço."],
+sardinha:[[5,6,7,8,9],"Peixe barato e rico em ômega-3. Fresca, vai assada ou na frigideira."],
+peixe:[[6,7,8,9,10,11],"Corvina, pescada e tainha estão no auge no inverno (Sudeste)."],
+amendoim:[[4,8,9,10,11,12],"Torre no forno a 180 °C por 15 a 20 min, mexendo no meio."]
+};
+delete EPOCA.goma;
+
+/* ---------- RECEITAS ----------
+   [id, nome, refeição (c café, a almoço/jantar, l lanche), minutos, [precisa], [opcional], [passos], ciência] */
+const R=[
+["ovos-mexidos","Ovos mexidos cremosos","c",8,["ovo","manteiga"],["queijo","cheiro-verde"],["Bata 2 ou 3 ovos com uma pitada de sal só até misturar.","Derreta a manteiga em fogo baixo.","Junte os ovos e mexa devagar com espátula, puxando do fundo.","Tire do fogo ainda um pouco molhados: o calor da panela termina o ponto."],"ovo"],
+["omelete","Omelete de legumes","c",12,["ovo"],["tomate","cebola","espinafre","queijo","abobrinha","cogumelo"],["Refogue rápido os legumes picados em um fio de azeite e tire da frigideira.","Bata 2 ovos com sal e pimenta.","Despeje na frigideira quente untada, espalhe e baixe o fogo.","Quando a borda firmar, ponha os legumes numa metade e dobre."],"ovo"],
+["tapioca","Tapioca com ovo e queijo","c",10,["tapioca","ovo"],["queijo","tomate"],["Peneire a goma numa frigideira antiaderente fria, numa camada fina.","Leve ao fogo médio até os grãos grudarem (1 a 2 min).","Vire, recheie com ovo mexido e queijo e dobre."],"amido"],
+["cuscuz","Cuscuz de milho com ovo","c",15,["flocao","ovo"],["manteiga","queijo","cebola"],["Hidrate o flocão com água e sal até parecer areia molhada. Descanse 10 min.","Ponha na cuscuzeira sem apertar e cozinhe no vapor por 10 min.","Sirva com manteiga e ovo frito ou mexido por cima."],"amido"],
+["mingau","Mingau de aveia com banana","c",8,["aveia","leite","banana"],["canela","mel","castanha"],["Leve 1 xícara de leite e 4 colheres de aveia ao fogo, mexendo.","Quando engrossar (3 a 4 min), junte metade da banana amassada.","Sirva com o resto da banana em rodelas, canela e castanha."],"amido"],
+["panqueca-banana","Panqueca de banana e aveia","c",12,["banana","ovo","aveia"],["canela","mel"],["Amasse 1 banana madura, junte 1 ovo e 2 colheres de aveia.","Pingue colheradas na frigideira untada em fogo médio-baixo.","Vire quando aparecerem bolhinhas. Mais 1 minuto do outro lado."],"maillard"],
+["pao-ovo","Pão na chapa com ovo","c",8,["pao","ovo","manteiga"],["queijo","tomate"],["Passe manteiga no pão e doure na frigideira.","Frite o ovo no mesmo lugar, gema mole.","Monte com sal e pimenta."],"maillard"],
+["iogurte-fruta","Iogurte com fruta da estação","c",4,["iogurte"],["aveia","mel","castanha","banana","manga","mamao","morango"],["No pote, ponha o iogurte natural.","Pique a fruta da estação por cima.","Aveia e castanha dão crocância."],""],
+["crepioca","Crepioca","c",8,["ovo","tapioca"],["queijo","tomate","frango"],["Bata 1 ovo com 2 colheres de goma e sal.","Despeje na frigideira untada, fogo médio, e espalhe.","Vire, recheie e dobre."],"amido"],
+["vitamina","Vitamina de banana com aveia","c",4,["banana","leite"],["aveia","mamao","canela","castanha"],["Bata tudo no liquidificador com 1 banana por copo.","Banana congelada deixa cremosa sem gelo."],""],
+["ovo-cozido","Ovo cozido no ponto certo","c",12,["ovo"],[],["Ponha os ovos na água já fervendo, com cuidado.","6 min = gema mole; 8 min = cremosa; 10 min = firme.","Jogue em água gelada na hora: para o cozimento e descasca fácil."],"ovo"],
+["mamao-bowl","Mamão com iogurte e castanha","c",4,["mamao","iogurte"],["castanha","aveia","mel"],["Corte meio mamão e tire as sementes.","Recheie com iogurte, castanha picada e aveia."],""],
+["arroz","Arroz soltinho","a",25,["arroz"],["cebola","alho","louro"],["Refogue alho e cebola no óleo e junte o arroz cru. Mexa 1 a 2 min até os grãos ficarem opacos.","Junte água fervendo (quase 2 por 1) e sal.","Fogo baixo, tampa entreaberta, até secar (15 a 18 min).","Desligue, tampe e descanse 5 min antes de mexer."],"amido"],
+["feijao","Feijão de panela de pressão","a",60,["feijao"],["cebola","alho","louro"],["Deixe de molho 8 a 12 h e descarte a água.","Cozinhe na pressão com água nova (3 dedos acima) e louro por 25 a 30 min depois de pegar pressão.","Refogue alho e cebola, junte uma concha de feijão, amasse e volte tudo para a panela. Ferva 10 min com sal."],"feijao"],
+["lentilha","Lentilha refogada","a",30,["lentilha"],["cenoura","cebola","alho","louro","cheiro-verde"],["Não precisa de molho. Lave e cozinhe em água com louro por 15 a 20 min (firme, não desmanchando).","Refogue cebola, alho e cenoura em cubos.","Junte a lentilha escorrida, sal e um pouco da água do cozimento."],"feijao"],
+["grao-abobora","Grão-de-bico ensopado com abóbora","a",40,["grao-de-bico","abobora"],["tomate","cebola","alho","gengibre","coentro"],["Use grão-de-bico cozido (de molho 12 h e 20 min na pressão) ou em lata.","Refogue cebola, alho e gengibre, junte tomate picado.","Junte abóbora em cubos e o grão-de-bico com um pouco de água. Tampe e cozinhe 15 min.","Termine com coentro."],"feijao"],
+["frango-grelhado","Frango grelhado suculento","a",20,["frango"],["limao","alho"],["Abra o filé para ficar da mesma espessura. Tempere com sal 15 min antes (ou na véspera).","Seque bem com papel. Frigideira bem quente com fio de óleo.","Não mexa por 4 min. Vire e faça mais 3 a 4 min.","Descanse 5 min antes de cortar."],"descanso"],
+["sobrecoxa-batata","Sobrecoxa assada com batata","a",55,["frango","batata"],["alho","limao","cebola"],["Tempere a sobrecoxa com sal, alho e limão.","Numa assadeira, batata em gomos com azeite e sal, frango por cima com a pele para cima.","Forno a 220 °C por 40 a 45 min, sem cobrir, até a pele dourar."],"maillard"],
+["frango-quiabo","Frango com quiabo","a",50,["frango","quiabo"],["cebola","alho","tomate","cheiro-verde"],["Doure o frango em pedaços na panela, aos poucos.","Refogue cebola, alho e tomate no fundo da panela. Junte água e o frango, cozinhe 25 min.","À parte, refogue o quiabo em fogo alto, sem tampa, até parar de babar.","Junte o quiabo no fim e o cheiro-verde."],"maillard"],
+["carne-moida","Carne moída com legumes","a",25,["carne-moida"],["cenoura","abobrinha","chuchu","tomate","cebola","alho"],["Aqueça bem a panela e doure a carne sem mexer muito, até pegar cor.","Junte cebola e alho, depois os legumes em cubos pequenos.","Tomate picado e um pouco de água. Cozinhe 10 min."],"maillard"],
+["picadinho","Picadinho com cenoura e batata","a",60,["carne","batata","cenoura"],["cebola","alho","tomate","louro"],["Doure a carne em cubos em levas, sem amontoar.","Refogue cebola e alho, junte tomate, louro e água até cobrir.","Cozinhe tampado 30 min (ou 15 na pressão). Junte batata e cenoura e cozinhe até ficarem macias."],"maillard"],
+["bife-acebolado","Bife acebolado","a",20,["carne","cebola"],["alho"],["Bife fino, seco no papel, sal na hora.","Frigideira muito quente, 1 a 2 min de cada lado. Reserve.","Na mesma frigideira, cebola em rodelas em fogo médio até dourar. Raspe o fundo com um pouco de água e volte o bife."],"maillard"],
+["peixe-assado","Peixe assado com limão","a",25,["peixe","limao"],["tomate","cebola","batata","cheiro-verde"],["Tempere o filé com sal e limão (no máximo 15 min antes, senão o ácido 'cozinha' a carne).","Forre a assadeira com rodelas de tomate e cebola, peixe por cima, fio de azeite.","Forno a 200 °C por 15 a 20 min, até lascar com o garfo."],"proteina"],
+["sardinha","Sardinha na frigideira","a",20,["sardinha"],["limao","farinha-trigo"],["Limpe a sardinha (ou compre limpa), tempere com sal e limão.","Passe de leve na farinha e bata o excesso.","Frigideira quente com óleo, 3 min de cada lado."],"maillard"],
+["arroz-atum","Arroz de atum com legumes","a",20,["arroz","atum"],["ervilha","cenoura","tomate","cebola","cheiro-verde"],["Aproveite arroz pronto.","Refogue cebola e cenoura ralada, junte tomate e ervilha.","Misture o atum escorrido e o arroz até aquecer. Cheiro-verde no fim."],""],
+["macarrao-alho","Macarrão alho e óleo com brócolis","a",20,["macarrao","alho","brocolis"],["pimenta","queijo"],["Cozinhe o macarrão em bastante água com sal. Nos últimos 3 min, junte o brócolis.","Em fogo baixo, aqueça azeite com alho fatiado até dourar de leve.","Escorra guardando 1 xícara da água. Misture tudo com um pouco da água até ficar brilhante."],"emulsao"],
+["macarrao-tomate","Macarrão com molho de tomate fresco","a",30,["macarrao","tomate"],["alho","cebola","manjericao","queijo"],["Rale os tomates maduros (descarte a pele).","Doure alho no azeite, junte o tomate e sal. Cozinhe 15 min, até engrossar.","Misture o macarrão al dente com um pouco da água do cozimento. Manjericão fora do fogo."],"emulsao"],
+["molho-tomate","Molho de tomate para congelar","a",50,["tomate"],["cebola","alho","louro","acucar"],["Época de tomate barato: 2 kg de tomate maduro picado.","Refogue cebola e alho, junte tomate, louro e sal.","Fogo baixo, tampa entreaberta, 40 min. Bata se quiser liso.","Congele em potes: dura 3 meses."],"acido"],
+["macarrao-abobrinha","Macarrão com abobrinha e limão","a",20,["macarrao","abobrinha"],["limao","alho","queijo","hortela"],["Rale a abobrinha no ralo grosso.","Doure alho no azeite, junte a abobrinha em fogo alto por 2 min.","Misture o macarrão, raspas e suco de limão e queijo."],""],
+["arroz-abobora","Arroz cremoso de abóbora","a",35,["arroz","abobora"],["cebola","queijo","manteiga","cheiro-verde"],["Refogue cebola, junte o arroz e mexa 1 min.","Junte a abóbora em cubos pequenos e água quente aos poucos, mexendo sempre, por 18 a 20 min.","A abóbora desmancha e deixa cremoso. Termine com manteiga e queijo fora do fogo."],"amido"],
+["sopa-legumes","Sopa de legumes","a",35,["cenoura","batata"],["chuchu","abobrinha","couve","cebola","alho","macarrao","frango"],["Refogue cebola e alho.","Junte os legumes mais duros primeiro (batata, cenoura), água e sal.","Depois de 10 min, os macios (abobrinha, chuchu). Couve só no fim."],""],
+["caldo-verde","Caldo verde","a",35,["batata","couve"],["cebola","alho"],["Cozinhe batatas com cebola e alho em água com sal até desmancharem.","Bata para ficar um creme.","Volte ao fogo e junte a couve cortada bem fina por 2 min. Fio de azeite."],"clorofila"],
+["sopa-abobora","Sopa de abóbora com gengibre","a",30,["abobora"],["gengibre","cebola","alho","coco"],["Refogue cebola, alho e gengibre.","Junte a abóbora em cubos e água até cobrir. Cozinhe 20 min.","Bata e acerte o sal. Leite de coco deixa mais cremosa."],""],
+["creme-mandioquinha","Creme de mandioquinha","a",25,["mandioquinha"],["cebola","alho","frango","cheiro-verde"],["Cozinhe a mandioquinha com cebola em água com sal por 12 a 15 min.","Bata com parte da água até ficar cremoso.","Frango desfiado e cheiro-verde por cima."],"amido"],
+["pure","Purê de batata","a",30,["batata","leite","manteiga"],[],["Cozinhe as batatas com casca, começando na água fria com sal.","Descasque ainda quentes e amasse com garfo ou espremedor (liquidificador deixa grudento).","Junte manteiga e depois leite quente aos poucos."],"amido"],
+["batata-doce","Batata-doce assada","a",50,["batata-doce"],["alho","canela"],["Lave, corte em palitos ou deixe inteira.","Azeite e sal. Forno a 200 °C: palitos 30 min, inteira 45 a 60 min.","Inteira fica mais doce: o calor lento dá tempo para a enzima transformar amido em açúcar."],"amido"],
+["mandioca","Mandioca cozida na manteiga","a",40,["mandioca"],["manteiga","alho"],["Descasque, tire o fio do meio e corte em pedaços.","Cozinhe em água com sal até rachar (pressão: 15 min).","Escorra e passe na manteiga com alho dourado."],"amido"],
+["legumes-assados","Legumes assados no forno","a",40,["abobora"],["cenoura","beterraba","cebola","berinjela","abobrinha","batata","pimentao","alho"],["Corte os legumes em pedaços parecidos.","Espalhe numa assadeira grande, sem amontoar, com azeite e sal.","Forno a 220 °C por 30 a 35 min, virando no meio."],"maillard"],
+["abobrinha-grelhada","Abobrinha grelhada","a",10,["abobrinha"],["alho","limao","hortela"],["Corte em fatias no comprido.","Frigideira bem quente com fio de azeite, 2 min de cada lado.","Sal, limão e hortelã só no fim."],"osmose"],
+["berinjela-assada","Berinjela assada","a",35,["berinjela"],["alho","tomate","queijo"],["Corte em rodelas ou ao meio, faça cortes em xadrez na polpa.","Pincele azeite, sal e alho.","Forno a 220 °C por 25 a 30 min, até ficar macia e dourada."],"maillard"],
+["couve-refogada","Couve refogada","a",6,["couve","alho"],[],["Corte a couve bem fininha.","Doure o alho no óleo, junte a couve e o sal.","Mexa por 1 a 2 min, só até murchar. Passou disso, fica verde-oliva."],"clorofila"],
+["farofa","Farofa de ovo e cenoura","a",15,["farinha-mandioca","ovo"],["cenoura","cebola","manteiga","cheiro-verde"],["Doure a cebola na manteiga, junte a cenoura ralada.","Mexa os ovos na panela até firmar.","Junte a farinha aos poucos, mexendo até tostar de leve."],"maillard"],
+["salada-grao","Salada de grão-de-bico","a",15,["grao-de-bico","tomate"],["pepino","cebola","cheiro-verde","hortela","limao"],["Grão-de-bico cozido e frio.","Pique tomate, pepino e cebola.","Tempere com limão, azeite, sal e ervas. Fica melhor depois de 20 min."],"emulsao"],
+["salada-folhas","Salada de folhas com vinagrete","a",10,["alface"],["tomate","cebola","pepino","rucula","agriao","limao","vinagre"],["Lave e seque bem as folhas (folha molhada não pega tempero).","Vinagrete: 1 parte de vinagre ou limão, 3 de azeite, sal. Bata com garfo.","Tempere só na hora de comer."],"emulsao"],
+["tutu","Tutu de feijão","a",20,["feijao","farinha-mandioca"],["cebola","alho","couve","ovo"],["Bata o feijão pronto com o caldo.","Refogue cebola e alho, junte o feijão batido.","Junte a farinha aos poucos, mexendo, até engrossar. Sirva com couve e ovo."],"amido"],
+["fritata","Fritata de forno","a",30,["ovo"],["batata","espinafre","cebola","queijo","abobrinha","tomate"],["Refogue os legumes numa frigideira que vá ao forno.","Bata 6 ovos com sal e queijo e despeje por cima.","Fogo baixo 5 min e depois forno a 180 °C por 10 a 12 min."],"ovo"],
+["escondidinho","Escondidinho de carne moída","a",60,["mandioca","carne-moida"],["cebola","alho","tomate","queijo","manteiga"],["Cozinhe a mandioca e amasse com manteiga e um pouco da água.","Refogue a carne moída com cebola, alho e tomate.","Carne no fundo, purê por cima, queijo. Forno 220 °C por 15 min."],"maillard"],
+["quibebe","Quibebe (purê de abóbora)","a",30,["abobora"],["cebola","alho","cheiro-verde"],["Refogue cebola e alho, junte a abóbora em cubos e um pouco de água.","Tampe e cozinhe até desmanchar (15 min).","Amasse com a colher e acerte o sal."],""],
+["chuchu","Chuchu refogado","a",15,["chuchu"],["alho","cebola","tomate","cheiro-verde"],["Descasque (com fio de óleo nas mãos, a seiva não gruda) e corte em cubos.","Refogue alho e cebola, junte o chuchu e sal.","Tampe, fogo baixo, 8 a 10 min. Ele solta a própria água."],"osmose"],
+["vagem","Vagem com alho","a",12,["vagem","alho"],[],["Ferva a vagem 3 min em água com sal.","Jogue em água gelada e escorra.","Doure alho no azeite e passe a vagem 1 min."],"clorofila"],
+["brocolis","Brócolis no vapor com alho","a",10,["brocolis"],["alho","limao"],["Floretes e talo descascado em pedaços.","Vapor por 4 a 5 min: verde vivo e firme.","Azeite com alho dourado, sal e gotas de limão na hora de servir."],"clorofila"],
+["ensopado-frango","Ensopado de frango com legumes","a",45,["frango"],["batata","cenoura","chuchu","tomate","cebola","alho","cheiro-verde"],["Doure o frango em pedaços aos poucos.","Refogue cebola, alho e tomate no fundo, raspando.","Volte o frango com água, cozinhe 15 min. Junte os legumes e mais 15 min."],"maillard"],
+["pipoca","Pipoca de panela","l",8,["pipoca","oleo"],["manteiga"],["Panela com 2 colheres de óleo e 3 grãos. Quando estourarem, junte meia xícara de milho.","Tampe, fogo médio, balance a panela de vez em quando.","Desligue quando o estouro ficar espaçado (2 s). Sal no fim."],"pressao"],
+["homus","Homus","l",10,["grao-de-bico"],["tahine","limao","alho"],["Bata grão-de-bico cozido (ainda morno) com limão, alho, tahine e sal.","Junte água gelada aos poucos até ficar bem liso.","Sirva com azeite e pão ou legumes crus."],"emulsao"],
+["guacamole","Guacamole","l",10,["abacate"],["limao","tomate","cebola","coentro"],["Amasse o abacate com garfo, deixando pedaços.","Junte limão, sal, cebola e tomate picados, coentro.","O limão segura a cor por algumas horas."],"acido"],
+["sanduiche","Sanduíche natural de frango","l",15,["pao","frango"],["cenoura","iogurte","alface","tomate"],["Frango cozido e desfiado.","Misture com iogurte, cenoura ralada e sal.","Monte no pão com folhas e tomate."],""],
+["banana-assada","Banana assada com canela","l",15,["banana"],["canela","castanha","iogurte"],["Banana com casca, faça um corte no comprido.","Forno ou air fryer a 200 °C por 12 a 15 min.","Abra, canela e castanha. Fica doce sem açúcar."],"caramelo"],
+["maca-assada","Maçã assada","l",30,["maca"],["canela","mel","aveia"],["Tire o miolo da maçã.","Recheie com aveia, canela e um fio de mel.","Forno a 180 °C por 25 min."],"caramelo"],
+["torrada-abacate","Pão com abacate e ovo","l",10,["pao","abacate"],["ovo","limao","tomate"],["Toste o pão.","Amasse o abacate com limão e sal por cima.","Ovo cozido ou frito por cima."],""],
+["salada-frutas","Salada de frutas da estação","l",10,["banana"],["manga","mamao","laranja","uva","morango","melao","abacaxi","iogurte"],["Pique as frutas da época (veja a aba Da estação).","Suco de laranja por cima segura a cor e dispensa açúcar.","Iogurte e aveia se quiser mais sustância."],"acido"],
+["amendoim","Amendoim torrado","l",20,["amendoim"],["sal"],["Espalhe o amendoim cru numa assadeira.","Forno a 180 °C por 15 a 20 min, mexendo na metade.","Esfrie: fica crocante só depois de frio."],"maillard"],
+["ovo-cuscuz-legume","Cuscuz de milho com legumes","a",25,["flocao"],["cenoura","tomate","cebola","milho","ovo","sardinha","cheiro-verde"],["Refogue cebola, tomate, cenoura ralada e milho.","Junte o flocão hidratado e misture.","Cozinhe no vapor 10 min. Ovo cozido ou sardinha por cima."],"amido"],
+["bolinho-arroz","Bolinho de arroz assado","l",35,["arroz","ovo"],["queijo","cheiro-verde","cenoura","farinha-trigo"],["Misture arroz pronto com ovo, queijo e cheiro-verde.","Se estiver mole, um pouco de farinha.","Bolinhas na assadeira untada, forno a 200 °C por 20 a 25 min."],"amido"]
+];
+
+/* ---------- CIÊNCIA ---------- [id, título, html, fonte] */
+const CI=[
+["maillard","Por que dourar dá sabor (reação de Maillard)",`<ul><li>Acima de uns 140 °C, proteínas e açúcares da superfície do alimento reagem e formam centenas de compostos de aroma e cor marrom. É o gosto de pão tostado, carne selada, café.</li><li>Água atrapalha: enquanto tem água na superfície, ela não passa de 100 °C. Por isso <b>seque a carne</b> antes e <b>não amontoe</b> a panela (vira cozido, não dourado).</li><li>"Selar para segurar o suco" é mito: a crosta não impede a carne de perder água. Ela existe pelo sabor.</li></ul>`,"McGee, H. On Food and Cooking (2004); Wolke, R. O que Einstein disse a seu cozinheiro"],
+["caramelo","Caramelização",`<ul><li>É o açúcar sozinho se quebrando com o calor (acima de uns 160 °C para o açúcar comum). Diferente do Maillard, não precisa de proteína.</li><li>Cebola, banana, abóbora e batata-doce têm açúcar próprio: assadas devagar ficam doces e douradas sem açúcar a mais.</li></ul>`,"McGee (2004)"],
+["amido","O que acontece com o amido",`<ul><li>Arroz, batata, mandioca e tapioca têm grãos de amido. Com água e calor (uns 60 a 70 °C) eles incham e soltam moléculas que engrossam (gelatinização).</li><li>Refogar o arroz cru antes de pôr água cobre os grãos de gordura e deixa mais soltinho. Mexer o tempo todo faz o oposto: solta amido e fica cremoso (risoto).</li><li>Batata no liquidificador fica grudenta: as lâminas rompem as células e soltam amido demais.</li><li>Batata-doce assada devagar fica mais doce: uma enzima transforma parte do amido em maltose enquanto a temperatura sobe.</li><li>Arroz e batata que esfriam na geladeira formam <b>amido resistente</b>, que o intestino digere mais devagar (efeito pequeno na glicemia, evidência moderada).</li></ul>`,"McGee (2004); Sonia et al. 2015 (amido resistente)"],
+["ovo","O ponto do ovo",`<ul><li>A clara começa a firmar por volta de 62 °C e a gema por volta de 65 a 70 °C. Por isso o fogo baixo dá ovo mexido cremoso: você controla o ponto.</li><li>Fogo alto expulsa a água das proteínas: o ovo fica borrachudo e solta líquido.</li><li>Anel verde na gema do ovo cozido é ferro + enxofre por cozimento demais. Não faz mal, mas é sinal de passar do ponto. A água gelada no fim evita.</li></ul>`,"McGee (2004)"],
+["feijao","Feijão de molho e os gases",`<ul><li>Feijão e grão-de-bico têm açúcares (rafinose, estaquiose) que não digerimos: as bactérias do intestino fermentam e fazem gases.</li><li>O molho de 8 a 12 h com troca de água tira parte deles e encurta o cozimento. Reduz, não elimina.</li><li>Sal na água do molho amacia a casca (troca de íons), contrário ao mito de que endurece.</li><li>Lentilha não precisa de molho: é fina e cozinha rápido.</li></ul>`,"McGee (2004); Embrapa Arroz e Feijão"],
+["clorofila","Por que a couve fica cinza",`<ul><li>O verde vem da clorofila. Calor longo e ácido trocam o magnésio dela por hidrogênio, e o verde vira oliva.</li><li>Cozimento curto, panela destampada (deixa os ácidos voláteis saírem) e limão só na hora de servir mantêm o verde.</li><li>Água gelada depois de escaldar para o cozimento na hora.</li></ul>`,"McGee (2004); Wolke, pigmentos vegetais"],
+["emulsao","Emulsão: por que a água do macarrão ajuda",`<ul><li>Óleo e água não se misturam. Uma emulsão junta os dois em gotinhas com ajuda de um "emulsificante".</li><li>A água do macarrão tem amido solto, que segura o azeite: o molho fica brilhante e gruda na massa em vez de ficar oleoso.</li><li>No vinagrete, bater forte quebra o azeite em gotinhas; mostarda ou mel seguram a mistura por mais tempo.</li><li>No homus, o tahine e a água gelada fazem o mesmo papel: creme liso.</li></ul>`,"McGee (2004); Wolke, 'a compulsão da emulsão'"],
+["descanso","Por que deixar a carne descansar",`<ul><li>Logo depois do fogo, o líquido está solto e quente no centro. Cortar na hora derrama mais caldo no prato.</li><li>5 minutos de descanso deixam a temperatura igualar e as fibras segurarem parte do líquido. O efeito é real, mas menor do que se diz.</li><li>Sal antes (15 min a 1 dia) ajuda mais: dissolve parte das proteínas e a carne retém mais água.</li></ul>`,"McGee (2004); Kenji López-Alt, The Food Lab (2015)"],
+["proteina","Ácido 'cozinha' o peixe",`<ul><li>Limão e vinagre mudam a forma das proteínas, como o calor faz. É assim que o ceviche fica opaco sem fogo.</li><li>Peixe muito tempo no limão antes de assar fica farinhento. Tempere pouco antes.</li><li>Peixe está pronto por volta de 55 a 60 °C no centro: lasca com o garfo e fica opaco.</li></ul>`,"McGee (2004)"],
+["osmose","Sal puxa água (osmose)",`<ul><li>Sal na superfície de legumes aguados (abobrinha, pepino, berinjela, chuchu) puxa a água de dentro das células.</li><li>Salgar antes e escorrer deixa o pepino crocante. Salgar a abobrinha no começo da grelha faz ela cozinhar na própria água: salgue no fim.</li></ul>`,"McGee (2004); Wolke, osmose"],
+["acido","Limão segura a cor",`<ul><li>Abacate, maçã e banana escurecem porque uma enzima (polifenoloxidase) reage com o oxigênio.</li><li>O ácido do limão e da laranja freia essa enzima. Filme plástico encostado na superfície também, tirando o ar.</li><li>No molho de tomate, a acidez já é alta; uma pitada de açúcar só equilibra o sabor.</li></ul>`,"McGee (2004)"],
+["pressao","Por que a pipoca estoura",`<ul><li>Dentro de cada grão tem um pouco de água presa numa casca dura. Aquecida, vira vapor e a pressão sobe até uns 9 atmosferas, a uns 180 °C.</li><li>A casca rompe e o amido, já cozido pelo vapor, se expande em espuma e seca na hora.</li><li>A panela de pressão usa a mesma física: a água ferve a uns 120 °C e tudo cozinha mais rápido.</li></ul>`,"Hoseney et al. 1983, Cereal Chemistry; McGee (2004)"],
+["alho","Alho: esperar 10 minutos",`<ul><li>A alicina, que dá o cheiro forte, só se forma quando o alho é cortado ou amassado (enzima + oxigênio).</li><li>Esperar uns 10 minutos antes do fogo deixa formar mais, porque o calor desliga a enzima.</li><li>Alho queimado amarga: doure em fogo baixo e tire assim que ficar dourado-claro.</li></ul>`,"Song & Milner 2001, J Nutr"],
+["faca","Corte e segurança",`<ul><li>Faca afiada é mais segura que faca cega: escorrega menos.</li><li>Mão de apoio em "garra", pontas dos dedos para dentro, nó dos dedos guiando a lâmina.</li><li>Tábua firme: um pano úmido embaixo impede de escorregar.</li><li>Carne crua e salada: tábuas diferentes, ou lave bem entre um e outro.</li></ul>`,"Anvisa, Cartilha de boas práticas; Guia Alimentar para a População Brasileira (MS, 2014)"]
+];
+
+/* ---------- LÓGICA ---------- */
+const mesAtual=()=>new Date().getMonth()+1;
+const naEpoca=(k,m)=>EPOCA[k]&&EPOCA[k][0].includes(m);
+const nm=k=>ING[k]?ING[k][0]:k;
+function faltam(r,tem,basico){const s=new Set(tem);if(basico)BASICO.forEach(b=>s.add(b));return r[4].filter(k=>!s.has(k))}
+function usa(r,tem){const s=new Set(tem);return r[4].concat(r[5]).filter(k=>s.has(k))}
+
+/* ---------- CSS ---------- */
+const CSS=`.cz{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6d6);color:var(--ink,#2a2320);overflow-y:auto;-webkit-overflow-scrolling:touch}
+.cz *{box-sizing:border-box}
+.cz>div{max-width:560px;margin:0 auto;padding:calc(14px + env(safe-area-inset-top)) 16px calc(40px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:12px}
+.cz h2{font-family:var(--f-display,Georgia,serif);margin:0;font-size:24px}
+.cz h3{font:700 12px var(--f-mono,monospace);letter-spacing:.08em;color:#6d5f50;margin:12px 0 0}
+.cz p,.cz li{font-size:14px;line-height:1.45;color:#4f4439}.cz p{margin:0}
+.cz ul,.cz ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.cz .cz-x{align-self:flex-end;background:none;border:0;font:700 14px var(--f-mono,monospace);color:var(--rust,#b4552f);cursor:pointer;padding:4px}
+.cz .cz-tabs{display:flex;gap:6px;overflow-x:auto;position:sticky;top:0;background:var(--paper,#efe6d6);padding:6px 0;z-index:2}
+.cz .cz-tabs button{flex:0 0 auto;border:1px solid #c9bba4;background:transparent;border-radius:20px;padding:8px 12px;font:700 12px var(--f-mono,monospace);color:var(--ink,#2a2320);cursor:pointer}
+.cz .cz-tabs button.on{background:var(--ink,#2a2320);color:var(--paper,#efe6d6)}
+.cz .cz-card{background:var(--paper2,#e2d5bf);border:1px solid #c9bba4;border-radius:14px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.cz .cz-b{background:var(--ink,#2a2320);color:var(--paper,#efe6d6);border:0;border-radius:12px;padding:12px;font:700 13px var(--f-mono,monospace);cursor:pointer;width:100%}
+.cz .cz-b2{background:transparent;color:var(--ink,#2a2320);border:1px solid var(--ink,#2a2320);border-radius:12px;padding:10px;font:700 12px var(--f-mono,monospace);cursor:pointer}
+.cz .cz-n{font-size:12px;color:#6d5f50}
+.cz .cz-f{font-size:11px;color:#6d5f50;border-top:1px dashed #c9bba4;padding-top:6px}
+.cz .cz-chips{display:flex;flex-wrap:wrap;gap:6px}
+.cz .cz-chips button{width:auto;flex:0 0 auto;margin:0;border:1px solid #c9bba4;background:#f6efe1;border-radius:18px;padding:7px 11px;font-size:13px;color:var(--ink,#2a2320);cursor:pointer;min-height:36px}
+.cz .cz-chips button.on{background:#4f7a3a;border-color:#4f7a3a;color:#fff}
+.cz .cz-chips button.ep::after{content:" ●";color:#4f7a3a;font-size:10px}
+.cz .cz-chips button.on.ep::after{color:#fff}
+.cz .cz-q{display:flex;flex-direction:column;gap:8px}
+.cz .cz-q .op{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:6px}
+.cz .cz-q .op button{width:auto;margin:0;border:1px solid #c9bba4;background:#f6efe1;border-radius:12px;padding:12px 6px;font:700 13px var(--f-mono,monospace);color:var(--ink,#2a2320);cursor:pointer}
+.cz .cz-q .op button.on{background:var(--ink,#2a2320);color:var(--paper,#efe6d6)}
+.cz .cz-r{width:100%;margin:0;background:#f6efe1;border-radius:12px;padding:10px 12px;display:flex;flex-direction:column;gap:4px;cursor:pointer;border:1px solid transparent;text-align:left;color:inherit;font:inherit}
+.cz .cz-r:hover{border-color:#c9bba4}
+.cz .cz-r b{font-size:15px}
+.cz .cz-r small{font-size:12px;color:#6d5f50}
+.cz .cz-r .ok{color:#4f7a3a;font-weight:700}
+.cz .cz-r .fx{color:#8a2f1b}
+.cz .cz-lista{display:flex;flex-direction:column;gap:8px}
+.cz .cz-ep{display:flex;flex-direction:column;gap:8px}
+.cz .cz-ep div{background:#f6efe1;border-radius:12px;padding:10px 12px}
+.cz .cz-ep b{display:block;font-size:15px;margin-bottom:2px}
+.cz .cz-mes{display:flex;align-items:center;gap:8px}
+.cz .cz-mes button{width:44px;height:44px;border-radius:50%;border:1px solid #c9bba4;background:#f6efe1;font-size:18px;cursor:pointer;color:var(--ink,#2a2320)}
+.cz .cz-mes b{flex:1;text-align:center;font-family:var(--f-display,Georgia,serif);font-size:20px}
+.cz input,.cz select,.cz textarea{font:16px inherit;padding:10px;border-radius:10px;border:1px solid #c9bba4;background:#fffaf0;color:var(--ink,#2a2320);width:100%}
+.cz textarea{min-height:80px;resize:vertical}
+.cz details{background:var(--paper2,#e2d5bf);border:1px solid #c9bba4;border-radius:14px;padding:10px 12px}
+.cz summary{font:700 14px var(--f-mono,monospace);cursor:pointer}
+.cz details>div{display:flex;flex-direction:column;gap:8px;margin-top:8px}
+.cz details>div.cz-chips{flex-direction:row;gap:6px}
+.cz .cz-chat{display:flex;flex-direction:column;gap:8px}
+.cz .cz-chat .eu{align-self:flex-end;background:var(--ink,#2a2320);color:var(--paper,#efe6d6);border-radius:12px 12px 2px 12px;padding:8px 12px;max-width:85%;white-space:pre-wrap;font-size:14px}
+.cz .cz-chat .ia{align-self:flex-start;background:#f6efe1;border-radius:12px 12px 12px 2px;padding:8px 12px;max-width:95%;white-space:pre-wrap;font-size:14px;line-height:1.45}
+.cz .cz-rc{position:fixed;inset:0;z-index:10001;background:rgba(20,15,10,.5);display:flex;align-items:flex-end;justify-content:center}
+.cz .cz-rc>div{background:var(--paper,#efe6d6);width:100%;max-width:640px;max-height:88vh;overflow-y:auto;border-radius:18px 18px 0 0;padding:16px 16px calc(24px + env(safe-area-inset-bottom));display:flex;flex-direction:column;gap:10px}
+@media (min-width:900px){.cz>div{max-width:980px;padding-left:32px;padding-right:32px}
+.cz .cz-lista{display:grid;grid-template-columns:repeat(2,minmax(0,1fr))}
+.cz .cz-ep{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+.cz .cz-duo{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:16px;align-items:start}
+.cz .cz-rc{align-items:center}.cz .cz-rc>div{border-radius:18px}.cz .cz-b{max-width:420px}}`;
+
+/* ---------- RECEITA (janela) ---------- */
+function abreReceita(root,id,tem){
+ const r=R.find(x=>x[0]===id);if(!r)return;const m=mesAtual();const s=new Set(tem||[]);
+ const li=k=>`<li>${esc(nm(k))}${naEpoca(k,m)?' <span class="cz-n">(na época)</span>':''}${s.has(k)?' ✓':''}</li>`;
+ const ci=CI.find(c=>c[0]===r[7]);
+ const w=document.createElement("div");w.className="cz-rc";
+ w.innerHTML=`<div><button class="cz-x" data-fx>FECHAR ✕</button><h2>${esc(r[1])}</h2><p class="cz-n">${r[3]} min · ${{c:"café da manhã",a:"almoço ou jantar",l:"lanche"}[r[2]]}</p>
+ <h3>PRECISA</h3><ul>${r[4].map(li).join("")}</ul>${r[5].length?`<h3>SE TIVER</h3><ul>${r[5].map(li).join("")}</ul>`:""}
+ <h3>COMO FAZ</h3><ol>${r[6].map(p=>`<li>${esc(p)}</li>`).join("")}</ol>
+ ${ci?`<div class="cz-card"><b>Por que funciona: ${esc(ci[1])}</b>${ci[2]}<p class="cz-f">${esc(ci[3])}</p></div>`:""}</div>`;
+ w.onclick=e=>{if(e.target===w||e.target.closest("[data-fx]"))w.remove()};
+ root.appendChild(w);
+}
+function cartao(r,tem,basico){
+ const m=mesAtual();const ep=r[4].concat(r[5]).filter(k=>naEpoca(k,m));
+ let linha="";
+ if(tem){const f=faltam(r,tem,basico);linha=f.length?`<small class="fx">Falta: ${esc(f.map(nm).join(", "))}</small>`:`<small class="ok">Dá pra fazer agora</small>`}
+ return `<button class="cz-r" data-r="${r[0]}"><b>${esc(r[1])}</b><small>${r[3]} min${ep.length?" · na época: "+esc(ep.slice(0,3).map(nm).join(", ")):""}</small>${linha}</button>`;
+}
+
+/* ---------- ABA: DA ESTAÇÃO ---------- */
+function abaEstacao(c,root){
+ const o=ld();let m=o.mes||mesAtual();
+ const cidade=o.cidade||"Contagem (MG)";
+ const draw=()=>{
+  const itens=Object.keys(EPOCA).filter(k=>naEpoca(k,m));
+  const g=gr=>itens.filter(k=>ING[k][1]===gr||(gr==="p"&&["ovo","sardinha","peixe"].includes(k))||(gr==="o"&&k==="amendoim"));
+  const rs=R.map(r=>[r,r[4].concat(r[5]).filter(k=>naEpoca(k,m)).length]).filter(x=>x[1]>=2).sort((a,b)=>b[1]-a[1]).slice(0,6);
+  const bloco=(t,ks)=>ks.length?`<h3>${t}</h3><div class="cz-ep">${ks.map(k=>`<div><b>${esc(nm(k))}</b><span class="cz-n">${esc(EPOCA[k][1])}</span></div>`).join("")}</div>`:"";
+  c.innerHTML=`<div class="cz-card"><label class="cz-n" for="cz-cid">Onde estou</label><input id="cz-cid" value="${esc(cidade)}" placeholder="Cidade">
+  <p class="cz-n">A época vem da tabela de preços do maior entreposto do Sudeste (Ceagesp). Vale para MG, SP, RJ e ES: Contagem, BH, São João del-Rei, Embu-Guaçu. Fora do Sudeste as épocas mudam e o app ainda não tem essa tabela.</p></div>
+  <div class="cz-mes"><button data-m="-1" aria-label="Mês anterior">‹</button><b>${MES[m-1]}${m===mesAtual()?" (agora)":""}</b><button data-m="1" aria-label="Próximo mês">›</button></div>
+  ${bloco("FRUTAS",g("f"))}${bloco("LEGUMES",g("l"))}${bloco("VERDURAS E ERVAS",g("v"))}${bloco("PROTEÍNAS E OUTROS",g("p").concat(g("o")))}
+  ${rs.length?`<h3>RECEITAS QUE APROVEITAM ${MES[m-1].toUpperCase()}</h3><div class="cz-lista">${rs.map(x=>cartao(x[0])).join("")}</div>`:""}
+  <p class="cz-f">Fonte: Ceagesp, Seção de Economia e Desenvolvimento. Sazonalidade de preço 2023–2025 (2026). Meses de preço favorável no atacado = época de muita oferta. Dicas de preparo: texto próprio, com base em McGee, On Food and Cooking.</p>`;
+ };
+ draw();
+ c.onclick=e=>{const b=e.target.closest("[data-m]");if(b){m=(m+ +b.dataset.m+11)%12+1;const x=ld();x.mes=m===mesAtual()?0:m;sv(x);draw();return}
+  const r=e.target.closest("[data-r]");if(r)abreReceita(root,r.dataset.r)};
+ c.onchange=e=>{if(e.target.id==="cz-cid"){const x=ld();x.cidade=e.target.value.trim();sv(x)}};
+}
+
+/* ---------- ABA: SEM IDEIA ---------- */
+function abaSemIdeia(c,root){
+ const Q=[["t","Quanto tempo você tem?",[["15","até 15 min"],["30","até 30 min"],["60","tenho tempo"]]],
+  ["r","Que refeição é?",[["c","café"],["a","almoço / jantar"],["l","lanche"]]],
+  ["e","Usar o que está na época?",[["s","sim"],["n","tanto faz"],["x","me surpreenda"]]]];
+ const o=ld();const esc2=o.esc||{};let vistos=[];
+ const draw=res=>{
+  c.innerHTML=`<p>Três toques e o app escolhe um prato. Não gostou? "Outra".</p>
+  ${Q.map(q=>`<div class="cz-q"><b>${q[1]}</b><div class="op">${q[2].map(a=>`<button data-q="${q[0]}" data-v="${a[0]}" class="${esc2[q[0]]===a[0]?"on":""}">${a[1]}</button>`).join("")}</div></div>`).join("")}
+  <button class="cz-b" data-sort>Sortear prato</button><div data-res style="display:flex;flex-direction:column;gap:8px">${res||""}</div>`;
+ };
+ const sorteia=()=>{
+  const m=mesAtual();
+  let p=R.filter(r=>(!esc2.t||r[3]<=+esc2.t)&&(!esc2.r||r[2]===esc2.r));
+  if(esc2.e==="s"){const e=p.filter(r=>r[4].concat(r[5]).some(k=>naEpoca(k,m)));if(e.length)p=e}
+  if(!p.length)return `<p class="cz-n">Nada com esse tempo. Tente "até 30 min".</p>`;
+  let q=p.filter(r=>!vistos.includes(r[0]));if(!q.length){vistos=[];q=p}
+  const r=q[Math.floor(Math.random()*q.length)];vistos.push(r[0]);
+  return `<div class="cz-card"><span class="cz-n">Que tal:</span>${cartao(r)}<div style="display:flex;gap:8px"><button class="cz-b2" data-out style="flex:1">Outra</button><button class="cz-b2" data-ver="${r[0]}" style="flex:1">Ver receita</button></div></div>`;
+ };
+ draw();
+ c.onclick=e=>{const b=e.target.closest("[data-q]");
+  if(b){esc2[b.dataset.q]=esc2[b.dataset.q]===b.dataset.v?"":b.dataset.v;const x=ld();x.esc=esc2;sv(x);const res=c.querySelector("[data-res]").innerHTML;draw(res);return}
+  if(e.target.closest("[data-sort]")||e.target.closest("[data-out]")){c.querySelector("[data-res]").innerHTML=sorteia();return}
+  const v=e.target.closest("[data-ver]")||e.target.closest("[data-r]");if(v)abreReceita(root,v.dataset.ver||v.dataset.r)};
+}
+
+/* ---------- ABA: TENHO ISSO AQUI ---------- */
+function abaTenho(c,root){
+ const o=ld();let tem=o.tem||[];let basico=o.basico!==false;const m=mesAtual();
+ const salva=()=>{const x=ld();x.tem=tem;x.basico=basico;sv(x)};
+ const lista=()=>{
+  if(!tem.length)return `<p class="cz-n">Marque o que tem em casa. Os pratos aparecem aqui, primeiro os que dão pra fazer agora.</p>`;
+  const rs=R.map(r=>[r,faltam(r,tem,basico).length,usa(r,tem).length]).filter(x=>x[2]>0&&x[1]<=2).sort((a,b)=>a[1]-b[1]||b[2]-a[2]);
+  if(!rs.length)return `<p class="cz-n">Nenhum prato com esses itens ainda. Tente o "Pensar junto" abaixo ou marque mais coisas.</p>`;
+  return `<div class="cz-lista">${rs.map(x=>cartao(x[0],tem,basico)).join("")}</div>`;
+ };
+ const conta=()=>{const n=R.filter(r=>usa(r,tem).length&&!faltam(r,tem,basico).length).length;return tem.length?`Dá pra fazer ${n} prato${n===1?"":"s"} agora · ver ↓`:"Ver o que dá pra fazer ↓"};
+ const atual=()=>{c.querySelector("[data-l]").innerHTML=lista();c.querySelector("[data-ir]").textContent=conta()};
+ const draw=()=>{
+  c.innerHTML=`<div class="cz-duo"><div style="display:flex;flex-direction:column;gap:10px">
+  <label class="cz-n" style="display:flex;gap:8px;align-items:center"><input type="checkbox" id="cz-bas" ${basico?"checked":""} style="width:auto"> Tenho o básico (sal, óleo, azeite, alho, cebola, vinagre, pimenta, açúcar, louro)</label>
+  <p class="cz-n">● = está na época em ${MES[m-1]}.</p><button class="cz-b2" data-ir>${conta()}</button>
+  ${GRUPOS.map(g=>`<details ${g[0]==="p"||g[0]==="l"?"open":""}><summary>${g[1]}</summary><div class="cz-chips">${Object.keys(ING).filter(k=>ING[k][1]===g[0]).map(k=>`<button data-i="${k}" class="${tem.includes(k)?"on":""} ${naEpoca(k,m)?"ep":""}">${esc(nm(k))}</button>`).join("")}</div></details>`).join("")}
+  <button class="cz-b2" data-limpa>Limpar tudo</button></div>
+  <div style="display:flex;flex-direction:column;gap:10px"><h3>O QUE DÁ PRA FAZER</h3><div data-l>${lista()}</div>
+  <div class="cz-card" data-pj><b>Pensar junto</b><div data-pjc></div></div></div></div>`;
+  pensarJunto(c.querySelector("[data-pjc]"),()=>tem,()=>basico);
+ };
+ draw();
+ c.onclick=e=>{const b=e.target.closest("[data-i]");
+  if(b){const k=b.dataset.i;tem=tem.includes(k)?tem.filter(x=>x!==k):tem.concat(k);b.classList.toggle("on");salva();atual();return}
+  if(e.target.closest("[data-ir]")){c.querySelector("[data-l]").scrollIntoView({behavior:"smooth",block:"start"});return}
+  if(e.target.closest("[data-limpa]")){tem=[];salva();draw();return}
+  const r=e.target.closest("[data-r]");if(r)abreReceita(root,r.dataset.r,tem)};
+ c.onchange=e=>{if(e.target.id==="cz-bas"){basico=e.target.checked;salva();atual()}};
+}
+
+/* ---------- PENSAR JUNTO (IA, só online no app do Claude) ---------- */
+function pensarJunto(el,getTem,getBas){
+ const off=`<p class="cz-n">Conversar com a IA sobre seus ingredientes funciona na versão online do app (o link do Claude). Aqui, sem ela, use a lista ao lado: ela funciona sem internet.</p>`;
+ el.innerHTML=`<p class="cz-n">Procurando…</p>`;
+ const cl=window.claude;
+ if(!cl||!cl.use){el.innerHTML=off;return}
+ cl.use("sample").then(sample=>{
+  if(!sample){el.innerHTML=off;return}
+  const hist=[];
+  el.innerHTML=`<p class="cz-n">Conte o que tem e o que está com vontade. A IA conhece o que você marcou e o que está na época.</p>
+  <div class="cz-chat" data-ch></div><textarea id="cz-pj" placeholder="Ex.: tenho frango, abobrinha e 20 minutos. Algo diferente?"></textarea><button class="cz-b" data-env>Pensar junto</button>`;
+  const ch=el.querySelector("[data-ch]"),ta=el.querySelector("#cz-pj"),bt=el.querySelector("[data-env]");
+  const bolha=(cls,t)=>{const d=document.createElement("div");d.className=cls;d.textContent=t;ch.appendChild(d);return d};
+  bt.onclick=async()=>{
+   const txt=ta.value.trim();if(!txt)return;ta.value="";bolha("eu",txt);
+   const m=mesAtual();const ep=Object.keys(EPOCA).filter(k=>naEpoca(k,m)).map(nm).join(", ");
+   const sys=`Você ajuda Johnny a decidir o que cozinhar em casa. Responda em português do Brasil, direto, frases curtas, sem markdown (sem asteriscos nem #). Dê 2 ou 3 ideias de pratos simples de comida de verdade, cada uma com ingredientes e passos curtos numerados, e uma linha "Por que funciona" com a ciência da técnica principal quando fizer sentido. Prefira o que ele tem e o que está na época. Não recomende suplementos. Ingredientes marcados no app: ${getTem().map(nm).join(", ")||"nenhum"}. ${getBas()?"Tem o básico (sal, óleo, azeite, alho, cebola, vinagre, pimenta, açúcar, louro).":""} Está em ${MES[m-1]}, Sudeste do Brasil. Na época agora: ${ep}.`;
+   hist.push({role:"user",content:txt});
+   const msgs=[{role:"user",content:sys+"\n\nPedido: "+hist[0].content}].concat(hist.slice(1));
+   const d=bolha("ia","Pensando…");bt.disabled=true;
+   try{const r=await sample(msgs,{cache:false,modelTier:"default",onText:({text})=>{d.textContent=text}});d.textContent=r.text;hist.push({role:"assistant",content:r.text})}
+   catch(err){hist.pop();d.textContent=err&&err.code==="rate_limited"?"Muitas perguntas seguidas. Espere um pouco e tente de novo.":err&&err.code==="not_granted"?"A IA não foi liberada nesta página.":"Não consegui falar com a IA agora. Confira a internet."}
+   bt.disabled=false;
+  };
+ }).catch(()=>{el.innerHTML=off});
+}
+
+/* ---------- ABA: CIÊNCIA ---------- */
+function abaCiencia(c){
+ c.innerHTML=`<p>Por que as coisas acontecem na panela. Cada receita aponta para um destes.</p>
+ <div class="cz-lista">${CI.map(x=>`<details id="cz-ci-${x[0]}"><summary>${esc(x[1])}</summary><div>${x[2]}<p class="cz-f">${esc(x[3])}</p></div></details>`).join("")}</div>
+ <p class="cz-f">Textos próprios. Referências: Harold McGee, On Food and Cooking (2004); Robert Wolke, O que Einstein disse a seu cozinheiro; J. Kenji López-Alt, The Food Lab (2015); Guia Alimentar para a População Brasileira (Ministério da Saúde, 2014).</p>`;
+}
+
+/* ---------- ABRIR ---------- */
+function abrir(aba){
+ if(!document.getElementById("cz-css")){const s=document.createElement("style");s.id="cz-css";s.textContent=CSS;document.head.appendChild(s)}
+ const m=document.createElement("div");m.className="cz";
+ m.innerHTML=`<div><button class="cz-x" data-x>FECHAR ✕</button><h2>Cozinha</h2><p>O que está na época, ideia para quando der branco, e o que fazer com o que tem em casa. Abre sem internet.</p>
+ <div class="cz-tabs"><button data-a="tenho">Tenho isso aqui</button><button data-a="ideia">Sem ideia</button><button data-a="epoca">Da estação</button><button data-a="ciencia">Ciência</button></div><div data-c style="display:flex;flex-direction:column;gap:12px"></div></div>`;
+ document.body.appendChild(m);
+ const c=m.querySelector("[data-c]");
+ const vai=a=>{m.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a));c.onclick=null;c.onchange=null;
+  ({tenho:abaTenho,ideia:abaSemIdeia,epoca:abaEstacao,ciencia:abaCiencia}[a])(c,m);const o=ld();o.aba=a;sv(o)};
+ m.querySelector(".cz-tabs").onclick=e=>{const b=e.target.closest("[data-a]");if(b){vai(b.dataset.a);m.scrollTo(0,0)}};
+ m.querySelector("[data-x]").onclick=()=>m.remove();
+ vai(aba||ld().aba||"tenho");
+}
+window.cozinhaAbrir=abrir;
+window.cozinhaDados={R,ING,EPOCA,CI,faltam}; // para testes
+})();
