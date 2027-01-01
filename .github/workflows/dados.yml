@@ -1,0 +1,37 @@
+name: Dados do Céu (previsão e mapa)
+on:
+  schedule:
+    - cron: "20 */3 * * *"   # previsão a cada 3 horas
+    - cron: "40 6 1 * *"     # mapa uma vez por mês
+  workflow_dispatch:
+    inputs:
+      mapa:
+        description: "Baixar também o mapa do OpenStreetMap"
+        type: boolean
+        default: true
+permissions:
+  contents: write
+concurrency:
+  group: dados-ceu
+  cancel-in-progress: false
+jobs:
+  dados:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Previsão (Open-Meteo)
+        run: python scripts/atualiza_previsao.py
+      - name: Mapa (OpenStreetMap)
+        if: github.event_name == 'workflow_dispatch' && inputs.mapa || github.event.schedule == '40 6 1 * *' || hashFiles('dados/mapa.json') == ''
+        run: python scripts/baixa_mapa.py
+      - name: Gravar
+        run: |
+          git config user.name "pausa-dados"
+          git config user.email "pausa-dados@users.noreply.github.com"
+          git add dados/
+          git diff --cached --quiet && exit 0
+          git commit -m "Dados do Céu: previsão e mapa atualizados"
+          for i in 1 2 3; do git pull --rebase -q && git push -q && break; sleep 5; done
