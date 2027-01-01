@@ -617,7 +617,8 @@ const CSS=`.bz{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6
 .bz .bz-l a{font-size:14px;color:var(--ink,#2a2320);text-decoration:none;padding:7px 0;border-bottom:1px solid #d6c8b0}
 .bz .bz-l a::after{content:" ↗";color:var(--rust,#b4552f)}
 .bz .bz-b{background:var(--ink,#2a2320);color:var(--paper,#efe6d6);border:0;border-radius:12px;padding:12px;font:700 13px var(--f-mono,monospace);cursor:pointer;width:100%}
-.bz .bz-on{font:700 11px var(--f-mono,monospace);color:#6d5f50}`;
+.bz .bz-on{font:700 11px var(--f-mono,monospace);color:#6d5f50}
+@media (min-width:900px){.bz>div{max-width:980px;padding-left:32px;padding-right:32px}.bz [data-g],.bz [data-a],.bz [data-b],.bz [data-c]{display:grid!important;grid-template-columns:1fr 1fr;align-items:start}.bz details[open]{grid-column:1/-1}}`;
 
 function guiaHTML(q,G){
  G=G||GUIA;const L=q?G.filter(g=>nz(g[1]+" "+txt(g[2])).includes(q)):G;
