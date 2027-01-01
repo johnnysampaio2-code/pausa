@@ -25,6 +25,160 @@ const GUIA=[
 <li>Sem sinal para ligar? Tente SMS: às vezes passa com sinal fraco. Suba para um ponto mais alto.</li></ul>`,
 "Defesa Civil Nacional (40199); Ministério da Saúde"],
 
+["comer","O que comer numa emergência",`
+<p><b>Água vem antes da comida.</b> Uma pessoa saudável aguenta semanas sem comer, mas só cerca de 3 dias sem água. Sem água, coma pouco: digerir gasta água, principalmente proteína (carne, peixe, castanha). Prefira carboidrato (biscoito, fruta, rapadura).</p>
+<h4>Regra de ouro para plantas e frutos do mato</h4>
+<ul><li><b>Só coma o que você reconhece com 100% de certeza.</b> Na dúvida, não coma. Intoxicação no mato é pior do que fome.</li>
+<li><b>Nunca coma cogumelo do mato.</b> Alguns matam e se parecem com os comestíveis.</li>
+<li>Evite planta com seiva leitosa (látex), cheiro de amêndoa amarga, folhas em grupos de três, frutos que você não conhece (mesmo se bichos comem) e tudo muito amargo ou que arde na boca.</li>
+<li>Plantas tóxicas comuns no Brasil: mamona, comigo-ninguém-pode, espirradeira, copo-de-leite, mandioca-brava crua.</li></ul>
+<h4>O que costuma ser seguro no Brasil</h4>
+<ul><li>Frutas que você já conhece bem: banana, goiaba, manga, maracujá, pitanga, jabuticaba, caju (a castanha crua queima: só torrada).</li>
+<li>Peixe, ave e caça pequena: sempre bem cozidos.</li>
+<li>Insetos (cupim, larva de coqueiro, gafanhoto sem asas e patas): ricos em proteína, sempre cozidos ou torrados. Evite os coloridos, peludos ou com cheiro forte.</li>
+<li>Mandioca: só a mansa e bem cozida.</li></ul>
+<h4>Na mochila, para não depender do mato</h4>
+<ul><li>Leve comida densa em energia e que não estraga: castanhas, pasta de amendoim, rapadura, barra de cereal, frutas secas, queijo curado, biscoito.</li>
+<li>Com o que você leva, divida em porções para os dias que pode ficar. Comer um pouco várias vezes ajuda a manter o calor do corpo.</li></ul>
+<p class="bz-n">O “teste universal de comestibilidade” dos manuais militares leva mais de 24 horas e tem risco. Só em último caso, sem nenhuma outra opção.</p>`,
+"Manual de sobrevivência do Exército dos EUA (FM 21-76, no catálogo); Manual técnico de plantas comestíveis (InfoAlfasa); Ministério da Saúde/Sinitox (plantas tóxicas)"],
+
+["cobrir","Como se cobrir: roupa e calor do corpo",`
+<p>O corpo perde calor por 4 caminhos: <b>vento</b>, <b>contato com o chão</b> frio ou molhado, <b>roupa molhada</b> e <b>radiação</b> (cabeça e pescoço descobertos). Proteja os 4.</p>
+<h4>Vista em camadas</h4>
+<ul><li><b>Camada de baixo:</b> tecido sintético (dry-fit) ou lã, que seca rápido. <b>Evite algodão</b> (camiseta e jeans): molhado, ele gela e não seca.</li>
+<li><b>Camada do meio:</b> fleece, blusa de lã ou jaqueta fofa. Várias camadas finas aquecem mais que uma grossa.</li>
+<li><b>Camada de fora:</b> corta-vento ou capa de chuva.</li>
+<li>Gorro ou capuz, e algo no pescoço. Meia seca de reserva num saco plástico.</li></ul>
+<h4>Regra do FRIO (do manual militar)</h4>
+<ul><li><b>Limpo:</b> roupa suja de suor e terra aquece menos.</li>
+<li><b>Sem suar:</b> ao andar ou trabalhar, tire uma camada antes de suar. Suor molha a roupa e depois gela.</li>
+<li><b>Folgado e em camadas:</b> roupa apertada corta a circulação e aquece menos.</li>
+<li><b>Seco:</b> troque a roupa molhada assim que puder. Seque a que molhou perto do fogo ou no corpo, por baixo de outra.</li></ul>
+<h4>Improviso</h4>
+<ul><li><b>Manta térmica:</b> enrole no corpo com o lado brilhante virado para você. Pode ir por baixo da jaqueta. Corte um buraco para a cabeça e vira poncho.</li>
+<li>Saco de lixo grande: capa de chuva e corta-vento (buraco para a cabeça, nunca cubra o rosto).</li>
+<li>Folhas secas ou jornal entre duas camadas de roupa isolam bem.</li>
+<li>Sente sobre a mochila, nunca direto no chão.</li></ul>
+<h4>No calor e no sol</h4>
+<ul><li>Cubra a pele com roupa clara, leve e folgada, manga comprida e chapéu de aba. Protege mais que pele exposta.</li>
+<li>Pano molhado no pescoço e na cabeça ajuda a esfriar.</li></ul>`,
+"Manual de sobrevivência do Exército dos EUA (FM 21-76, regra COLD); Sobrevivencialismo, “Quanto frio um ser humano aguenta?”; Ready.gov “Extreme heat”"],
+
+["abrigo2","Como montar um abrigo, passo a passo",`
+<p>Comece pelo menos <b>2 horas antes de escurecer</b>. No escuro tudo demora o triplo.</p>
+<h4>1. Escolha o lugar</h4>
+<ul><li>Chão plano, um pouco elevado e que não junta água.</li>
+<li><b>Olhe para cima:</b> nada de galho seco pendurado nem árvore morta por perto.</li>
+<li>Longe de leito de rio seco, beira de rio e fundo de vale: a água sobe rápido com chuva na cabeceira (tromba d’água).</li>
+<li>Nem no topo do morro (vento e raio), nem no fundo do vale (frio e umidade). Meia encosta protegida é o melhor.</li>
+<li>Sem formigueiro, cupinzeiro nem trilha de bicho. Perto de água, mas a uns 60 metros dela.</li>
+<li>Se o resgate vai procurar você, fique perto de um lugar aberto onde possa fazer sinal.</li></ul>
+<h4>2. Com lona ou capa (o mais rápido)</h4>
+<ul><li><b>Em A:</b> estique uma corda entre duas árvores, na altura da cintura. Jogue a lona por cima e prenda as pontas no chão com estacas ou pedras. Serve para chuva.</li>
+<li><b>Meia-água:</b> amarre só um lado da lona alto e desça o outro até o chão, com as costas do abrigo viradas para o vento. Faça a fogueira na frente, aberta.</li>
+<li>Deixe a lona bem inclinada e esticada, para a chuva escorrer e não empoçar.</li></ul>
+<h4>3. Sem lona: abrigo de folhas</h4>
+<ul><li>Pegue um galho comprido e forte (um pouco maior que você). Apoie uma ponta numa forquilha, pedra ou toco na altura do quadril e a outra no chão.</li>
+<li>Encoste galhos menores dos dois lados, como costelas, formando um túnel estreito: só cabe você deitado.</li>
+<li>Cubra com muitas folhas, capim e ramos: quanto mais grosso, mais quente. Pelo menos um palmo e meio, o ideal é quase um braço de espessura.</li>
+<li>Por cima, galhos finos para o vento não levar as folhas.</li></ul>
+<h4>4. A cama (não pule esta parte)</h4>
+<ul><li>O chão rouba mais calor que o ar. Faça uma cama de folhas secas, capim ou ramos com uns 20 a 30 cm de altura, que afunda quando você deita.</li>
+<li>Tampe a entrada com a mochila ou um monte de folhas depois de entrar.</li></ul>
+<h4>5. Teste</h4>
+<ul><li>Deite antes de escurecer. Se pinga, se entra vento ou se sente o chão frio, corrija agora.</li></ul>
+<p class="bz-n">Abrigo pequeno aquece mais rápido. Em parques e áreas protegidas, corte de vegetação é proibido fora de emergência real.</p>`,
+"Manual de campanha (abrigo) do Exército Brasileiro; Série Ar Livre vol. 2 e Manual do escoteiro 7 (InfoAlfasa); FM 21-76"],
+
+["abrigo","Frio e hipotermia",`
+<ul><li>Em emergência, abrigo vem antes de comida. Regra aproximada dos 3: 3 minutos sem ar, 3 horas sem abrigo no frio intenso, 3 dias sem água, 3 semanas sem comida.</li>
+<li>O chão rouba mais calor que o ar: isole o corpo com folhas secas, mochila ou galhos (uns 20 cm).</li>
+<li>Proteja do vento e da chuva: lona ou manta térmica amarrada entre árvores, com inclinação para a água escorrer.</li>
+<li>Abrigo pequeno aquece mais rápido. Roupa molhada tira calor: troque assim que puder.</li>
+<li><b>Hipotermia:</b> tremor forte, mãos desajeitadas, fala enrolada, confusão. Tire a roupa molhada, agasalhe (cabeça também), manta térmica, bebida morna e doce se estiver acordado. Tremor que para com confusão é grave: 193.</li></ul>`,
+"Manual de campanha (abrigo) do Exército Brasileiro e Série Ar Livre vol. 2 (InfoAlfasa); Sobrevivencialismo, “Quanto frio um ser humano aguenta?”"],
+
+["radio","Radioamadorismo e comunicação de reserva",`
+<p>Quando a internet e o celular caem (enchente, apagão, serra sem sinal), o rádio continua falando. Há três caminhos.</p>
+<h4>1. Só ouvir (livre, sem licença)</h4>
+<ul><li>Rádio AM/FM a pilha ou a manivela: recebe avisos da Defesa Civil e notícias.</li>
+<li>Qualquer um pode ouvir as faixas de radioamador com um rádio receptor.</li></ul>
+<h4>2. Walkie-talkie de uso livre</h4>
+<ul><li>Rádios pequenos de baixa potência, com <b>selo da Anatel</b>, podem ser usados sem licença. Alcance curto: de algumas centenas de metros a 2 ou 3 km em campo aberto.</li>
+<li>Bons para grupo na trilha ou família no mesmo bairro. Combine antes o canal e um horário para ligar.</li></ul>
+<h4>3. Radioamador (precisa de licença da Anatel)</h4>
+<ul><li>Alcance de dezenas de quilômetros com repetidoras, e muito mais em ondas curtas. Tem rede de emergência de radioamadores que ajuda a Defesa Civil em desastres.</li>
+<li><b>Como tirar:</b> cadastro no site da Anatel, prova para o <b>COER</b> (Certificado de Operador de Estação de Radioamador) com legislação, técnica e ética operacional. Começa pela <b>classe C</b>. Aprovado, você pede a licença da estação e recebe seu indicativo (ex.: PY2…).</li>
+<li>Para estudar: as apostilas e os testes de avaliação estão no catálogo abaixo (Radioamadorismo). Clubes como a LABRE dão curso e ajudam na prova.</li>
+<li>Rádio muito vendido para começar: portátil de VHF/UHF (faixas de 2 m e 70 cm). Para transmitir, o aparelho precisa ser homologado pela Anatel.</li></ul>
+<h4>Como falar no rádio</h4>
+<ul><li>Escute antes de falar. Aperte, espere 1 segundo, fale curto, solte.</li>
+<li>Diga quem chama e quem você quer: “PY2XXX chamando PY2YYY”.</li>
+<li><b>Socorro por voz:</b> “MAYDAY, MAYDAY, MAYDAY”, quem você é, onde está, o que aconteceu, quantas pessoas, o que precisa. Repita até alguém responder. Em emergência real, qualquer pessoa pode pedir socorro em qualquer rádio.</li>
+<li>Código Q mais usado: <b>QTH</b> local · <b>QSL</b> entendido · <b>QRZ</b> quem chama? · <b>QAP</b> na escuta · <b>QRM</b> interferência · <b>QRU</b> tem algo para mim?</li>
+<li>Alfabeto fonético: Alfa, Bravo, Charlie, Delta, Echo, Foxtrot, Golf, Hotel, India, Juliett, Kilo, Lima, Mike, November, Oscar, Papa, Quebec, Romeo, Sierra, Tango, Uniform, Victor, Whiskey, X-ray, Yankee, Zulu.</li>
+<li>Números: fale um a um (“um, dois, meia” para 126; “meia” no lugar de seis evita confusão com três).</li></ul>`,
+"Apostilas COER e LABRE, código Q e fonético (InfoAlfasa); Anatel (Regulamento do Serviço de Radioamador)"],
+
+["defesa","Defesa pessoal: evitar, sair, se defender",`
+<p>A melhor defesa é não estar lá na hora. A ordem é sempre: <b>evitar → sair → acalmar → só então se defender</b>.</p>
+<h4>1. Evitar</h4>
+<ul><li>Atenção ao redor: celular guardado ao andar na rua, sem fone nos dois ouvidos à noite.</li>
+<li>Quem comete crime procura alvo fácil: distraído, sozinho, com objeto de valor à mostra, num lugar sem gente. Ande firme, olhe em volta, escolha rua movimentada e iluminada.</li>
+<li>Confie no desconforto: se algo parece errado, atravesse, entre numa loja, mude o caminho. Sem vergonha.</li>
+<li>Varie horários e trajetos se alguém pode estar observando você.</li></ul>
+<h4>2. Assalto: não reaja</h4>
+<ul><li>Se a pessoa está armada e quer só o objeto, <b>entregue</b>. Celular e dinheiro se recuperam. Estudos no Brasil mostram que reagir a assalto aumenta muito a chance de ser ferido ou morto.</li>
+<li>Mãos à vista, movimentos lentos, avise antes de mexer (“vou pegar a carteira no bolso”). Não encare, não discuta.</li>
+<li>Tenha uma carteira com pouco dinheiro para entregar.</li></ul>
+<h4>3. Acalmar uma briga</h4>
+<ul><li>Voz baixa e calma, frases curtas. Não ofenda, não desafie, deixe o outro sair “com razão”.</li>
+<li>Mantenha distância maior que um braço e um passo. Mãos abertas na altura do peito, palmas para a frente (“calma, tá tudo bem”): parece passivo e protege o rosto.</li>
+<li>Saia assim que puder. Ganhar a discussão não vale nada.</li></ul>
+<h4>4. Se não tem saída e o ataque é contra você</h4>
+<ul><li>O objetivo é só <b>criar uma brecha para fugir</b>, não vencer a luta.</li>
+<li>Grite alto e curto (“SAI!”, “SOCORRO!”): assusta e chama atenção.</li>
+<li>Proteja a cabeça. Alvos que abrem espaço: olhos, nariz, garganta, virilha, joelho. Depois corra para onde tem gente e ligue 190.</li>
+<li>Se cair no chão: proteja a cabeça, pés virados para o agressor, chute e levante assim que puder.</li></ul>
+<h4>O que diz a lei</h4>
+<ul><li>Legítima defesa (Código Penal, art. 25): reagir a uma agressão injusta, que está acontecendo ou prestes a acontecer, usando <b>moderadamente</b> os meios necessários. Passou do necessário (atacar quem já fugiu ou caiu), vira crime.</li>
+<li>Spray de pimenta é produto controlado no Brasil e faca para defesa traz risco legal e físico. Informe-se antes de carregar qualquer coisa.</li></ul>
+<h4>Treino</h4>
+<ul><li>Técnica só funciona no estresse se foi treinada com alguém. Um curso com professor (jiu-jítsu, krav magá, boxe ou curso de defesa pessoal) vale mais que ler. Programas de defesa com treino de conscientização e prática reduziram agressões em estudos controlados.</li></ul>`,
+"Sobrevivencialismo, “Como os criminosos escolhem um alvo” e “Desescalada de conflitos” (2026); Código Penal, art. 25; Senn et al. 2015 (NEJM); estudos de letalidade em roubos no Brasil (Fórum Brasileiro de Segurança Pública)"],
+
+["perdido","Perdido na trilha: fique e sinalize",`
+<ul><li><b>Fique onde está</b>, a não ser que o lugar seja perigoso. É mais fácil o resgate achar quem está parado.</li>
+<li><b>Regra do 3 = socorro:</b> 3 apitos de 1 segundo, pausa de 1 minuto, repita. À noite, a cada 15 a 20 minutos para poupar energia.</li>
+<li><b>Espelho ou tela do celular:</b> no sol, 3 reflexos, pausa, repita. Comece assim que ouvir motor de avião ou helicóptero.</li>
+<li><b>Sinais no chão</b> (pelo menos 3 m, cor que contraste): <b>V</b> = preciso de ajuda · <b>X</b> = preciso de ajuda médica · seta = fui nesta direção.</li>
+<li><b>Fumaça:</b> de dia, folha verde ou capim úmido na fogueira faz fumaça branca. Três fogueiras em triângulo é o sinal máximo (só se for seguro, sem risco de incêndio).</li>
+<li>Roupa colorida ou manta térmica aberta no lugar mais aberto.</li>
+<li>Celular: economize bateria, ligue de tempos em tempos para ver sinal, tente SMS. Se precisar sair, deixe uma marca com direção, data e hora.</li></ul>`,
+"Resumo de Sobrevivencialismo, “Maneiras de sinalizar” (2026); sinais terra-ar da OACI"],
+
+["agua","Água: quanto guardar e como tratar",`
+<ul><li>Água turva: deixe descansar e coe num pano limpo ou filtro de café <b>antes</b> de tratar.</li>
+<li><b>Ferver (o mais seguro):</b> fervura forte por 1 minuto inteiro. Deixe esfriar. Passar de um pote para outro melhora o gosto.</li>
+<li><b>Água sanitária (hipoclorito 2 a 2,5%, sem perfume, sem alvejante):</b> 2 gotas por litro, misture e espere 30 minutos. Deve ficar um leve cheiro de cloro.</li>
+<li><b>Sol (SODIS):</b> garrafa PET transparente de até 2 L, água clara, deitada ao sol forte por 6 horas (2 dias se estiver nublado). Reserva, quando não há outro jeito.</li>
+<li>Água de enchente não serve para beber nem tratada em casa.</li>
+<li>Água que você mesmo engarrafou: troque a cada 6 meses. Garrafa de fábrica: guarde fechada, em lugar fresco e escuro.</li></ul>`,
+"Ready.gov “Water”; Ministério da Saúde (2 gotas de hipoclorito 2,5%/L); OMS sobre SODIS"],
+
+["socorro","Primeiros socorros essenciais",`
+<p><b>Sempre:</b> veja se o lugar é seguro, ligue 192 e use luva ou saco plástico nas mãos se tiver.</p>
+<h4>Sangramento forte</h4><ul><li>Pressione firme com pano limpo, direto no ferimento, por 10 minutos sem tirar para olhar. Se encharcar, ponha outro pano por cima.</li><li>Sangramento de braço ou perna que não para com pressão e ameaça a vida: torniquete 5 a 8 cm acima do ferimento (nunca em cima da articulação), aperte até parar e anote a hora.</li></ul>
+<h4>Não respira ou não responde</h4><ul><li>Ligue 192 no viva-voz. Massagem no centro do peito, mãos sobrepostas, braços retos: 100 a 120 por minuto, afundando 5 a 6 cm. Não pare até o socorro chegar ou a pessoa reagir. Se houver desfibrilador (DEA), ligue e siga a voz.</li></ul>
+<h4>Engasgo (adulto consciente que não consegue falar nem tossir)</h4><ul><li>Manobra de Heimlich: por trás, punho fechado acima do umbigo, a outra mão por cima, puxe para dentro e para cima com força, até sair. Se desmaiar: 192 e massagem cardíaca.</li></ul>
+<h4>Queimadura</h4><ul><li>Água corrente fria (não gelada) por 20 minutos. Tire anel e relógio antes de inchar.</li><li>Cubra com plástico filme ou pano limpo. Não passe pasta de dente, manteiga, pó de café. Não estoure bolhas.</li><li>192 se for grande, no rosto, mãos, pés, genitais, ou se for elétrica ou química.</li></ul>
+<h4>Corte, arranhão e perfuração</h4><ul><li>Lave muito com água e sabão, tire sujeira visível, cubra. Furo de prego ou arame parece pequeno mas pode ser fundo: procure atendimento.</li><li>Vacina antitetânica: reforço a cada 10 anos.</li></ul>
+<h4>Torção e fratura</h4><ul><li>Suspeita de fratura: não tente pôr no lugar. Imobilize como está (tala com galho ou papelão e atadura) e leve para atendimento.</li><li>Torção: repouso, gelo enrolado em pano por 20 minutos, membro elevado.</li></ul>
+<h4>Picada de cobra, escorpião ou aranha</h4><ul><li>Veja a tela <b>Trilha segura</b>: o que fazer e hospitais com soro perto de você.</li></ul>
+<p class="bz-n">Isto não substitui um curso prático. Vale muito fazer um curso de primeiros socorros (Cruz Vermelha, SAMU, Bombeiros).</p>`,
+"Ministério da Saúde; diretrizes AHA 2020/2025 de RCP; Stop the Bleed (ACS); Cruz Vermelha; Sociedade Brasileira de Queimaduras"],
+
 ["plano","Plano da família (15 minutos)",`
 <ul><li>Dois pontos de encontro: um perto de casa e um fora do bairro.</li>
 <li>Um contato de referência em outra cidade: todos avisam essa pessoa que estão bem.</li>
@@ -48,15 +202,6 @@ const GUIA=[
 <ol><li>Navegação: mapa offline no celular + mapa e bússola, se puder.</li><li>Lanterna de cabeça e pilhas.</li><li>Proteção solar: boné, óculos, protetor.</li><li>Primeiros socorros (gaze, esparadrapo, atadura, luvas).</li><li>Canivete ou faca.</li><li>Fogo: isqueiro + fósforo em saco plástico.</li><li>Abrigo: manta térmica ou anorak.</li><li>Comida extra.</li><li>Água extra (e um jeito de tratar).</li><li>Roupa extra seca.</li></ol>
 <p>Mais: <b>apito</b> no peito e <b>avise alguém</b> do roteiro e da hora de volta. Se não voltar, essa pessoa aciona o 193.</p>`,
 "The Mountaineers, “Ten Essentials”; Sobrevivencialismo"],
-
-["agua","Água: quanto guardar e como tratar",`
-<ul><li>Água turva: deixe descansar e coe num pano limpo ou filtro de café <b>antes</b> de tratar.</li>
-<li><b>Ferver (o mais seguro):</b> fervura forte por 1 minuto inteiro. Deixe esfriar. Passar de um pote para outro melhora o gosto.</li>
-<li><b>Água sanitária (hipoclorito 2 a 2,5%, sem perfume, sem alvejante):</b> 2 gotas por litro, misture e espere 30 minutos. Deve ficar um leve cheiro de cloro.</li>
-<li><b>Sol (SODIS):</b> garrafa PET transparente de até 2 L, água clara, deitada ao sol forte por 6 horas (2 dias se estiver nublado). Reserva, quando não há outro jeito.</li>
-<li>Água de enchente não serve para beber nem tratada em casa.</li>
-<li>Água que você mesmo engarrafou: troque a cada 6 meses. Garrafa de fábrica: guarde fechada, em lugar fresco e escuro.</li></ul>`,
-"Ready.gov “Water”; Ministério da Saúde (2 gotas de hipoclorito 2,5%/L); OMS sobre SODIS"],
 
 ["enchente","Enchente",`
 <ul><li><b>Nunca atravesse água corrente</b>, a pé ou de carro. 15 cm de água corrente derrubam um adulto; 30 cm arrastam um carro. Dê meia-volta.</li>
@@ -94,16 +239,6 @@ const GUIA=[
 <li>Prefira lanterna a vela.</li></ul>`,
 "Ready.gov “Power outages”; FoodSafety.gov"],
 
-["perdido","Perdido na trilha: fique e sinalize",`
-<ul><li><b>Fique onde está</b>, a não ser que o lugar seja perigoso. É mais fácil o resgate achar quem está parado.</li>
-<li><b>Regra do 3 = socorro:</b> 3 apitos de 1 segundo, pausa de 1 minuto, repita. À noite, a cada 15 a 20 minutos para poupar energia.</li>
-<li><b>Espelho ou tela do celular:</b> no sol, 3 reflexos, pausa, repita. Comece assim que ouvir motor de avião ou helicóptero.</li>
-<li><b>Sinais no chão</b> (pelo menos 3 m, cor que contraste): <b>V</b> = preciso de ajuda · <b>X</b> = preciso de ajuda médica · seta = fui nesta direção.</li>
-<li><b>Fumaça:</b> de dia, folha verde ou capim úmido na fogueira faz fumaça branca. Três fogueiras em triângulo é o sinal máximo (só se for seguro, sem risco de incêndio).</li>
-<li>Roupa colorida ou manta térmica aberta no lugar mais aberto.</li>
-<li>Celular: economize bateria, ligue de tempos em tempos para ver sinal, tente SMS. Se precisar sair, deixe uma marca com direção, data e hora.</li></ul>`,
-"Resumo de Sobrevivencialismo, “Maneiras de sinalizar” (2026); sinais terra-ar da OACI"],
-
 ["orienta","Orientação sem GPS",`
 <ul><li><b>Antes de sair:</b> baixe o mapa offline da região (Apple Mapas ou Google Maps &gt; baixar mapa offline). O GPS do iPhone funciona sem internet.</li>
 <li><b>Sol:</b> nasce mais ou menos a leste e se põe a oeste. No Brasil (hemisfério sul), perto do meio-dia o sol fica para o <b>norte</b>.</li>
@@ -121,14 +256,6 @@ const GUIA=[
 <li>Em parques e unidades de conservação, fogueira costuma ser proibida. Veja a regra do local.</li></ul>`,
 "Série Ar Livre vol. 14 e manuais de bushcraft (InfoAlfasa); ICMBio"],
 
-["abrigo","Abrigo, frio e hipotermia",`
-<ul><li>Em emergência, abrigo vem antes de comida. Regra aproximada dos 3: 3 minutos sem ar, 3 horas sem abrigo no frio intenso, 3 dias sem água, 3 semanas sem comida.</li>
-<li>O chão rouba mais calor que o ar: isole o corpo com folhas secas, mochila ou galhos (uns 20 cm).</li>
-<li>Proteja do vento e da chuva: lona ou manta térmica amarrada entre árvores, com inclinação para a água escorrer.</li>
-<li>Abrigo pequeno aquece mais rápido. Roupa molhada tira calor: troque assim que puder.</li>
-<li><b>Hipotermia:</b> tremor forte, mãos desajeitadas, fala enrolada, confusão. Tire a roupa molhada, agasalhe (cabeça também), manta térmica, bebida morna e doce se estiver acordado. Tremor que para com confusão é grave: 193.</li></ul>`,
-"Manual de campanha (abrigo) do Exército Brasileiro e Série Ar Livre vol. 2 (InfoAlfasa); Sobrevivencialismo, “Quanto frio um ser humano aguenta?”"],
-
 ["nos","4 nós que resolvem quase tudo",`
 <ul><li><b>Nó direito:</b> une duas pontas de mesma grossura (atadura, amarrar pacote). Direita sobre esquerda e passa por baixo; depois esquerda sobre direita e passa por baixo.</li>
 <li><b>Lais de guia:</b> laço fixo que não aperta (em volta da cintura, num tronco). Faça uma pequena volta na corda, passe a ponta por dentro dela (“o coelho sai da toca”), dê a volta atrás da corda principal (“contorna a árvore”) e volte pela mesma volta (“entra na toca”). Aperte.</li>
@@ -136,18 +263,6 @@ const GUIA=[
 <li><b>Nó de oito:</b> trava na ponta da corda para ela não escapar. Faça um laço, dê meia volta em torno da corda e passe a ponta pelo laço: fica um “8”.</li></ul>
 <p class="bz-n">Para ver com desenhos: apostilas de nós na lista abaixo (Escotismo e Bushcraft).</p>`,
 "Apostila de nós e amarras AR-38 e Série Ar Livre vol. 1 (InfoAlfasa)"],
-
-["socorro","Primeiros socorros essenciais",`
-<p><b>Sempre:</b> veja se o lugar é seguro, ligue 192 e use luva ou saco plástico nas mãos se tiver.</p>
-<h4>Sangramento forte</h4><ul><li>Pressione firme com pano limpo, direto no ferimento, por 10 minutos sem tirar para olhar. Se encharcar, ponha outro pano por cima.</li><li>Sangramento de braço ou perna que não para com pressão e ameaça a vida: torniquete 5 a 8 cm acima do ferimento (nunca em cima da articulação), aperte até parar e anote a hora.</li></ul>
-<h4>Não respira ou não responde</h4><ul><li>Ligue 192 no viva-voz. Massagem no centro do peito, mãos sobrepostas, braços retos: 100 a 120 por minuto, afundando 5 a 6 cm. Não pare até o socorro chegar ou a pessoa reagir. Se houver desfibrilador (DEA), ligue e siga a voz.</li></ul>
-<h4>Engasgo (adulto consciente que não consegue falar nem tossir)</h4><ul><li>Manobra de Heimlich: por trás, punho fechado acima do umbigo, a outra mão por cima, puxe para dentro e para cima com força, até sair. Se desmaiar: 192 e massagem cardíaca.</li></ul>
-<h4>Queimadura</h4><ul><li>Água corrente fria (não gelada) por 20 minutos. Tire anel e relógio antes de inchar.</li><li>Cubra com plástico filme ou pano limpo. Não passe pasta de dente, manteiga, pó de café. Não estoure bolhas.</li><li>192 se for grande, no rosto, mãos, pés, genitais, ou se for elétrica ou química.</li></ul>
-<h4>Corte, arranhão e perfuração</h4><ul><li>Lave muito com água e sabão, tire sujeira visível, cubra. Furo de prego ou arame parece pequeno mas pode ser fundo: procure atendimento.</li><li>Vacina antitetânica: reforço a cada 10 anos.</li></ul>
-<h4>Torção e fratura</h4><ul><li>Suspeita de fratura: não tente pôr no lugar. Imobilize como está (tala com galho ou papelão e atadura) e leve para atendimento.</li><li>Torção: repouso, gelo enrolado em pano por 20 minutos, membro elevado.</li></ul>
-<h4>Picada de cobra, escorpião ou aranha</h4><ul><li>Veja a tela <b>Trilha segura</b>: o que fazer e hospitais com soro perto de você.</li></ul>
-<p class="bz-n">Isto não substitui um curso prático. Vale muito fazer um curso de primeiros socorros (Cruz Vermelha, SAMU, Bombeiros).</p>`,
-"Ministério da Saúde; diretrizes AHA 2020/2025 de RCP; Stop the Bleed (ACS); Cruz Vermelha; Sociedade Brasileira de Queimaduras"],
 
 ["despensa","Despensa e conservação de alimentos",`
 <ul><li>Base que dura: arroz, feijão, macarrão, aveia, farinha, enlatados (atum, sardinha, milho), óleo, sal, açúcar, leite em pó, castanhas.</li>
@@ -157,12 +272,6 @@ const GUIA=[
 <li>Desidratar, congelar e embalar a vácuo aumentam a validade. Congelado depende de energia.</li></ul>`,
 "Sobrevivencialismo, “Produtos básicos da despensa” (2026); manuais de conservação e desidratação (InfoAlfasa); Anvisa"],
 
-["radio","Rádio e comunicação de reserva",`
-<ul><li>Um rádio a pilha (AM/FM) recebe avisos quando internet e celular caem.</li>
-<li>Para <b>transmitir</b> em rádio amador é preciso o certificado COER da Anatel. Ouvir é livre.</li>
-<li>Pedido de socorro por voz: “MAYDAY, MAYDAY, MAYDAY”, quem é, onde está, o que aconteceu.</li>
-<li>Alfabeto fonético (soletrar nome e lugar): Alfa, Bravo, Charlie, Delta, Echo, Foxtrot, Golf, Hotel, India, Juliett, Kilo, Lima, Mike, November, Oscar, Papa, Quebec, Romeo, Sierra, Tango, Uniform, Victor, Whiskey, X-ray, Yankee, Zulu.</li></ul>`,
-"Apostilas de radioamador e código Q (InfoAlfasa); Anatel"],
 ];
 
 /* ---------- CATÁLOGO (precisa de internet) ---------- */
@@ -280,6 +389,8 @@ const CAT=[
 ["Quanto frio um ser humano consegue aguentar?",SV+"2024/07/09/quanto-frio-um-ser-humano-consegue-aguentar/"],
 ["Por que uma corda salva vidas em situações de sobrevivência",SV+"2024/06/18/por-que-uma-corda-salva-vidas-em-situacoes-de-sobrevivencia/"],
 ["A mentalidade das habilidades antes dos equipamentos",SV+"2024/09/24/a-mentalidade-das-habilidades-antes-dos-equipamentos/"],
+["Como os criminosos realmente escolhem um alvo",SV+"2026/08/04/como-os-criminosos-realmente-escolhem-um-alvo/"],
+["Desescalada de conflitos em situações de autodefesa",SV+"2026/10/30/desescalada-de-conflitos-em-situacoes-de-autodefesa-armada/"],
 ["Cicatrizes de treinamento médico",SV+"2026/11/18/cicatrizes-de-treinamento-medico/"],
 ["Grande parte da sua cadeia de suprimentos passa por um único edifício",SV+"2026/10/14/grande-parte-da-sua-cadeia-de-suprimentos-passa-por-um-unico-edificio/"]]},
 {t:"Sobrevivencialismo · seções do site",u:SV,it:[
