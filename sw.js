@@ -17,7 +17,7 @@ self.addEventListener("activate", e => {
 // Se alguma falhar (sem internet), tenta de novo na próxima versão; ao abrir a foto online ela também é guardada.
 function guardaFotos() {
   return fetch("biomas-fotos.js", {cache: "reload"}).then(r => r.text()).then(t => {
-    const urls = (t.match(/biomas\/[a-z]+\.jpg/g) || []).map(u => new URL(u, self.registration.scope).href);
+    const urls = (t.match(/biomas\/[a-z-]+\.jpg/g) || []).map(u => new URL(u, self.registration.scope).href);
     return caches.open(FOTOS).then(c => Promise.all(urls.map(u =>
       c.match(u).then(hit => hit || fetch(u).then(res => res.ok ? c.put(u, res) : null).catch(() => null)))));
   }).catch(() => null);
