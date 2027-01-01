@@ -10,13 +10,13 @@ const sv=o=>{try{localStorage.setItem(K,JSON.stringify(o))}catch(e){}};
 const esc=s=>String(s).replace(/[&<>"]/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"}[c]));
 
 /* ---------- som (Web Audio, sem internet) ---------- */
-let AC=null;
+let AC=null,IR=null;
 function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(!C)return null;AC=new C()}if(AC.state==="suspended")AC.resume();return AC}
 function tom(f,dur,quando,vol,tipo){const a=ac();if(!a)return;const t=a.currentTime+(quando||0),o=a.createOscillator(),g=a.createGain();o.type=tipo||"triangle";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.05)}
 
 /* ---------- desenhos (SVG próprio, fundo carvão) ---------- */
-const BG="#221d19",LN="#efe6d6",RU="#c7643a",OU="#d9a441",AZ="#8fbde0",VE="#8fc27a",CI="#9a8d7d";
-const S=(w,h,b)=>`<svg class="ar-fig" viewBox="0 0 ${w} ${h}" role="img"><rect width="${w}" height="${h}" rx="14" fill="${BG}"/>${b}</svg>`;
+const BG="#3a2419",LN="#f7efe4",RU="#c7643a",OU="#d9a441",AZ="#8fbde0",VE="#8fc27a",CI="#9a8d7d";
+const S=(w,h,b)=>`<svg class="ar-fig" viewBox="0 0 ${w} ${h}" role="img"><rect width="${w}" height="${h}" rx="18" fill="${BG}"/>${b}</svg>`;
 const T=(x,y,s,o)=>{o=o||{};return `<text x="${x}" y="${y}" fill="${o.c||LN}" font-size="${o.s||13}" font-family="Georgia,serif" text-anchor="${o.a||"middle"}"${o.b?' font-weight="700"':""}>${s}</text>`};
 const Lh=(x1,y1,x2,y2,c,w,d)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||LN}" stroke-width="${w||1.6}"${d?' stroke-dasharray="5 4"':""}/>`;
 const C=(x,y,r,o)=>{o=o||{};return `<circle cx="${x}" cy="${y}" r="${r}" fill="${o.f||"none"}" stroke="${o.c||LN}" stroke-width="${o.w||1.6}"${o.d?' stroke-dasharray="5 4"':""}/>`};
@@ -75,6 +75,42 @@ function figSolidos(){const P=[["tetraedro","fogo","60,110 30,160 90,160"],["cub
 function figEsferas(){let b=T(180,20,"Boécio: três músicas",{s:13,c:OU,b:1});[["mundana","dos astros e das estações",80,AZ],["humana","do corpo e da alma",55,OU],["instrumental","a que se toca",30,RU]].forEach((m,i)=>b+=C(120,110,m[2],{c:m[3]})+T(230,70+i*34,m[0],{a:"start",s:12,b:1,c:m[3]})+T(230,84+i*34,m[1],{a:"start",s:9.5,c:CI}));return S(360,200,b)}
 function figKepler(){return S(360,180,T(180,22,"Kepler (1619): T² = a³",{s:13,c:OU,b:1})+`<ellipse cx="170" cy="100" rx="130" ry="58" fill="none" stroke="${AZ}" stroke-width="1.6"/>`+`<ellipse cx="170" cy="100" rx="64" ry="32" fill="none" stroke="${CI}" stroke-width="1.2"/>`+`<circle cx="186" cy="100" r="9" fill="${OU}"/>`+`<circle cx="300" cy="100" r="5" fill="${RU}"/>`+`<circle cx="234" cy="100" r="4" fill="${VE}"/>`+T(300,120,"Júpiter",{s:10})+T(234,86,"Terra",{s:10})+T(180,172,"órbita 5,2 vezes maior → ano de 11,9 anos",{s:10.5,c:CI}))}
 
+
+/* ---------- capas ilustradas dos níveis (desenho próprio, estilo chapado) ---------- */
+const K2="#2b1a14";
+const sw=`stroke="${K2}" stroke-width="3" stroke-linejoin="round" stroke-linecap="round"`;
+function capa(ni){const W=300,H=210;let b="";
+ const ceu=(c1)=>`<rect width="${W}" height="${H}" fill="${c1}"/>`;
+ const morro=(c,d)=>`<path d="${d}" fill="${c}" ${sw}/>`;
+ const nuvem=(x,y,k)=>`<path d="M${x},${y} q${6*k},${-14*k} ${20*k},${-8*k} q${8*k},${-14*k} ${24*k},${-2*k} q${14*k},${0} ${12*k},${12*k} z" fill="#fff" ${sw}/>`;
+ const sol=(x,y,r)=>`<circle cx="${x}" cy="${y}" r="${r}" fill="#f6c343" ${sw}/>`;
+ const est=(x,y,r,c)=>{let pt="";for(let i=0;i<10;i++){const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r*0.45:r;pt+=`${x+rr*Math.cos(a)},${y+rr*Math.sin(a)} `}return `<polygon points="${pt}" fill="${c||"#f6c343"}" ${sw}/>`};
+ if(ni===0){b=ceu("#7cc3e8")+sol(250,48,22)+nuvem(30,60,1.3)+morro("#5fa35a","M0,150 Q80,110 160,140 T300,130 L300,210 L0,210Z")+morro("#8a5a3c","M0,180 Q120,150 300,175 L300,210 L0,210Z");
+  const cx=150,cy=105;b+=`<circle cx="${cx}" cy="${cy}" r="62" fill="#fff6e6" ${sw}/>`;const cs=["#c8643b","#c8643b","#c8643b","#7cc0e8","#7cc0e8","#7cc0e8","#7cc0e8"];
+  for(let i=0;i<7;i++){const a=-Math.PI/2+i*2*Math.PI/7;b+=`<line x1="${cx}" y1="${cy}" x2="${cx+46*Math.cos(a)}" y2="${cy+46*Math.sin(a)}" ${sw}/><circle cx="${cx+46*Math.cos(a)}" cy="${cy+46*Math.sin(a)}" r="13" fill="${cs[i]}" ${sw}/>`}
+  b+=`<circle cx="${cx}" cy="${cy}" r="18" fill="#f0b33c" ${sw}/>`}
+ else if(ni===1){b=ceu("#f0b33c")+`<circle cx="60" cy="50" r="30" fill="#f6d27a"/>`+morro("#5fa35a","M0,170 Q90,140 170,165 T300,150 L300,210 L0,210Z");
+  b+=`<path d="M60,150 L150,135 L150,60 L60,75 Z" fill="#fffaf0" ${sw}/><path d="M240,150 L150,135 L150,60 L240,75 Z" fill="#fff2dc" ${sw}/>`;
+  [[80,95],[80,110],[80,125],[170,85],[170,100],[170,115]].forEach(q=>b+=`<line x1="${q[0]}" y1="${q[1]}" x2="${q[0]+50}" y2="${q[1]-8}" stroke="#c9b79f" stroke-width="3" stroke-linecap="round"/>`);
+  b+=`<text x="95" y="48" font-size="44" font-weight="800" font-family="Georgia,serif" fill="#c8643b" stroke="${K2}" stroke-width="2">A</text><text x="186" y="42" font-size="34" font-weight="800" font-family="Georgia,serif" fill="#7cc0e8" stroke="${K2}" stroke-width="2">ç</text><text x="240" y="60" font-size="30" font-weight="800" font-family="Georgia,serif" fill="#fff" stroke="${K2}" stroke-width="2">é</text>`}
+ else if(ni===2){b=ceu("#9ad0b4")+morro("#8a5a3c","M0,175 Q150,150 300,172 L300,210 L0,210Z");
+  b+=`<circle cx="120" cy="100" r="50" fill="#f6c343" fill-opacity=".85" ${sw}/><circle cx="180" cy="100" r="50" fill="#7cc0e8" fill-opacity=".85" ${sw}/>`;
+  b+=`<path d="M30,40 h90 a14,14 0 0 1 14,14 v22 a14,14 0 0 1 -14,14 h-60 l-16,14 v-14 h-14 a14,14 0 0 1 -14,-14 v-22 a14,14 0 0 1 14,-14z" fill="#fff" ${sw}/><text x="75" y="70" font-size="20" font-weight="800" text-anchor="middle" fill="${K2}" font-family="Georgia,serif">logo…</text>`;
+  b+=`<path d="M190,150 h80 a12,12 0 0 1 12,12 v16 a12,12 0 0 1 -12,12 h-64 l-14,12 v-12 h-2 a12,12 0 0 1 -12,-12 v-16 a12,12 0 0 1 12,-12z" fill="#c8643b" ${sw}/>`}
+ else if(ni===3){b=ceu("#f3a27a")+sol(60,52,20)+morro("#5fa35a","M0,160 Q100,130 190,155 T300,145 L300,210 L0,210Z");
+  b+=`<path d="M150,40 L110,170 M150,40 L190,170" ${sw} fill="none"/><circle cx="150" cy="40" r="9" fill="#f0b33c" ${sw}/><path d="M118,145 Q150,120 182,145" fill="none" ${sw}/>`;
+  b+=`<path d="M220,70 q30,-20 50,10 v80 h-50 z" fill="#8a5a3c" ${sw}/>`;[230,240,250,260].forEach(x=>b+=`<line x1="${x}" y1="75" x2="${x}" y2="150" stroke="#fff6e6" stroke-width="2"/>`);
+  [[40,120],[55,120],[70,120],[47,107],[62,107],[55,94]].forEach(q=>b+=`<circle cx="${q[0]}" cy="${q[1]+40}" r="6" fill="#c8643b" ${sw}/>`)}
+ else if(ni===4){b=ceu("#2f3b6b");[[30,30],[270,40],[220,20],[60,90],[250,120]].forEach(q=>b+=`<circle cx="${q[0]}" cy="${q[1]}" r="2.5" fill="#fff"/>`);
+  b+=est(240,70,22,"#ffd27a")+`<circle cx="80" cy="120" r="12" fill="#c8643b" ${sw}/>`;[0,60,120].forEach(a=>b+=`<ellipse cx="80" cy="120" rx="46" ry="16" fill="none" stroke="#7cc0e8" stroke-width="3" transform="rotate(${a} 80 120)"/>`);
+  let p="";for(let x=0;x<=300;x+=4)p+=`${x},${185+12*Math.sin(x/14)} `;b+=`<polyline points="${p}" fill="none" stroke="#f6c343" stroke-width="4"/>`}
+ else if(ni===5){b=ceu("#7cc3e8")+nuvem(200,50,1.2)+morro("#5fa35a","M0,165 Q70,120 140,150 T300,140 L300,210 L0,210Z")+morro("#3f7d43","M150,210 L210,110 L270,210Z");
+  b+=`<path d="M90,165 L110,60 L130,165 M97,130 h26 M102,100 h16" fill="none" ${sw}/><circle cx="110" cy="56" r="7" fill="#c8643b" ${sw}/>`;[18,32,46].forEach(r=>b+=`<path d="M${110-r},${56-r*0.6} A${r},${r} 0 0 1 ${110+r},${56-r*0.6}" fill="none" stroke="#fff" stroke-width="3.5" stroke-linecap="round"/>`)}
+ else{b=ceu("#5a3b6b");[[40,30],[260,25],[150,20],[90,60],[220,70]].forEach(q=>b+=`<circle cx="${q[0]}" cy="${q[1]}" r="2.5" fill="#fff"/>`);
+  b+=`<ellipse cx="150" cy="70" rx="120" ry="30" fill="none" stroke="#f6c343" stroke-width="2.5" stroke-dasharray="6 6"/>`+sol(150,70,14);
+  b+=`<path d="M60,120 L150,92 L240,120 Z" fill="#fff2dc" ${sw}/><rect x="60" y="120" width="180" height="12" fill="#e9d8bd" ${sw}/>`;[80,120,160,200].forEach(x=>b+=`<rect x="${x}" y="132" width="20" height="50" fill="#fffaf0" ${sw}/>`);b+=`<rect x="50" y="182" width="200" height="14" fill="#e9d8bd" ${sw}/>`}
+ return `<svg class="ar-capa" viewBox="0 0 ${W} ${H}" role="img" preserveAspectRatio="xMidYMid slice">${b}</svg>`}
+
 /* ---------- a trilha ---------- */
 /* sel: "c" = CIÊNCIA, "h" = HISTÓRIA E SÍMBOLO, "m" = MÉTODO (gramática, lógica: regra e prática) */
 const NIV=[
@@ -125,6 +161,13 @@ const NIV=[
  {t:"Kepler: da harmonia à lei",sel:"h",fig:figKepler,x:`<p>Kepler é a ponte entre os antigos e a ciência moderna.</p><ul><li>Em 1596, achou que as órbitas dos 6 planetas conhecidos cabiam entre os 5 sólidos de Platão, encaixados um dentro do outro. Era bonito e estava <b>errado</b>.</li><li>Com os dados precisos de Tycho Brahe, ele viu que as contas não fechavam por 8 minutos de arco. Em vez de ajeitar os dados, abandonou a ideia e descobriu que as órbitas são <b>elipses</b> (1609).</li><li>Em 1619, no livro <i>Harmonices Mundi</i> (“A harmonia do mundo”), procurando melodias nos planetas, achou a <b>terceira lei</b>: T² = a³. Está lá, no meio da busca pela harmonia.</li></ul><p>A lição para a trilha toda: a busca pela ordem da natureza, que os antigos tinham, é um ótimo motor. O que separa ciência de símbolo é deixar os dados decidirem. Por isso o app marca cada coisa com um selo.</p>`,pr:"Revise os selos da trilha: escreva 3 coisas que são ciência e 3 que são história e símbolo, com suas palavras.",f:"Kepler, Mysterium Cosmographicum (1596), Astronomia Nova (1609), Harmonices Mundi (1619); Koestler, Os Sonâmbulos; Caspar, Kepler (biografia)."}
 ]}
 ];
+const NOCEU=[["A Astronomia é uma das sete artes. No Céu você pratica com os próprios olhos, do zero.","comece","Comece por aqui do Céu"],
+["Os nomes das estrelas são gramática viva: Aldebarã e Betelgeuse vêm do árabe, Órion do grego, o Homem Velho do tupi.","const","Constelações"],
+["Achar o Sul pelo Cruzeiro é lógica aplicada: duas retas independentes (a cruz e as Guardiãs) que se cruzam dão mais certeza.","const","Cruzeiro do Sul"],
+["Medir o céu com a mão e achar a latitude pela altura do polo é geometria, a mesma de Eratóstenes.","comece","Medir com a mão"],
+["A cor de Betelgeuse e de Rigel é a temperatura delas. Olhe as duas hoje e leia o termômetro.","const","Órion e as cores"],
+["A ionosfera que faz as ondas curtas darem a volta ao mundo é o mesmo céu que você observa. O Sol manda nos dois.","agora","Agora no céu"],
+["Os planetas que Kepler pôs em lei estão no seu céu. Veja onde estão hoje.","agora","Agora no céu"]];
 const TODOS=[];NIV.forEach((n,ni)=>n.p.forEach((p,pi)=>TODOS.push({ni,pi,p})));
 
 const SEL={c:["CIÊNCIA","#4f7a3a"],h:["HISTÓRIA E SÍMBOLO","#8a5a2b"],m:["MÉTODO","#3f5f7a"]};
@@ -170,72 +213,119 @@ const FER={
 function figTriangN(n){let b="";const r=Math.min(12,150/n);for(let i=0;i<n;i++)for(let j=0;j<=i;j++)b+=`<circle cx="${180+(j-i/2)*r*2}" cy="${20+i*r*1.8}" r="${r*0.8}" fill="${i===n-1?OU:RU}"/>`;return S(360,Math.max(60,30+n*r*1.8),b)}
 
 /* ---------- telas ---------- */
-const CSS=`.ar{display:flex;flex-direction:column;gap:12px}
-.ar .ar-fig{width:100%;height:auto;display:block;border-radius:14px}
-.ar .ar-selo{display:inline-block;font:700 10px var(--f-mono,monospace);color:#fff;border-radius:6px;padding:2px 6px;letter-spacing:.04em}
-.ar .ar-sub{display:flex;gap:6px;flex-wrap:wrap}
-.ar .ar-sub button{border:1px solid #c9bba4;background:transparent;border-radius:16px;padding:6px 11px;font:700 11px var(--f-mono,monospace);color:var(--ink,#2a2320);cursor:pointer}
-.ar .ar-sub button.on{background:var(--rust,#b4552f);border-color:var(--rust,#b4552f);color:#fff}
-.ar .ar-niv{background:var(--paper2,#e2d5bf);border:1px solid #c9bba4;border-radius:14px;padding:10px 12px}
-.ar .ar-niv>summary{font:700 14px var(--f-mono,monospace);cursor:pointer;list-style:none}
-.ar .ar-niv>summary small{display:block;font:12px Georgia,serif;color:#6d5f50;margin-top:2px}
-.ar .ar-p{border-top:1px dashed #c9bba4;padding:10px 0 4px;display:flex;flex-direction:column;gap:8px}
-.ar .ar-p>summary{cursor:pointer;font:700 13px var(--f-mono,monospace);list-style:none;display:flex;gap:6px;align-items:center;flex-wrap:wrap}
-.ar .ar-p[open]>summary{margin-bottom:8px}
-.ar .ar-p>div{display:flex;flex-direction:column;gap:9px}
-.ar .ar-lock{opacity:.55}
-.ar p,.ar li{font-size:14.5px;line-height:1.5;color:#4f4439}.ar p{margin:0}
-.ar ul,.ar ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:5px}
-.ar .ar-ex{font-style:italic;background:#f6efe1;border-radius:8px;padding:8px 10px}
-.ar .ar-pr{background:#f6efe1;border-left:3px solid var(--rust,#b4552f);padding:8px 10px;border-radius:8px;font-size:14px}
-.ar .ar-f{font-size:11px;color:#6d5f50;border-top:1px dashed #c9bba4;padding-top:6px}
-.ar .ar-f b{font:700 10px var(--f-mono,monospace);background:#4f7a3a;color:#fff;border-radius:6px;padding:1px 5px;margin-right:4px}
-.ar .ar-b{background:var(--ink,#2a2320);color:var(--paper,#efe6d6);border:0;border-radius:12px;padding:12px;font:700 13px var(--f-mono,monospace);cursor:pointer;width:100%}
-.ar .ar-b2{background:transparent;color:var(--ink,#2a2320);border:1px solid var(--ink,#2a2320);border-radius:10px;padding:8px 10px;font:700 11.5px var(--f-mono,monospace);cursor:pointer}
-.ar .ar-b2.on{background:var(--ink,#2a2320);color:var(--paper,#efe6d6)}
-.ar .ar-row{display:flex;gap:6px;flex-wrap:wrap}
-.ar .ar-n{font-size:12px;color:#6d5f50}
-.ar .ar-big{font-size:15px;color:var(--ink,#2a2320)}
+const CSS=`.ar{display:flex;flex-direction:column;gap:14px;--ar-tam:15px;--ar-bg:#f7efe4;--ar-card:#fffaf3;--ar-br:#7a4a36;--ar-dk:#4a2a1f;--ar-tc:#c8643b;--ar-ln:#eadccb;font-family:"Inter",-apple-system,"SF Pro Text",system-ui,sans-serif}
+.ar-root{background:var(--ar-bg);border-radius:28px;padding:16px 14px 20px;margin:0 -6px}
+.ar .ar-top{display:flex;align-items:center;justify-content:space-between;gap:10px;background:var(--ar-card);border-radius:28px;padding:18px 18px;overflow:hidden;position:relative}
+.ar .ar-top h1{margin:0;font:800 34px/1.02 "Inter",-apple-system,system-ui,sans-serif;letter-spacing:-.02em;color:#1d130f}
+.ar .ar-top-b{width:118px;height:84px;border-radius:22px 22px 22px 60px;overflow:hidden;flex:0 0 auto;border:3px solid #2b1a14}
+.ar .ar-top-b svg,.ar .ar-livro-c svg,.ar .ar-hero-c svg,.ar .ar-cont-c svg{width:100%;height:100%;display:block}
+.ar .ar-lead{font-size:14px;color:#6b5546}
+.ar .ar-fig{width:100%;height:auto;display:block;border-radius:20px}
+.ar .ar-selo{display:inline-block;font:700 10px "Inter",system-ui,sans-serif;color:#fff;border-radius:20px;padding:3px 9px;letter-spacing:.03em}
+.ar .ar-sub{display:flex;gap:8px;flex-wrap:wrap}
+.ar .ar-sub button{border:0;background:#ece1d3;border-radius:22px;padding:9px 15px;font:700 13px "Inter",system-ui,sans-serif;color:#5b4538;cursor:pointer}
+.ar .ar-sub button.on{background:var(--ar-dk);color:#fff}
+.ar .ar-sec{font:800 18px "Inter",system-ui,sans-serif;margin:6px 0 -4px;color:#1d130f;letter-spacing:-.01em}
+.ar .ar-cont{display:flex;gap:12px;align-items:center;background:var(--ar-br);color:#fff;border:0;border-radius:26px;padding:10px;text-align:left;cursor:pointer;width:100%}
+.ar .ar-cont-c{width:92px;height:92px;border-radius:20px;overflow:hidden;flex:0 0 auto}
+.ar .ar-cont-t{display:flex;flex-direction:column;gap:5px;min-width:0}
+.ar .ar-cont-t small{font:700 10.5px "Inter",system-ui,sans-serif;letter-spacing:.06em;opacity:.8}
+.ar .ar-cont-t b{font:800 16px/1.2 "Inter",system-ui,sans-serif}
+.ar .ar-prog{display:block;height:7px;border-radius:6px;background:rgba(255,255,255,.25);overflow:hidden}.ar .ar-prog i{display:block;height:100%;background:#f6c343}
+.ar .ar-car{display:flex;gap:12px;overflow-x:auto;padding:4px 2px 8px;scroll-snap-type:x mandatory;-webkit-overflow-scrolling:touch}
+.ar .ar-livro{flex:0 0 150px;scroll-snap-align:start;border:0;background:transparent;text-align:left;padding:0;cursor:pointer;display:flex;flex-direction:column;gap:4px;color:#1d130f}
+.ar .ar-livro-c{height:140px;border-radius:24px;overflow:hidden;border:3px solid transparent;display:block}
+.ar .ar-livro.on .ar-livro-c{border-color:#2b1a14}
+.ar .ar-livro b{font:800 14px/1.2 "Inter",system-ui,sans-serif}
+.ar .ar-livro small{font-size:12px;color:#8a7362}
+.ar .ar-hero{border-radius:30px;overflow:hidden;background:var(--ar-br);color:#fff}
+.ar .ar-hero-c{height:190px}
+.ar .ar-hero-t{padding:16px 18px 18px;display:flex;flex-direction:column;gap:10px;background:linear-gradient(#7a4a36,#6a3e2d)}
+.ar .ar-hero-t h2{margin:0;font:800 28px/1.08 "Inter",system-ui,sans-serif;letter-spacing:-.02em;color:#fff}
+.ar .ar-by{font-size:13px;color:#f1dfd2}
+.ar .ar-chips{display:flex;gap:8px;flex-wrap:wrap}
+.ar .ar-chip{background:var(--ar-dk);color:#fff;border-radius:20px;padding:7px 13px;font:700 12px "Inter",system-ui,sans-serif}
+.ar .ar-stats{display:flex;gap:14px;flex-wrap:wrap;border-top:1px solid rgba(255,255,255,.2);border-bottom:1px solid rgba(255,255,255,.2);padding:9px 0;font-size:12.5px;color:#f1dfd2}
+.ar .ar-noceu{background:rgba(0,0,0,.18);border-radius:18px;padding:10px 12px;display:flex;flex-direction:column;gap:6px}.ar .ar-noceu small{font:800 10.5px "Inter",system-ui,sans-serif;letter-spacing:.08em;color:#f6c343}.ar .ar-noceu p{color:#fff;font-size:14px}.ar .ar-noceu button{align-self:flex-start;border:0;border-radius:16px;background:#f6c343;color:#2b1a14;font:800 12.5px "Inter",system-ui,sans-serif;padding:8px 12px;cursor:pointer}
+.ar .ar-lista{display:flex;flex-direction:column;gap:10px}
+.ar .ar-p{background:var(--ar-card);border-radius:24px;padding:12px 14px;display:flex;flex-direction:column;gap:8px;box-shadow:0 1px 0 var(--ar-ln)}
+.ar .ar-p>summary{cursor:pointer;list-style:none;display:flex;gap:12px;align-items:center}
+.ar .ar-p>summary::-webkit-details-marker{display:none}
+.ar .ar-num{width:38px;height:38px;border-radius:14px;background:#f0e4d4;display:flex;align-items:center;justify-content:center;font:800 15px "Inter",system-ui,sans-serif;color:var(--ar-br);flex:0 0 auto}
+.ar .ar-feito .ar-num{background:#5fa35a;color:#fff}
+.ar .ar-pt{display:flex;flex-direction:column;gap:4px;align-items:flex-start}
+.ar .ar-pt b{font:800 15px/1.25 "Inter",system-ui,sans-serif;color:#1d130f}
+.ar .ar-p[open]>summary{margin-bottom:10px}
+.ar .ar-p>div{display:flex;flex-direction:column;gap:10px}
+.ar .ar-lock{opacity:.6}
+.ar .ar-tam{display:flex;align-items:center;gap:10px;align-self:flex-end;background:#f3e9dc;border-radius:16px;padding:4px 6px}
+.ar .ar-tam span{font:700 13px Georgia,serif;color:#8a7362;padding-left:6px}
+.ar .ar-tam button{width:32px;height:32px;border-radius:10px;border:0;background:#e3d5c3;font:700 18px "Inter",system-ui,sans-serif;color:#2b1a14;cursor:pointer}
+.ar .ar-tam b{min-width:26px;text-align:center;font:800 15px "Inter",system-ui,sans-serif;background:#fffaf3;border-radius:8px;padding:5px 4px}
+.ar p,.ar li{font-size:var(--ar-tam);line-height:1.55;color:#4a3a30}.ar p{margin:0}
+.ar ul,.ar ol{margin:0;padding-left:20px;display:flex;flex-direction:column;gap:6px}
+.ar .ar-ex{font-style:italic;background:#f3e9dc;border-radius:14px;padding:10px 12px}
+.ar .ar-pr{background:#f3e9dc;border-left:4px solid var(--ar-tc);padding:10px 12px;border-radius:14px;font-size:14px}
+.ar .ar-f{font-size:11px;color:#8a7362;border-top:1px dashed var(--ar-ln);padding-top:8px}
+.ar .ar-f b{font:700 10px "Inter",system-ui,sans-serif;background:#4f7a3a;color:#fff;border-radius:10px;padding:2px 7px;margin-right:4px}
+.ar .ar-b{background:var(--ar-dk);color:#fff;border:0;border-radius:18px;padding:14px;font:800 14px "Inter",system-ui,sans-serif;cursor:pointer;width:100%}
+.ar .ar-b2{background:#efe3d4;color:#3b2a20;border:0;border-radius:16px;padding:9px 13px;font:700 12.5px "Inter",system-ui,sans-serif;cursor:pointer;text-decoration:none;display:inline-block}
+.ar .ar-b2.on{background:var(--ar-dk);color:#fff}
+.ar .ar-row{display:flex;gap:8px;flex-wrap:wrap}
+.ar .ar-n{font-size:12.5px;color:#8a7362}
+.ar .ar-big{font-size:15px;color:#1d130f}
 .ar .ar-mono{font-family:var(--f-mono,monospace);letter-spacing:.08em;word-break:break-word}
-.ar .ar-tool{background:#f6efe1;border:1px solid #c9bba4;border-radius:12px;padding:10px;display:flex;flex-direction:column;gap:8px}
-.ar .ar-tool input[type=range]{width:100%}
-.ar .ar-tool input[type=text],.ar .ar-tool input[type=number],.ar .ar-tool select{font:16px var(--f-mono,monospace);background:#fffaf0;color:var(--ink,#2a2320);border:1px solid #c9bba4;border-radius:10px;padding:8px;width:100%;box-sizing:border-box}
-.ar .ar-q{background:#f6efe1;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
-.ar .ar-q p{font-weight:700;color:var(--ink,#2a2320)}
-.ar .ar-q .ar-ok{background:#4f7a3a;color:#fff;border-color:#4f7a3a}
-.ar .ar-q .ar-no{background:#8a2f1b;color:#fff;border-color:#8a2f1b}
-.ar .ar-q .ar-exp{font-size:13px;font-weight:400}
-.ar .ar-bar{height:8px;border-radius:6px;background:#d6c8b0;overflow:hidden}.ar .ar-bar i{display:block;height:100%;background:var(--rust,#b4552f)}
+.ar .ar-tool{background:var(--ar-card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:10px;box-shadow:0 1px 0 var(--ar-ln)}
+.ar .ar-tool input[type=range]{width:100%;accent-color:#2b1a14}
+.ar .ar-tool input[type=text],.ar .ar-tool input[type=number],.ar .ar-tool select{font:16px "Inter",system-ui,sans-serif;background:#f7efe4;color:#1d130f;border:0;border-radius:14px;padding:11px;width:100%;box-sizing:border-box}
+.ar .ar-q{background:#f3e9dc;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:8px}
+.ar .ar-q p{font-weight:700;color:#1d130f}
+.ar .ar-q .ar-ok{background:#4f7a3a;color:#fff}
+.ar .ar-q .ar-no{background:#a33b22;color:#fff}
+.ar .ar-q .ar-exp{font-size:13.5px;font-weight:400}
+.ar .ar-card{background:var(--ar-card);border-radius:22px;padding:14px;display:flex;flex-direction:column;gap:6px}
+.ar .ar-niv{background:var(--ar-card);border-radius:22px;padding:12px 14px}
+.ar .ar-niv>summary{font:800 15px "Inter",system-ui,sans-serif;cursor:pointer;list-style:none;color:#1d130f}
 .ar .ar-estrela{width:120px;height:120px;margin:0 auto;border-radius:50%}
-.ar .ar-t{width:100%;border-collapse:collapse;font:12px var(--f-mono,monospace)}.ar .ar-t td,.ar .ar-t th{padding:4px;border-bottom:1px solid #d6c8b0;text-align:left}
-.ar .ar-cs{display:grid;grid-template-columns:1fr 1fr;gap:8px}.ar .ar-cs>div{background:#f6efe1;border-radius:10px;padding:10px;display:flex;flex-direction:column;gap:6px}
-.ar a{color:var(--rust,#b4552f)}
-@media (min-width:900px){.ar .ar-fig{max-height:320px;width:auto;max-width:100%;margin:0 auto}.ar .ar-p>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px 20px;align-items:start}.ar .ar-p>div>.ar-full{grid-column:1/-1}.ar .ar-tools{display:grid;grid-template-columns:1fr 1fr;gap:12px}}`;
+.ar .ar-t{width:100%;border-collapse:collapse;font:12.5px "Inter",system-ui,sans-serif}.ar .ar-t td,.ar .ar-t th{padding:5px 4px;border-bottom:1px solid var(--ar-ln);text-align:left}
+.ar .ar-cs{display:grid;grid-template-columns:1fr 1fr;gap:10px}.ar .ar-cs>div{background:#f3e9dc;border-radius:18px;padding:12px;display:flex;flex-direction:column;gap:6px}
+.ar a{color:var(--ar-tc)}
+.ar .ar-h{font:800 15px "Inter",system-ui,sans-serif;margin:6px 0 6px;color:#1d130f}
+@media (min-width:900px){.ar-root{padding:24px}.ar .ar-top h1{font-size:44px}.ar .ar-top-b{width:180px;height:110px}.ar .ar-hero{display:grid;grid-template-columns:1fr 1fr}.ar .ar-hero-c{height:auto;min-height:240px}.ar .ar-fig{max-height:320px;width:auto;max-width:100%;margin:0 auto}.ar .ar-p>div{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:14px 22px;align-items:start}.ar .ar-p>div>.ar-full{grid-column:1/-1}.ar .ar-tools{display:grid;grid-template-columns:1fr 1fr;gap:14px}.ar .ar-livro{flex-basis:170px}.ar .ar-livro-c{height:160px}}`;
 
 function quizHTML(q,id){return q.map((x,k)=>`<div class="ar-q" data-qz="${id}-${k}"><p>${esc(x[0])}</p><div class="ar-row">${x[1].map((o,j)=>`<button class="ar-b2" data-op="${j}">${esc(o)}</button>`).join("")}</div><p class="ar-exp" hidden></p></div>`).join("")}
 
 function passoHTML(item,idx,feito,aberto,bloq){const p=item.p,id=idx;
  const esq=`${p.fig?p.fig():""}${p.fer?`<div data-fer="${p.fer}"></div>`:""}`;
  const dir=`${p.x}${p.q?quizHTML(p.q,id):""}${p.links?`<div class="ar-row">${p.links.map(l=>`<a class="ar-b2" href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div><p class="ar-n">Precisa de internet.</p>`:""}${p.lnk==="bib"?`<button class="ar-b2" data-bib>Abrir o guia de rádio na Biblioteca</button>`:""}`;
- return `<details class="ar-p${bloq?" ar-lock":""}" data-pi="${id}"${aberto?" open":""}><summary>${feito?"✓":bloq?"🔒":"○"} Passo ${idx+1} · ${esc(p.t)} ${selo(p.sel)}</summary><div><div>${esq}</div><div style="display:flex;flex-direction:column;gap:9px">${dir}</div>
+ return `<details class="ar-p${bloq?" ar-lock":""}${feito?" ar-feito":""}" data-pi="${id}"${aberto?" open":""}><summary><span class="ar-num">${feito?"✓":bloq?"🔒":idx+1}</span><span class="ar-pt"><b>${esc(p.t)}</b>${selo(p.sel)}</span></summary><div><div>${esq}</div><div style="display:flex;flex-direction:column;gap:9px"><div class="ar-tam"><span>Aa</span><button data-tam="-1" aria-label="diminuir">−</button><b data-tamv>${ld().tam||15}</b><button data-tam="1" aria-label="aumentar">+</button></div>${dir}</div>
  <div class="ar-full" style="display:flex;flex-direction:column;gap:8px">${p.pr?`<div class="ar-pr"><b>Prática:</b> ${esc(p.pr)}</div>`:""}${feito?`<button class="ar-b2" data-desf="${id}">Desmarcar</button>`:`<button class="ar-b" data-ok="${id}">Consegui ✓ · abrir o próximo</button>`}<p class="ar-f"><b>FONTE</b>${esc(p.f)}</p></div></div></details>`}
 
-function abaTrilha(el,foco){const o=ld(),f=o.feitas||{},n=Object.keys(f).length,prox=TODOS.findIndex((_,i)=>!f[i]),alvo=foco!=null?foco:prox;
- let h=`<p class="ar-n">Um passo por semana, de 10 a 20 minutos, do básico ao avançado. O próximo abre quando você marca <b>Consegui</b>, mas pode espiar os seguintes. ${n} de ${TODOS.length} feitos.</p><div class="ar-bar"><i style="width:${Math.round(n/TODOS.length*100)}%"></i></div>`;
- NIV.forEach((nv,ni)=>{const ids=TODOS.map((t,i)=>t.ni===ni?i:-1).filter(i=>i>=0),fe=ids.filter(i=>f[i]).length,temAlvo=ids.includes(alvo);
-  h+=`<details class="ar-niv"${temAlvo?" open":""}><summary>Nível ${ni+1} · ${esc(nv.t)} <span class="ar-n">${fe}/${ids.length}</span><small>${esc(nv.s)}</small></summary>`;
-  ids.forEach(i=>{h+=passoHTML(TODOS[i],i,!!f[i],i===alvo,prox>=0&&i>prox)});h+=`</details>`});
+function abaTrilha(el,foco){const o=ld(),f=o.feitas||{},n=Object.keys(f).length,prox=TODOS.findIndex((_,i)=>!f[i]),alvo=foco!=null?foco:prox,nSel=o.niv!=null&&foco==null?o.niv:(alvo>=0?TODOS[alvo].ni:0);
+ const idsDe=ni=>TODOS.map((t,i)=>t.ni===ni?i:-1).filter(i=>i>=0);
+ let h="";
+ if(prox>=0){const t=TODOS[prox];h+=`<button class="ar-cont" data-vai="${prox}"><span class="ar-cont-c">${capa(t.ni)}</span><span class="ar-cont-t"><small>CONTINUAR · NÍVEL ${t.ni+1}</small><b>Passo ${prox+1} · ${esc(t.p.t)}</b><i class="ar-prog"><i style="width:${Math.round(n/TODOS.length*100)}%"></i></i><small>${n} de ${TODOS.length} passos feitos</small></span></button>`}
+ else h+=`<div class="ar-card"><b>Trilha completa. ${TODOS.length} de ${TODOS.length}.</b><p>Reveja qualquer passo quando quiser.</p></div>`;
+ h+=`<h3 class="ar-sec">Níveis</h3><div class="ar-car">${NIV.map((nv,ni)=>{const ids=idsDe(ni),fe=ids.filter(i=>f[i]).length;return `<button class="ar-livro${ni===nSel?" on":""}" data-niv="${ni}"><span class="ar-livro-c">${capa(ni)}</span><b>${esc(nv.t)}</b><small>${fe}/${ids.length} passos${fe===ids.length?" ✓":""}</small></button>`}).join("")}</div>`;
+ const nv=NIV[nSel],ids=idsDe(nSel),fe=ids.filter(i=>f[i]).length,sels=[...new Set(ids.map(i=>TODOS[i].p.sel))];
+ h+=`<div class="ar-hero"><div class="ar-hero-c">${capa(nSel)}</div><div class="ar-hero-t"><h2>${esc(nv.t)}</h2><p class="ar-by">Nível ${nSel+1} de ${NIV.length} · ${esc(nv.s)}</p><div class="ar-chips">${sels.map(x=>`<span class="ar-chip">${SEL[x][0].toLowerCase()}</span>`).join("")}</div><div class="ar-stats"><span>◷ ${ids.length*15} min</span><span>✓ ${fe} feitos</span><span>▤ ${ids.length} passos</span></div><div class="ar-noceu"><small>✦ NO CÉU</small><p>${NOCEU[nSel][0]}</p><button data-ceu="${NOCEU[nSel][1]}">${NOCEU[nSel][2]} →</button></div></div></div>`;
+ h+=`<div class="ar-lista">${ids.map(i=>passoHTML(TODOS[i],i,!!f[i],i===alvo&&TODOS[alvo].ni===nSel,prox>=0&&i>prox)).join("")}</div>`;
  el.innerHTML=h;
  const montaFer=root=>root.querySelectorAll("[data-fer]").forEach(d=>{if(!d.dataset.ok){d.dataset.ok=1;FER[d.dataset.fer](d)}});
  el.querySelectorAll("details.ar-p[open]").forEach(montaFer);
  el.addEventListener("toggle",e=>{if(e.target.matches&&e.target.matches("details.ar-p")&&e.target.open)montaFer(e.target)},true);
+ const sel=el.querySelector(".ar-livro.on");if(sel)setTimeout(()=>{const c=sel.parentNode;c.scrollLeft=sel.offsetLeft-c.offsetLeft-12},30);
  const tg=el.querySelector(`details.ar-p[data-pi="${alvo}"]`);if(tg&&foco!=null)setTimeout(()=>tg.scrollIntoView({block:"start"}),60);
- el.onclick=e=>{const ok=e.target.closest("[data-ok]");if(ok){const o=ld();o.feitas=o.feitas||{};o.feitas[ok.dataset.ok]=Date.now();sv(o);const nx=+ok.dataset.ok+1;abaTrilha(el,nx<TODOS.length?nx:null);return}
+ el.onclick=e=>{const cz=e.target.closest(".ar-noceu [data-ceu]");if(cz){const bx=el.closest(".cu"),t=bx&&bx.querySelector(`.cu-tabs [data-a="${cz.dataset.ceu}"]`);if(t)t.click();return}const nb=e.target.closest("[data-niv]");if(nb){const o=ld();o.niv=+nb.dataset.niv;sv(o);abaTrilha(el);return}
+  const va=e.target.closest("[data-vai]");if(va){const o=ld();delete o.niv;sv(o);abaTrilha(el,+va.dataset.vai);return}
+  const ok=e.target.closest("[data-ok]");if(ok){const o=ld();o.feitas=o.feitas||{};o.feitas[ok.dataset.ok]=Date.now();delete o.niv;sv(o);const nx=+ok.dataset.ok+1;abaTrilha(el,nx<TODOS.length?nx:null);return}
   const de=e.target.closest("[data-desf]");if(de){const o=ld();if(o.feitas)delete o.feitas[de.dataset.desf];sv(o);abaTrilha(el,+de.dataset.desf);return}
+  const tz=e.target.closest("[data-tam]");if(tz){const o=ld();o.tam=Math.max(13,Math.min(22,(o.tam||15)+(+tz.dataset.tam)));sv(o);aplicaTam();return}
   if(e.target.closest("[data-bib]")){if(window.bibliotecaPreparo)window.bibliotecaPreparo();return}
   const op=e.target.closest("[data-op]");if(op){const box=op.closest("[data-qz]"),[pi,k]=box.dataset.qz.split("-").map(Number),q=TODOS[pi].p.q[k],j=+op.dataset.op;
    box.querySelectorAll("[data-op]").forEach(b=>b.classList.remove("ar-ok","ar-no"));op.classList.add(j===q[2]?"ar-ok":"ar-no");if(j!==q[2])box.querySelectorAll("[data-op]")[q[2]].classList.add("ar-ok");
    const ex=box.querySelector(".ar-exp");ex.hidden=false;ex.textContent=(j===q[2]?"Certo. ":"Quase. ")+q[3]}}}
+function aplicaTam(){const t=ld().tam||15;document.querySelectorAll(".ar-root").forEach(r=>{r.style.setProperty("--ar-tam",t+"px");const v=r.querySelectorAll("[data-tamv]");v.forEach(x=>x.textContent=t)})}
 
 const ROTA=[
  {n:"Gramática",i:2,x:"Ler e escrever com precisão: classes de palavras, a frase por dentro, crase, raízes.",b:[["Começar a gramática",2]]},
@@ -260,14 +350,14 @@ function abaFer(el){const L=[["mono","Monocórdio"],["harm","Harmônicos"],["fil
  el.querySelectorAll("[data-fer]").forEach(d=>FER[d.dataset.fer](d))}
 
 function render(box){
- if(!document.getElementById("ar-css")){const s=document.createElement("style");s.id="ar-css";s.textContent=CSS+`.ar .ar-h{font:700 13px var(--f-mono,monospace);margin:6px 0 4px;color:var(--rust,#b4552f)}`;document.head.appendChild(s)}
- box.innerHTML=`<div class="ar"><p>As sete <b>artes liberais</b> como os antigos estudavam, com o que a ciência confirmou: gramática do português, lógica, retórica, número, forma, música, ondas, rádio e o céu. Tudo sem internet, com desenho e exercício.</p><div class="ar-sub"><button data-s="roda">A roda · mapa</button><button data-s="trilha">Trilha</button><button data-s="fer">Ferramentas</button></div><div data-ac class="ar" ></div></div>`;
+ if(!document.getElementById("ar-css")){const s=document.createElement("style");s.id="ar-css";s.textContent=CSS;document.head.appendChild(s)}
+ box.innerHTML=`<div class="ar ar-root"><div class="ar-top"><h1>Artes<br>liberais</h1><span class="ar-top-b">${capa(0)}</span></div><p class="ar-lead">As sete artes como os antigos estudavam, com o que a ciência confirmou. Tudo sem internet, com desenho e exercício.</p><div class="ar-sub"><button data-s="roda">A roda · mapa</button><button data-s="trilha">Trilha</button><button data-s="fer">Ferramentas</button></div><div data-ac class="ar" ></div></div>`;
  const c=box.querySelector("[data-ac]");
  const vai=(s,arg)=>{box.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===s));c.onclick=null;c.innerHTML="";
   const d=document.createElement("div");d.className="ar";c.appendChild(d);
   {const o=ld();if(o.sub!==s&&s!=="fer"){o.sub=s;sv(o)}}if(s==="trilha")abaTrilha(d,arg);else if(s==="roda")abaRoda(d,i=>{vai("trilha",i)});else abaFer(d)};
- box.querySelector(".ar-sub").onclick=e=>{const b=e.target.closest("[data-s]");if(b)vai(b.dataset.s)};
- vai(ld().sub==="trilha"?"trilha":"roda")}
+ aplicaTam();box.querySelector(".ar-sub").onclick=e=>{const b=e.target.closest("[data-s]");if(b)vai(b.dataset.s)};
+ if(IR!=null&&TODOS[IR]){const i=IR;IR=null;vai("trilha",i)}else vai(ld().sub==="trilha"?"trilha":"roda")}
 
 /* ---------- encaixe na tela Céu ---------- */
 function encaixa(m){if(!m||m.dataset.artes)return;const tabs=m.querySelector(".cu-tabs"),c=m.querySelector("[data-c]");if(!tabs||!c)return;m.dataset.artes=1;
@@ -279,6 +369,6 @@ function instala(){const orig=window.ceuAbrir;if(typeof orig!=="function"||orig.
  const novo=function(aba){const querArtes=aba==="artes"||(aba==null&&ld().ultima);const r=orig.call(this,aba==="artes"?undefined:aba);const ms=document.querySelectorAll(".cu"),m=ms[ms.length-1];const abre=encaixa(m);if(querArtes&&abre)abre();return r};
  novo.__artes=1;window.ceuAbrir=novo;return true}
 if(!instala()){let n=0;const t=setInterval(()=>{if(instala()||++n>40)clearInterval(t)},250)}
-window.artesAbrir=()=>window.ceuAbrir&&window.ceuAbrir("artes");
+window.artesAbrir=passo=>{IR=Number.isInteger(passo)?passo:null;const m=[...document.querySelectorAll(".cu")].pop(),bt=m&&m.querySelector(".ar-tab");if(bt){bt.click();return}if(window.ceuAbrir)window.ceuAbrir("artes")};
 window.artesDados={NIV,TODOS}; // para testes
 })();
