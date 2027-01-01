@@ -1,8 +1,8 @@
 // Pausa do Johnny: guarda o app no celular para funcionar sem internet.
 // Com internet, sempre busca a versão nova primeiro; sem internet, usa a guardada.
-const CACHE = "pausa-v38";
+const CACHE = "pausa-v39";
 const FOTOS = "pausa-biomas-fotos-2"; // fotos dos biomas: cache separado, não é apagado a cada versão
-const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "trilha.js", "biblioteca-img.js", "bib/mamona.jpg", "bib/comigo-ninguem-pode.jpg", "bib/espirradeira.jpg", "bib/copo-de-leite.jpg", "bib/mandioca.jpg", "biblioteca.js", "ceu.js", "biomas-dados.js", "biomas-fotos.js", "biomas.js", "corpo.js"];
+const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "trilha.js", "biblioteca-img.js", "bib/mamona.jpg", "bib/comigo-ninguem-pode.jpg", "bib/espirradeira.jpg", "bib/copo-de-leite.jpg", "bib/mandioca.jpg", "biblioteca.js", "ceu.js", "biomas-dados.js", "biomas-fotos.js", "biomas.js", "cozinha.js", "cozinha-figs.js", "cozinha-fotos.js", "corpo.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"}))))
@@ -37,7 +37,7 @@ self.addEventListener("fetch", e => {
   const url = new URL(req.url);
   const doApp = url.origin === self.location.origin;
   if (url.hostname === "api.open-meteo.com") return; // previsão: sempre da rede (o app guarda a própria cópia)
-  if (doApp && /\/biomas\/[a-z]+\.jpg$/.test(url.pathname)) { // fotos dos biomas: cópia guardada primeiro, no cache que fica
+  if (doApp && /\/(biomas|cozinha)\/[a-z-]+\.jpg$/.test(url.pathname)) { // fotos dos biomas e da cozinha: cópia guardada primeiro, no cache que fica
     e.respondWith(caches.match(req.url).then(hit => hit || fetch(req).then(res => {
       if (res && res.ok) { const copy = res.clone(); caches.open(FOTOS).then(c => c.put(req.url, copy)); }
       return res;

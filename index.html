@@ -1773,8 +1773,8 @@ function go(k){
  mark(k);window.scrollTo(0,0)}
 function more(){const m=document.createElement("div");m.className="cz-more";
  const nm=k=>{const b=q("#t-"+k);return b?b.textContent.trim():k};
- m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<button data-guia="1">Tempo de tela · passo a passo</button><button data-cien="1">A ciência do tempo de tela</button><button data-anal="1">Analógico · convites e leituras</button><button data-tri="1">Trilha segura · soro antiveneno</button><button data-bib="1">Biblioteca de preparo · emergência</button><button data-ceu="1">Céu · ler o tempo e se orientar</button><button data-bio="1">Biomas · plantas e o que se come</button><button data-corpo="1">Corpo · mandíbula, quadril e tensão</button><a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
- m.onclick=e=>{if(e.target.closest("[data-guia]")){m.remove();return telaGuia()}if(e.target.closest("[data-cien]")){m.remove();return ciencia()}if(e.target.closest("[data-anal]")){m.remove();return analogico()}if(e.target.closest("[data-tri]")){m.remove();return window.trilhaSegura&&window.trilhaSegura()}if(e.target.closest("[data-bib]")){m.remove();return window.bibliotecaPreparo&&window.bibliotecaPreparo()}if(e.target.closest("[data-ceu]")){m.remove();return window.ceuAbrir&&window.ceuAbrir()}if(e.target.closest("[data-bio]")){m.remove();return window.biomasAbrir&&window.biomasAbrir()}if(e.target.closest("[data-corpo]")){m.remove();return window.corpoAbrir&&window.corpoAbrir()}const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
+ m.innerHTML=`<div><h2>Mais</h2>${EXTRA.map(k=>`<button data-k="${k}">${nm(k)}</button>`).join("")}<button data-guia="1">Tempo de tela · passo a passo</button><button data-cien="1">A ciência do tempo de tela</button><button data-anal="1">Analógico · convites e leituras</button><button data-tri="1">Trilha segura · soro antiveneno</button><button data-bib="1">Biblioteca de preparo · emergência</button><button data-ceu="1">Céu · ler o tempo e se orientar</button><button data-bio="1">Biomas · plantas e o que se come</button><button data-coz="1">Cozinha · época, ideias e o que tem em casa</button><button data-corpo="1">Corpo · mandíbula, quadril e tensão</button><a href="${W1}" target="_blank" rel="noopener">Trajetória W1 ↗</a></div>`;
+ m.onclick=e=>{if(e.target.closest("[data-guia]")){m.remove();return telaGuia()}if(e.target.closest("[data-cien]")){m.remove();return ciencia()}if(e.target.closest("[data-anal]")){m.remove();return analogico()}if(e.target.closest("[data-tri]")){m.remove();return window.trilhaSegura&&window.trilhaSegura()}if(e.target.closest("[data-bib]")){m.remove();return window.bibliotecaPreparo&&window.bibliotecaPreparo()}if(e.target.closest("[data-ceu]")){m.remove();return window.ceuAbrir&&window.ceuAbrir()}if(e.target.closest("[data-bio]")){m.remove();return window.biomasAbrir&&window.biomasAbrir()}if(e.target.closest("[data-coz]")){m.remove();return window.cozinhaAbrir&&window.cozinhaAbrir()}if(e.target.closest("[data-corpo]")){m.remove();return window.corpoAbrir&&window.corpoAbrir()}const b=e.target.closest("button[data-k]");if(b)go(b.dataset.k);if(b||e.target===m||e.target.closest("a"))m.remove()};
  document.body.appendChild(m)}
 bar.querySelectorAll("button").forEach(b=>b.onclick=()=>go(b.dataset.k));
 /* volta para a tela Hoje com o plano atualizado depois de cada sessão */
@@ -1791,6 +1791,9 @@ go("hoje");
 <script src="biomas-dados.js"></script>
 <script src="biomas-fotos.js"></script>
 <script src="biomas.js"></script>
+<script src="cozinha-figs.js"></script>
+<script src="cozinha-fotos.js"></script>
+<script src="cozinha.js"></script>
 <script src="corpo.js"></script>
 <script>if("serviceWorker" in navigator){const tinha=!!navigator.serviceWorker.controller;let rec=false;
 navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinha&&!rec){rec=true;location.reload()}});
