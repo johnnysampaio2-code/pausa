@@ -73,6 +73,62 @@ function ficha(p,curta,semFoto){
  return h+`</div></div>`;
 }
 
+
+/* ---------- COMECE POR AQUI: passo a passo do zero ----------
+   [nível, título, faça (10 min), como saber que conseguiu, plantas da vez, aba para abrir] */
+const NIV=["O mapa dos biomas","Primeiras plantas","Aprender a olhar","Frutas que se comem","Comer com cuidado e o que nunca comer","Guardar de vez"];
+const TRI=[
+[0,"Os 6 biomas","Abra a aba Biomas e leia só o primeiro cartão. Depois feche os olhos e diga os 6 nomes em voz alta.","Você diz os 6 biomas e aponta num mapa do Brasil onde ficam Amazônia, Cerrado e Mata Atlântica.",[],"biomas"],
+[0,"O Cerrado em 5 ideias","Leia o resumo do Cerrado na aba Biomas. Feche o app e explique em voz alta: tamanho, as duas estações, o fogo, as raízes fundas e as veredas.","Você explica pelo menos 3 das 5 ideias sem olhar.",[],"biomas"],
+[0,"A Mata Atlântica em 5 ideias","Leia o resumo da Mata Atlântica. Explique em voz alta: por onde ela passa, quanto sobrou, quem mora nela, os tipos (serra, araucária, restinga, mangue) e o pau-brasil.","Você explica pelo menos 3 das 5 ideias sem olhar.",[],"biomas"],
+[0,"A Amazônia em 5 ideias","Leia o resumo da Amazônia. Explique em voz alta: tamanho, terra firme, várzea e igapó, rios voadores e o segredo do solo pobre.","Você sabe a diferença entre várzea e igapó sem olhar.",[],"biomas"],
+[0,"O bioma onde você vive","Minas tem Cerrado e Mata Atlântica. No caminho de hoje, olhe a vegetação: árvores baixas, tortas e de casca grossa lembram Cerrado; mata alta, fechada e úmida lembra Mata Atlântica.","Você sabe dizer o bioma da sua cidade e de um lugar aonde costuma ir.",[],""],
+[1,"Plantas que você já conhece","Abra a ficha de cada planta abaixo e leia só o “Como reconhecer”. Você já comeu ou viu quase todas.","Você diz de que bioma vem cada uma: jabuticaba, pitanga, açaí, castanha, cacau e mandioca.",["jabuticaba","pitanga","acai","castanha","cacau","mandioca"],""],
+[1,"Três símbolos do Cerrado","Leia as fichas do pequi, do buriti e do ipê-amarelo. Olhe bem as fotos.","Você descreve cada um com 2 marcas (ex.: pequi = folha de 3 folíolos, fruto verde redondo).",["pequi","buriti","ipeamarelo"],""],
+[1,"Três símbolos da Mata Atlântica","Leia as fichas do pau-brasil, da araucária e da embaúba.","Você descreve cada um com 2 marcas.",["paubrasil","araucaria","embauba"],""],
+[1,"Três símbolos da Amazônia","Leia as fichas da sumaúma, da seringueira e da vitória-régia.","Você descreve cada uma com 2 marcas.",["sumauma","seringueira","vitoria"],""],
+[1,"Sua primeira sessão de cartões","Vá em Estudar e faça a sessão de hoje. Errar é parte do método: o cartão volta na hora.","Você terminou uma sessão inteira.",[],"estudar"],
+[2,"Como se descreve uma folha","Aprenda 4 pares de palavras: <b>simples</b> (uma lâmina só) ou <b>composta</b> (vários folíolos num cabo); <b>oposta</b> (duas folhas saindo do mesmo ponto) ou <b>alternada</b> (uma de cada vez); borda <b>lisa</b> ou <b>serrilhada</b>; e o <b>cheiro</b> quando amassa. Use em 3 árvores da sua rua.","Você descreve 3 folhas diferentes usando essas palavras.",[],""],
+[2,"A família da pitanga","Muitas frutas nativas são da família Myrtaceae: folhas opostas, cheirosas quando amassadas, e casca que descasca em placas. Ache uma goiabeira, jabuticabeira ou pitangueira e confira as 3 marcas.","Você reconhece uma Myrtaceae pelo cheiro da folha e pela folha oposta.",["pitanga","jabuticaba","araca","cagaita"],""],
+[2,"Palmeiras: leque ou pena?","Compare: buriti tem folha em leque; açaí e juçara, em pena. Açaí nasce em touceira (vários troncos), juçara tem um tronco só. Macaúba, pupunha e tucumã têm espinhos.","Você separa açaí de juçara e diz quais palmeiras têm espinho.",["buriti","acai","jucara","macauba","pupunha"],""],
+[2,"Saída de campo","Passe 10 minutos numa praça, parque ou quintal. Tente achar uma planta do app. Tire uma foto e compare com a ficha.","Você achou uma planta e conferiu pelo menos 3 marcas da ficha.",[],"plantas"],
+[3,"As regras antes de comer","Leia a aba Segurança inteira.","Você diz as 3 regras principais: 100% de certeza, a parte certa do jeito certo e pouco na primeira vez.",[],"seg"],
+[3,"Frutas do Cerrado","Leia as fichas e preste atenção no quadro verde (comestível) de cada uma.","Para cada fruta você diz a parte que se come e o cuidado (espinhos do pequi, semente do araticum, látex da mangaba verde, excesso de cagaita).",["pequi","cagaita","mangaba","araticum","jatoba"],""],
+[3,"Frutas da Mata Atlântica","Leia as fichas e o quadro verde de cada uma.","Você reconhece as 5 pela foto e diz qual é a do formato de disco voador.",["jabuticaba","pitanga","grumixama","uvaia","cambuci"],""],
+[3,"Frutas da Amazônia","Leia as fichas e o quadro verde de cada uma.","Você reconhece as 5 pela foto e diz qual tem mais vitamina C.",["cupuacu","bacuri","tapereba","camucamu","uxi"],""],
+[3,"Prove uma fruta nativa","Numa feira, mercado ou na seção de polpas congeladas, prove uma fruta nativa do app. Sinta cheiro, textura e olhe a semente.","Você provou e reconheceria a fruta inteira ou a polpa.",[],""],
+[4,"Só depois de cozinhar","Pupunha, pinhão e taioba só se comem cozidos. A castanha de baru, só torrada. Leia o porquê em cada ficha.","Você explica em uma frase por que cada uma precisa de preparo.",["pupunha","araucaria","taioba","baru"],""],
+[4,"Mandioca brava e mansa","Leia a ficha da mandioca com calma.","Você explica por que não dá para saber olhando e o que fazer na dúvida (tratar como brava).",["mandioca"],""],
+[4,"Taioba, tinhorão e comigo-ninguém-pode","O segredo está no talo: na taioba ele prende na borda da base da folha, no “V”; no tinhorão e no inhame, no meio da folha. Comigo-ninguém-pode tem caule grosso e folha manchada.","Você explica a diferença pelo talo e sabe que taioba nunca se come crua.",["taioba","comigo"],""],
+[4,"Açaí, bacaba, juçara e a doença de Chagas","Leia o cuidado dessas três fichas.","Você explica o que é o branqueamento e por que ele existe.",["acai","bacaba","jucara"],""],
+[4,"O que nunca comer","Leia as fichas com o selo ☠.","Você diz 3 plantas que não se comem e por quê (ex.: lobeira, comigo-ninguém-pode, sementes da seringueira).",["lobeira","comigo","seringueira","copaiba","andiroba"],""],
+[5,"7 dias seguidos de cartões","Faça a sessão de Estudar todo dia por uma semana. O app mostra os dias seguidos.","A aba Estudar mostra 🔥 7 dias seguidos.",[],"estudar"],
+[5,"Explique para alguém","Escolha um bioma e explique para alguém em 3 minutos: como ele é, 3 plantas e 1 comestível com o cuidado dela.","Você falou os 3 minutos sem olhar o app.",[],""],
+[5,"As 20 de um bioma de cabeça","Na aba Plantas, filtre um bioma. Cubra o nome com o dedo e diga: nome, se come, e qual parte.","Você acerta 15 das 20 plantas de um bioma.",[],"plantas"],
+[5,"Os guias de campo","Guarde no aparelho os PDFs que você tem (Plantas da Amazônia, guia do Cerrado) em Meus manuais, pela aba Fontes e PDFs. Folheie um e ache 2 plantas do app nele.","Você achou 2 plantas do app no guia de campo.",[],"fontes"]
+];
+function abaComece(el,vai){
+ const o=ld(),d=o.trilha||{},n=TRI.length;let at=0;while(at<n&&d[at])at++;
+ const pct=Math.round(at/n*100);
+ let h=`<div class="bi-card"><span class="bi-n"><b>SEU CAMINHO · PASSO ${Math.min(at+1,n)} DE ${n}</b></span><div class="bi-bar"><i style="width:${pct}%;background:var(--rust,#b4552f)"></i></div><p class="bi-n">Do zero às plantas que se comem, em ${NIV.length} níveis. Um passo por vez, uns 10 minutos cada. O próximo abre quando você marca que conseguiu. Cartões e fichas continuam livres.</p></div>`;
+ if(at<n){const t=TRI[at];
+  h+=`<div class="bi-card bi-now"><span class="bi-tag" style="background:var(--ink,#2a2320)">NÍVEL ${t[0]+1} · ${esc(NIV[t[0]])}</span><h3 class="bi-nome" style="font-size:20px">${esc(t[1])}</h3><p><b>Faça (10 min):</b> ${t[2]}</p>
+  ${t[4].length?`<div class="bi-grid bi-tri">${t[4].map(id=>{const p=planta(id);return `<button class="bi-mini" data-p="${p.id}">${foto(p,"bi-mimg")}<span><b>${esc(p.n)}</b><br><span class="bi-n">${D().B[p.b].ic} ${esc(D().B[p.b].n)}${p.c?" · 🍽":""}${p.tox?" · ☠":""}</span></span></button>`}).join("")}</div>`:""}
+  <div class="bi-pr"><b>Como saber que conseguiu:</b> ${esc(t[3])}</div>
+  <button class="bi-b" data-ok>✓ Consegui</button>${t[5]?`<button class="bi-b2" data-ab="${t[5]}">Abrir ${({biomas:"a aba Biomas",estudar:"Estudar",plantas:"as Plantas",seg:"Segurança",fontes:"Fontes e PDFs"})[t[5]]}</button>`:""}
+  <p class="bi-n">Não deu hoje? Tudo bem: o passo espera por você.</p></div>`}
+ else h+=`<div class="bi-card bi-now"><h3 class="bi-nome" style="font-size:20px">Você completou o caminho!</h3><p>Os cartões seguem todo dia para não esquecer. Em breve entram os bichos (mamíferos) e a Caatinga, o Pampa e o Pantanal.</p></div>`;
+ NIV.forEach((nv,ni)=>{const it=TRI.map((t,i)=>[t,i]).filter(x=>x[0][0]===ni);const feitos=it.filter(x=>d[x[1]]).length;
+  h+=`<details class="bi-det"${it.some(x=>x[1]===at)?" open":""}><summary>${feitos===it.length?"✓ ":""}Nível ${ni+1} · ${esc(nv)} (${feitos}/${it.length})</summary><div>${it.map(([t,i])=>`<div class="bi-pt"><span style="${i>at?"opacity:.45":""}">${d[i]?"✓":i===at?"→":"🔒"} ${esc(t[1])}</span>${d[i]?`<button class="bi-lk" data-un="${i}">Refazer</button>`:""}</div>`).join("")}</div></details>`});
+ el.innerHTML=h;
+ el.onclick=e=>{const o=ld();o.trilha=o.trilha||{};
+  if(e.target.closest("[data-ok]")){o.trilha[at]=Date.now();sv(o);abaComece(el,vai);el.closest(".bi").scrollTo(0,0);return}
+  const u=e.target.closest("[data-un]");if(u){const k=+u.dataset.un;for(const j in o.trilha)if(+j>=k)delete o.trilha[j];sv(o);return abaComece(el,vai)}
+  const a=e.target.closest("[data-ab]");if(a)return vai(a.dataset.ab);
+  const b=e.target.closest("[data-p]");if(b){const p=planta(b.dataset.p);el.innerHTML=`<button class="bi-lk" data-volta>← Voltar ao passo</button>${ficha(p,false)}`;el.closest(".bi").scrollTo(0,0);el.onclick=ev=>{if(ev.target.closest("[data-volta]"))abaComece(el,vai)};}
+ };
+}
+
 /* ---------- ABA ESTUDAR ---------- */
 function estado(){const o=ld();o.c=o.c||{};o.nov=o.nov||{};o.dias=o.dias||{};return o}
 function sessao(){
@@ -227,6 +283,13 @@ const CSS=`
 .bi .bi-tox{background:#f0d2c8;border:1px solid #c07a63;border-radius:10px;padding:10px;font-size:14px;line-height:1.5}
 .bi .bi-neu{background:#ece3d2;border-radius:10px;padding:8px 10px;font-size:13px;color:#6d5f50}
 .bi .bi-alerta{border:2px solid #a2452c}
+.bi .bi-now{border:2px solid var(--ink,#2a2320)}
+.bi .bi-pr{background:#f6efe2;border-radius:10px;padding:10px;font-size:14px;line-height:1.45}
+.bi .bi-det{background:var(--paper2,#e2d5bf);border:1px solid #c9bba4;border-radius:14px;padding:10px 12px}
+.bi .bi-det summary{font:700 13px var(--f-mono,monospace);cursor:pointer}
+.bi .bi-det>div{display:flex;flex-direction:column;gap:6px;margin-top:8px}
+.bi .bi-tri{grid-template-columns:1fr 1fr}.bi .bi-tri .bi-mini{padding:6px;gap:8px;font-size:13px}.bi .bi-tri .bi-mimg{width:48px;height:48px;flex:0 0 48px;font-size:20px}
+.bi .bi-pt{display:flex;justify-content:space-between;align-items:center;gap:8px;font-size:14px}
 .bi .bi-grid{display:grid;grid-template-columns:1fr;gap:8px}
 .bi .bi-mini{display:flex;gap:10px;align-items:center;text-align:left;background:var(--paper2,#e2d5bf);border:1px solid #c9bba4;border-radius:12px;padding:8px;cursor:pointer;color:var(--ink,#2a2320);font-size:14px;line-height:1.3}
 .bi .bi-mimg{width:72px;height:72px;flex:0 0 72px;object-fit:cover;border-radius:10px;font-size:28px}
@@ -248,15 +311,15 @@ function abrir(aba){
  if(!document.getElementById("bi-css")){const s=document.createElement("style");s.id="bi-css";s.textContent=CSS;document.head.appendChild(s)}
  const m=document.createElement("div");m.className="bi";
  m.innerHTML=`<div><button class="bi-x" data-x>FECHAR ✕</button><h2>Biomas do Brasil</h2><p>Conhecer as plantas do Cerrado, da Mata Atlântica e da Amazônia, quais se comem e como, e guardar tudo na memória aos poucos. Abre sem internet.</p>
- <div class="bi-tabs"><button data-a="estudar">Estudar</button><button data-a="plantas">Plantas</button><button data-a="biomas">Biomas</button><button data-a="seg">Segurança</button><button data-a="fontes">Fontes e PDFs</button></div><div data-c style="display:flex;flex-direction:column;gap:12px"></div></div>`;
+ <div class="bi-tabs"><button data-a="comece">Comece por aqui</button><button data-a="estudar">Estudar</button><button data-a="plantas">Plantas</button><button data-a="biomas">Biomas</button><button data-a="seg">Segurança</button><button data-a="fontes">Fontes e PDFs</button></div><div data-c style="display:flex;flex-direction:column;gap:12px"></div></div>`;
  document.body.appendChild(m);
  const c=m.querySelector("[data-c]");
  const vai=a=>{m.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a));c.onclick=null;
-  ({estudar:abaEstudar,plantas:abaPlantas,biomas:abaBiomas,seg:abaSeg,fontes:abaFontes}[a])(c);const o=ld();o.aba=a;sv(o)};
+  if(a==="comece")abaComece(c,b=>{vai(b);m.scrollTo(0,0)});else ({estudar:abaEstudar,plantas:abaPlantas,biomas:abaBiomas,seg:abaSeg,fontes:abaFontes}[a])(c);const o=ld();o.aba=a;sv(o)};
  m.querySelector(".bi-tabs").onclick=e=>{const b=e.target.closest("[data-a]");if(b){vai(b.dataset.a);m.scrollTo(0,0)}};
  m.querySelector("[data-x]").onclick=()=>m.remove();
- vai(aba||"estudar");
+ const o0=ld(),fim=Object.keys(o0.trilha||{}).length>=TRI.length;vai(aba||(fim?"estudar":"comece"));
 }
 window.biomasAbrir=abrir;
-window.biomasTeste={baralho,montar,sessao,resumo}; // para testes
+window.biomasTeste={baralho,montar,sessao,resumo,TRI}; // para testes
 })();
