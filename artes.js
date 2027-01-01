@@ -237,10 +237,23 @@ function abaTrilha(el,foco){const o=ld(),f=o.feitas||{},n=Object.keys(f).length,
    box.querySelectorAll("[data-op]").forEach(b=>b.classList.remove("ar-ok","ar-no"));op.classList.add(j===q[2]?"ar-ok":"ar-no");if(j!==q[2])box.querySelectorAll("[data-op]")[q[2]].classList.add("ar-ok");
    const ex=box.querySelector(".ar-exp");ex.hidden=false;ex.textContent=(j===q[2]?"Certo. ":"Quase. ")+q[3]}}}
 
-function abaRoda(el,irPara){el.innerHTML=`<p>Toque numa arte para ir ao nível dela na trilha. É a mesma roda da imagem medieval que você mandou, redesenhada para o app.</p><div data-rd>${roda(1)}</div>
- <h4 class="ar-h">Ciência ou símbolo?</h4><div class="ar-cs"><div>${selo("c")}<ul><li>Razões das cordas (2:1, 3:2, 4:3)</li><li>Harmônicos e timbre</li><li>Leis de Kepler e a ressonância 1:2:4 das luas de Júpiter</li><li>Cor da estrela = temperatura</li><li>Linhas dos átomos no espectro das estrelas</li><li>Filotaxia (137,5°) em muitas plantas</li><li>Só existem 5 sólidos regulares</li></ul></div><div>${selo("h")}<ul><li>“Tudo é número” como doutrina</li><li>Lenda dos martelos de Pitágoras</li><li>Elementos feitos de sólidos (Timeu)</li><li>Planetas que soam (música das esferas)</li><li>Proporção áurea “em tudo”</li><li>Sólidos entre as órbitas (Kepler jovem)</li></ul></div></div>
- <p class="ar-n">${selo("m")} marca gramática e lógica: regra e prática da língua e do raciocínio, conferidas nas gramáticas de referência.</p>`;
- el.querySelector("[data-rd]").onclick=e=>{const g=e.target.closest("[data-arte]");if(!g)return;const a=ARTES[+g.dataset.arte];if(a[0]==="Astronomia"){const ni=4;irPara(TODOS.findIndex(t=>t.ni===ni))}else irPara(TODOS.findIndex(t=>t.ni===a[2]-1))}}
+const ROTA=[
+ {n:"Gramática",i:2,x:"Ler e escrever com precisão: classes de palavras, a frase por dentro, crase, raízes.",b:[["Começar a gramática",2]]},
+ {n:"Retórica",i:11,x:"Convencer com honestidade: confiança, razão e emoção na medida.",b:[["Ir para a retórica",11]]},
+ {n:"Lógica",i:9,x:"Pensar certo: argumento válido, falácias e as distorções da TCC.",b:[["Argumento válido",9],["Falácias e distorções",10]]},
+ {n:"Música",i:15,x:"O número no tempo: o monocórdio, os harmônicos e por que soa bonito.",b:[["Monocórdio",15],["Harmônicos",16]]},
+ {n:"Aritmética",i:12,x:"O número sozinho: números com forma, razão e proporção.",b:[["Números que têm forma",12],["Girassol e Fibonacci",17]]},
+ {n:"Geometria",i:13,x:"O número no espaço: régua e compasso, medir a Terra com uma sombra.",b:[["Régua e compasso",13],["Medir a Terra",14]]},
+ {n:"Astronomia",i:18,x:"O número no espaço e no tempo. Aqui a trilha se liga ao Céu: as constelações e as lições de lá são a parte prática desta arte.",b:[["Ondas: do átomo às estrelas",18],["Órbitas em ritmo",22]],ceu:1}];
+function abaRoda(el,irPara){const box=el.closest(".cu");
+ el.innerHTML=`<p>Este é o <b>mapa</b> da trilha, a roda do <i>Hortus Deliciarum</i>. No centro, a Filosofia; em volta, as sete artes. Toque numa arte para ver o que ela estuda e ir direto às lições dela.</p><div data-rd>${roda(1)}</div><div data-pn class="ar-tool"><p class="ar-n">Toque numa das sete artes acima.</p></div>
+ <details class="ar-niv"><summary>A iluminura original (c. 1180)</summary><figure style="margin:8px 0 0;display:flex;flex-direction:column;gap:6px"><img src="artes/hortus.jpg" alt="As sete artes liberais no Hortus Deliciarum" style="width:100%;max-width:560px;border-radius:12px;margin:0 auto;display:block" loading="lazy"><figcaption class="ar-n">Herrad de Landsberg, <i>Hortus Deliciarum</i>, c. 1180. No alto, a Gramática; em sentido horário, Retórica, Dialética (lógica), Música, Aritmética, Geometria e Astronomia. Embaixo, quatro poetas ou “magos” fora da roda, inspirados por pássaros negros: o saber sem a filosofia. O manuscrito queimou em 1870; esta é a reconstrução publicada depois. Domínio público (Wikimedia Commons).</figcaption></figure></details>
+ <details class="ar-niv"><summary>Ciência ou símbolo?</summary><div class="ar-cs" style="margin-top:8px"><div>${selo("c")}<ul><li>Razões das cordas (2:1, 3:2, 4:3)</li><li>Harmônicos e timbre</li><li>Leis de Kepler e a ressonância 1:2:4 das luas de Júpiter</li><li>Cor da estrela = temperatura</li><li>Linhas dos átomos no espectro das estrelas</li><li>Filotaxia (137,5°) em muitas plantas</li><li>Só existem 5 sólidos regulares</li></ul></div><div>${selo("h")}<ul><li>“Tudo é número” como doutrina</li><li>Lenda dos martelos de Pitágoras</li><li>Elementos feitos de sólidos (Timeu)</li><li>Planetas que soam (música das esferas)</li><li>Proporção áurea “em tudo”</li><li>Sólidos entre as órbitas (Kepler jovem)</li></ul></div></div><p class="ar-n" style="margin-top:8px">${selo("m")} marca gramática e lógica: regra e prática, conferidas nas gramáticas e manuais de referência.</p></details>`;
+ const pn=el.querySelector("[data-pn]"),f=(ld().feitas||{});
+ const mostra=k=>{const r=ROTA[k],cor=ARTES[k][1]==="trivium"?"#b4552f":"#3f6f93";
+  pn.innerHTML=`<b style="color:${cor}">${r.n} · ${ARTES[k][1]}</b><p>${r.x}</p><div class="ar-row">${r.b.map(b=>`<button class="ar-b2" data-go="${b[1]}">${f[b[1]]?"✓ ":""}${b[0]}</button>`).join("")}${r.ceu?`<button class="ar-b2" data-ceu="const">Constelações do Céu</button><button class="ar-b2" data-ceu="comece">Comece por aqui do Céu</button>`:""}</div>`};
+ el.querySelector("[data-rd]").onclick=e=>{const g=e.target.closest("[data-arte]");if(g)mostra(+g.dataset.arte)};
+ pn.onclick=e=>{const g=e.target.closest("[data-go]");if(g)return irPara(+g.dataset.go);const c=e.target.closest("[data-ceu]");if(c&&box){const t=box.querySelector(`.cu-tabs [data-a="${c.dataset.ceu}"]`);if(t)t.click()}}}
 
 function abaFer(el){const L=[["mono","Monocórdio"],["harm","Harmônicos"],["filo","Girassol (ângulo de ouro)"],["triang","Números triangulares"],["onda","Calculadora de onda"],["wien","Cor da estrela"],["kepler","Órbitas (T² = a³)"],["antena","Antena dipolo"],["fon","Soletrador fonético"],["morse","Morse"]];
  el.innerHTML=`<p class="ar-n">Todas as ferramentas da trilha num lugar só. Funcionam sem internet. Para ouvir o som, tire o iPhone do silencioso.</p><div class="ar-tools">${L.map(l=>`<div><h4 class="ar-h">${l[1]}</h4><div data-fer="${l[0]}"></div></div>`).join("")}</div>`;
@@ -248,13 +261,13 @@ function abaFer(el){const L=[["mono","Monocórdio"],["harm","Harmônicos"],["fil
 
 function render(box){
  if(!document.getElementById("ar-css")){const s=document.createElement("style");s.id="ar-css";s.textContent=CSS+`.ar .ar-h{font:700 13px var(--f-mono,monospace);margin:6px 0 4px;color:var(--rust,#b4552f)}`;document.head.appendChild(s)}
- box.innerHTML=`<div class="ar"><p>As sete <b>artes liberais</b> como os antigos estudavam, com o que a ciência confirmou: gramática do português, lógica, retórica, número, forma, música, ondas, rádio e o céu. Tudo sem internet, com desenho e exercício.</p><div class="ar-sub"><button data-s="trilha">Trilha</button><button data-s="roda">A roda</button><button data-s="fer">Ferramentas</button></div><div data-ac class="ar" ></div></div>`;
+ box.innerHTML=`<div class="ar"><p>As sete <b>artes liberais</b> como os antigos estudavam, com o que a ciência confirmou: gramática do português, lógica, retórica, número, forma, música, ondas, rádio e o céu. Tudo sem internet, com desenho e exercício.</p><div class="ar-sub"><button data-s="roda">A roda · mapa</button><button data-s="trilha">Trilha</button><button data-s="fer">Ferramentas</button></div><div data-ac class="ar" ></div></div>`;
  const c=box.querySelector("[data-ac]");
  const vai=(s,arg)=>{box.querySelectorAll("[data-s]").forEach(b=>b.classList.toggle("on",b.dataset.s===s));c.onclick=null;c.innerHTML="";
   const d=document.createElement("div");d.className="ar";c.appendChild(d);
-  if(s==="trilha")abaTrilha(d,arg);else if(s==="roda")abaRoda(d,i=>{vai("trilha",i)});else abaFer(d)};
+  {const o=ld();if(o.sub!==s&&s!=="fer"){o.sub=s;sv(o)}}if(s==="trilha")abaTrilha(d,arg);else if(s==="roda")abaRoda(d,i=>{vai("trilha",i)});else abaFer(d)};
  box.querySelector(".ar-sub").onclick=e=>{const b=e.target.closest("[data-s]");if(b)vai(b.dataset.s)};
- vai("trilha")}
+ vai(ld().sub==="trilha"?"trilha":"roda")}
 
 /* ---------- encaixe na tela Céu ---------- */
 function encaixa(m){if(!m||m.dataset.artes)return;const tabs=m.querySelector(".cu-tabs"),c=m.querySelector("[data-c]");if(!tabs||!c)return;m.dataset.artes=1;
