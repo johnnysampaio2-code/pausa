@@ -1,6 +1,6 @@
 /* Biomas — Pausa do Johnny.
    Aprender (quase decorar) os biomas do Brasil: plantas, quais se comem e como, e os fatos de cada bioma.
-   Cartões com revisão espaçada + quiz com foto. Tudo abre sem internet (textos em biomas-dados.js; fotos do Wikimedia guardadas no aparelho pelo sw.js na 1ª abertura com internet).
+   Cartões com revisão espaçada + quiz com foto (detalhe, planta inteira e folha). Tudo abre sem internet (textos em biomas-dados.js; fotos na pasta biomas/, guardadas no aparelho pelo sw.js).
    Progresso em localStorage pz-bio. Funciona no iPhone e em tela larga (PC). */
 (function(){
 const LS="pz-bio";
@@ -9,6 +9,20 @@ const sv=o=>{try{localStorage.setItem(LS,JSON.stringify(o))}catch(e){}};
 const esc=s=>String(s==null?"":s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const D=()=>window.BIOMAS_DADOS;
 const FOT=()=>window.BIOMAS_FOTOS||{};
+const FM=()=>window.BIOMAS_FOTOS_MAIS||{};
+const rotInteira=p=>p.id==="andiroba"?"Tronco":({"Árvore":"Árvore inteira","Palmeira":"Palmeira inteira","Arbusto":"Arbusto inteiro","Samambaia":"Planta inteira","Aquática":"Planta na água"})[p.t]||"Planta inteira";
+const fotoMais=(p,k,cls)=>{const f=FM()[p.id]&&FM()[p.id][k];return f?`<img class="${cls}" src="${esc(f[3])}" alt="${esc(p.n)}: ${k==="arvore"?esc(rotInteira(p)):"folha"}" loading="lazy" onerror="this.parentNode.style.display='none'">`:""};
+// galeria: detalhe (fruto/flor), planta inteira e folha de perto, cada uma com legenda
+function galeria(p,semPrincipal){
+ const fm=FM()[p.id]||{};const it=[];
+ if(!semPrincipal&&FOT()[p.id])it.push([foto(p,"bi-gimg"),p.c?"Fruto, flor ou parte que se come":"Flor, fruto ou detalhe"]);
+ if(fm.arvore)it.push([fotoMais(p,"arvore","bi-gimg"),rotInteira(p)]);
+ if(fm.folha)it.push([fotoMais(p,"folha","bi-gimg"),"Folha de perto"]);
+ const falta=[!fm.arvore&&rotInteira(p).toLowerCase(),!fm.folha&&"folha de perto"].filter(Boolean);
+ if(!it.length&&semPrincipal)return "";
+ const sp=!semPrincipal&&!!FOT()[p.id];
+ return `<div class="bi-gal${sp?" sp":""}">${it.map(([im,l])=>`<figure>${im}<figcaption>${l}</figcaption></figure>`).join("")}</div>${falta.length?`<p class="bi-falta">Ainda sem foto aberta confiável de: ${falta.join(" e ")}.</p>`:""}`;
+}
 const hoje=()=>{const d=new Date();if(d.getHours()<4)d.setDate(d.getDate()-1);return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0")};
 const maisDias=(s,n)=>{const d=new Date(s+"T12:00:00");d.setDate(d.getDate()+n);return d.toISOString().slice(0,10)};
 const INTERV=[1,2,4,8,16,32,64,120];
@@ -30,7 +44,7 @@ function baralho(){
  GERAL.forEach((f,i)=>fatos.push("x:geral:"+i));
  for(let i=0;i<fm;i++)fk.forEach(k=>{if(B[k].fatos[i])fatos.push("x:"+k+":"+i)});
  const L=[];let fi=0;
- ordem.forEach((p,i)=>{L.push("f:"+p.id,"c:"+p.id);if(i%2===1&&fatos[fi])L.push(fatos[fi++])});
+ ordem.forEach((p,i)=>{L.push("f:"+p.id,"c:"+p.id,"a:"+p.id,"l:"+p.id);if(i%2===1&&fatos[fi])L.push(fatos[fi++])});
  while(fi<fatos.length)L.push(fatos[fi++]);
  ordem.forEach(p=>L.push("r:"+p.id));
  ordem.forEach(p=>L.push("s:"+p.id));
@@ -46,6 +60,9 @@ function montar(id){
  const mesmo=shuf(P.filter(x=>x.id!==p.id&&x.b===p.b));const outros=shuf(P.filter(x=>x.id!==p.id&&x.b!==p.b));
  const viz=mesmo.concat(outros);
  if(tipo==="f"&&!FOT()[p.id])return montar("r:"+pid);
+ if((tipo==="a"||tipo==="l")&&!(FM()[p.id]&&FM()[p.id][tipo==="a"?"arvore":"folha"]))return montar("r:"+pid);
+ if(tipo==="a")return {tipo,p,perg:`${esc(rotInteira(p))}: que planta é esta?`,ops:shuf([p.n,...viz.slice(0,3).map(x=>x.n)]),certo:p.n};
+ if(tipo==="l")return {tipo,p,perg:"Pela folha: que planta é esta?",ops:shuf([p.n,...viz.slice(0,3).map(x=>x.n)]),certo:p.n};
  if(tipo==="f")return {tipo,p,perg:"Que planta é esta?",ops:shuf([p.n,...viz.slice(0,3).map(x=>x.n)]),certo:p.n};
  if(tipo==="s")return {tipo,p,perg:`Qual o nome científico de <b>${esc(p.n)}</b>?`,ops:shuf([p.s,...viz.slice(0,3).map(x=>x.s)]),certo:p.s};
  if(tipo==="r")return {tipo,p,perg:`Que planta tem estas marcas?<ul>${p.r.map(t=>`<li>${t}</li>`).join("")}</ul>`,ops:shuf([p.n,...viz.slice(0,3).map(x=>x.n)]),certo:p.n};
@@ -62,13 +79,13 @@ function montar(id){
 /* ---------- ficha da planta ---------- */
 function ficha(p,curta,semFoto){
  const {B}=D();const fc=FOT()[p.id];
- let h=`<div class="bi-ficha">${semFoto?"":foto(p,"bi-fimg")}<div class="bi-fc"><div class="bi-tag" style="background:${B[p.b].cor}">${B[p.b].ic} ${esc(B[p.b].n)}</div>
+ let h=`<div class="bi-ficha"><div class="bi-fgal">${galeria(p,semFoto)}</div><div class="bi-fc"><div class="bi-tag" style="background:${B[p.b].cor}">${B[p.b].ic} ${esc(B[p.b].n)}</div>
  <h3 class="bi-nome">${esc(p.n)}</h3><p class="bi-sci"><i>${esc(p.s)}</i> · ${esc(p.fam)} · ${esc(p.t)}</p>`;
  if(p.c)h+=`<div class="bi-come"><b>🍽 Comestível:</b> ${p.c.p}<br><b>Como:</b> ${p.c.prep}<br><b>⚠ Cuidado:</b> ${p.c.cuid}${curta?"":`<br><b>Não confundir:</b> ${p.c.par}`}</div>`;
  else if(p.tox)h+=`<div class="bi-tox">☠ ${p.tx}</div>`;
  else h+=`<div class="bi-neu">Não está na lista de comestíveis do app.</div>`;
  h+=`<h4>Como reconhecer</h4><ul>${p.r.map(t=>`<li>${t}</li>`).join("")}</ul>`;
- if(!curta)h+=`<h4>Vale saber</h4><p>${p.u}</p><p class="bi-f">Fonte: ${esc(p.fo)}${fc?`<br>Foto: ${esc(fc[0])} · ${esc(fc[1])} · <a href="${esc(fc[2])}" target="_blank" rel="noopener">Wikimedia Commons</a>`:""}</p>`;
+ if(!curta)h+=`<h4>Vale saber</h4><p>${p.u}</p><p class="bi-f">Fonte: ${esc(p.fo)}${fc?`<br>Foto do detalhe: ${esc(fc[0])} · ${esc(fc[1])} · <a href="${esc(fc[2])}" target="_blank" rel="noopener">Wikimedia Commons</a>`:""}${["arvore","folha"].map(k=>{const f=FM()[p.id]&&FM()[p.id][k];return f?`<br>Foto ${k==="arvore"?"da planta inteira":"da folha"}: ${esc(f[0])} · ${esc(f[1])} · <a href="${esc(f[2])}" target="_blank" rel="noopener">iNaturalist</a>`:""}).join("")}</p>`;
  else h+=`<p>${p.u}</p>`;
  return h+`</div></div>`;
 }
@@ -179,8 +196,8 @@ function rodar(el){
    el.querySelector("[data-show]").onclick=e=>{el.querySelector("[data-ans]").hidden=false;e.target.hidden=true;el.querySelector(".bi-self").hidden=false};
    el.querySelector(".bi-self").onclick=e=>{const b=e.target.closest("[data-r]");if(!b)return;const a=b.dataset.r==="1";marca(id,a);if(a)ok++;else{err++;if(!errouHoje.has(id)){errouHoje.add(id);fila.push(id)}}prox()};
   }else{
-   const p=q.p;const mostraFoto=(q.tipo==="f"||q.tipo==="c")&&!!FOT()[p.id];
-   el.innerHTML=`${topo}<div class="bi-card bi-q">${mostraFoto?foto(p,"bi-qimg"):""}<div class="bi-pq">${q.perg}</div><div class="bi-ops">${q.ops.map((x,i)=>`<button class="bi-op" data-i="${i}">${esc(x)}</button>`).join("")}</div><div data-fb></div></div>`;
+   const p=q.p;const mostraFoto=(q.tipo==="f"||q.tipo==="c")&&!!FOT()[p.id];const fq=q.tipo==="a"?fotoMais(p,"arvore","bi-qimg"):q.tipo==="l"?fotoMais(p,"folha","bi-qimg"):"";
+   el.innerHTML=`${topo}<div class="bi-card bi-q">${mostraFoto?foto(p,"bi-qimg"):fq}<div class="bi-pq">${q.perg}</div><div class="bi-ops">${q.ops.map((x,i)=>`<button class="bi-op" data-i="${i}">${esc(x)}</button>`).join("")}</div><div data-fb></div></div>`;
    el.querySelector(".bi-ops").onclick=e=>{const b=e.target.closest("[data-i]");if(!b||el.querySelector(".bi-ops").dataset.feito)return;el.querySelector(".bi-ops").dataset.feito=1;
     const esc_=q.ops[+b.dataset.i];const a=esc_===q.certo;
     el.querySelectorAll(".bi-op").forEach(x=>{const v=q.ops[+x.dataset.i];if(v===q.certo)x.classList.add("ok");else if(x===b)x.classList.add("no")});
@@ -275,6 +292,10 @@ const CSS=`
 .bi .bi-okt{color:#3c6b2d;font-weight:700}.bi .bi-not{color:#a2452c;font-weight:700}
 .bi .bi-img,.bi .bi-qimg{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#d3c4ab}
 .bi .bi-fimg{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:12px;background:#d3c4ab}
+.bi .bi-gal{display:grid;grid-template-columns:1fr 1fr;gap:6px}.bi .bi-gal figure{margin:0}.bi .bi-gal.sp figure:first-child,.bi .bi-gal figure:only-child{grid-column:1/-1}
+.bi .bi-gimg{width:100%;aspect-ratio:4/3;object-fit:cover;border-radius:10px;background:#d3c4ab;display:block}
+.bi .bi-gal.sp figure:not(:first-child) .bi-gimg,.bi .bi-gal:not(.sp) .bi-gimg{aspect-ratio:1/1}.bi .bi-gal figure:only-child .bi-gimg{aspect-ratio:4/3}
+.bi .bi-gal figcaption{font-size:12px;opacity:.75;margin:3px 2px 0}.bi .bi-falta{font-size:12px;opacity:.7;margin:4px 0 0}
 .bi .bi-semfoto{display:flex;align-items:center;justify-content:center;font-size:48px;color:#fff}
 .bi .bi-ficha{display:flex;flex-direction:column;gap:8px}.bi .bi-fc{display:flex;flex-direction:column;gap:6px}
 .bi .bi-nome{font-family:var(--f-display,Georgia,serif);font-size:22px;margin:0}
@@ -297,7 +318,7 @@ const CSS=`
  .bi>div{max-width:1100px;padding-left:32px;padding-right:32px}
  .bi .bi-grid{grid-template-columns:repeat(3,1fr)}
  .bi .bi-prog,.bi .bi-bg{display:grid;grid-template-columns:repeat(3,1fr);align-items:start}
- .bi .bi-ficha{flex-direction:row;align-items:flex-start;gap:20px}.bi .bi-ficha>.bi-fimg{width:45%;flex:0 0 45%}
+ .bi .bi-ficha{flex-direction:row;align-items:flex-start;gap:20px}.bi .bi-ficha>.bi-fgal{width:45%;flex:0 0 45%}
  .bi .bi-q{max-width:720px;margin:0 auto;width:100%;box-sizing:border-box}
  .bi .bi-top{max-width:720px;margin:0 auto;width:100%}
  .bi .bi-ops{display:grid;grid-template-columns:1fr 1fr}

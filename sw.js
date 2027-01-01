@@ -1,8 +1,8 @@
 // Pausa do Johnny: guarda o app no celular para funcionar sem internet.
 // Com internet, sempre busca a versão nova primeiro; sem internet, usa a guardada.
-const CACHE = "pausa-v41";
+const CACHE = "pausa-v43";
 const FOTOS = "pausa-biomas-fotos-2"; // fotos dos biomas: cache separado, não é apagado a cada versão
-const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "trilha.js", "biblioteca-img.js", "bib/mamona.jpg", "bib/comigo-ninguem-pode.jpg", "bib/espirradeira.jpg", "bib/copo-de-leite.jpg", "bib/mandioca.jpg", "biblioteca.js", "ceu.js", "biomas-dados.js", "biomas-fotos.js", "biomas.js", "cozinha.js", "cozinha-figs.js", "cozinha-fotos.js", "corpo.js", "disciplinas-dados.js", "disciplinas.js"];
+const FILES = ["./", "index.html", "manifest.json", "icon-192.png", "icon-512.png", "trilha.js", "biblioteca-img.js", "bib/mamona.jpg", "bib/comigo-ninguem-pode.jpg", "bib/espirradeira.jpg", "bib/copo-de-leite.jpg", "bib/mandioca.jpg", "biblioteca.js", "ceu.js", "biomas-dados.js", "biomas-fotos.js", "biomas.js", "cozinha.js", "cozinha-figs.js", "cozinha-fotos.js", "corpo.js", "completas-dados.js", "completas.js", "disciplinas-dados.js", "disciplinas.js"];
 
 self.addEventListener("install", e => {
   e.waitUntil(caches.open(CACHE).then(c => c.addAll(FILES.map(f => new Request(f, {cache: "reload"}))))
@@ -17,7 +17,7 @@ self.addEventListener("activate", e => {
 // Se alguma falhar (sem internet), tenta de novo na próxima versão; ao abrir a foto online ela também é guardada.
 function guardaFotos() {
   return fetch("biomas-fotos.js", {cache: "reload"}).then(r => r.text()).then(t => {
-    const urls = (t.match(/biomas\/[a-z]+\.jpg/g) || []).map(u => new URL(u, self.registration.scope).href);
+    const urls = (t.match(/biomas\/[a-z-]+\.jpg/g) || []).map(u => new URL(u, self.registration.scope).href);
     return caches.open(FOTOS).then(c => Promise.all(urls.map(u =>
       c.match(u).then(hit => hit || fetch(u).then(res => res.ok ? c.put(u, res) : null).catch(() => null)))));
   }).catch(() => null);
