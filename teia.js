@@ -94,16 +94,16 @@ function mapa(id){const M=window.TEIA_MAPA,e=E(id);if(!M)return"";
 
 /* ---------- telas ---------- */
 function inicio(){
- const bl=D.FX.slice(0,4).flatMap(f=>f[1]),pl=D.FX[4][1];
+ const bf=D.FX.filter(f=>f[0]!=="Plantas"),pl=D.FX.find(f=>f[0]==="Plantas")[1],nb=bf.reduce((a,f)=>a+f[1].length,0);
  const card=(ic,t,s,acao)=>`<button class="tz-cd" ${acao}><span class="tz-ic">${ic}</span><span><b>${t}</b><i>${s}</i></span><em>›</em></button>`;
  const grade=ids=>`<div class="tz-grid">${ids.map(id=>`<button class="tz-g" data-esp="${id}"><span><img src="${foto(id)}" alt="" loading="lazy"></span><b>${esc(curto(E(id).n))}</b></button>`).join("")}</div>`;
- return topo("A teia do Cerrado","20 bichos e 20 plantas: quem come quem, quem ajuda quem e pra que serve cada um",C.terra)+`<div class="tz-l">
+ return topo("A teia do Cerrado",`${nb} bichos e ${pl.length} plantas: quem come quem, quem ajuda quem e pra que serve cada um`,C.terra)+`<div class="tz-l">
  ${card(IC.raiz,"Floresta de cabeça para baixo","A maior parte da árvore está debaixo da terra",'data-go="floresta"')}
  ${card(IC.agua,"A mãe das águas","8 das 12 grandes bacias do Brasil nascem aqui",'data-go="aguas"')}
  ${card(IC.cupim,"Os pequenos que mandam","Cupins, saúvas, cigarras, abelhas, rola-bostas",'data-abre="insetos"')}
  ${card(IC.teia,"Visão de cima","A teia inteira em faixas. Toque num e veja as ligações dele",'data-go="macro"')}
- ${k("Bichos")}${grade(bl)}${k("Plantas")}${grade(pl)}
- <p class="tz-nota">Toque em qualquer um para abrir a cadeia, os rastros, o ano e o mapa. Lote 1 de 5 do Cerrado; depois vêm Mata Atlântica e Amazônia.</p></div>`}
+ ${bf.map(f=>k(f[0])+grade(f[1])).join("")}${k("Plantas")}${grade(pl)}
+ <p class="tz-nota">Toque em qualquer um para abrir a cadeia, os rastros, o ano e o mapa. Lotes 1 e 2 de 5 do Cerrado; depois vêm Mata Atlântica e Amazônia.</p></div>`}
 
 function floresta(){return topo("Floresta de cabeça para baixo","Por que o Cerrado fica verde na seca",C.couro)+`
 <svg viewBox="0 0 390 300" class="tz-full"><rect width="390" height="90" fill="#e7dcc6"/><rect y="90" width="390" height="210" fill="#8c6646"/><rect y="170" width="390" height="130" fill="#a47a52"/>
@@ -130,24 +130,27 @@ function aguas(){const M=window.TEIA_MAPA;
 function esp(id){const e=E(id),L=lig(id),pl=e.t==="p";
  const todos=[...L.come,...L.comido,...L.ajuda,...L.ajudado];
  const rd=roda(id);
- const keys=todos.map(x=>x.l[4]).concat(e.ras.map(r=>r[2])).concat(rd.keys);
+ const gx=gruposDe(id).flatMap(g=>{const L2=lig(g);return [...L2.come.map(x=>({...x,g,tp:"come"})),...L2.ajuda.map(x=>({...x,g,tp:"ajuda"}))]}).filter(x=>x.o!==id);
+ const keys=todos.map(x=>x.l[4]).concat(e.ras.map(r=>r[2])).concat((e.et||[]).map(r=>r[2])).concat(gx.map(x=>x.l[4])).concat(rd.keys);
  const frase=(x,verbo)=>`<li><button class="tz-li" data-abre="${x.o}"><b>${esc(nome(x.o))}</b><span>${esc(x.l[3])}${sup(keys,x.l[4])}</span></button></li>`;
  const bloco=(t,arr,cor)=>arr.length?`<h4 class="tz-h4"><i style="background:${cor}"></i>${t}</h4><ul class="tz-ul">${arr.map(x=>frase(x)).join("")}</ul>`:"";
  const hero=e.gr||e.f[0];
  const ras=e.ras.map(r=>`<div class="tz-ras">${r[3]?`<img src="${r[3]}" alt="" loading="lazy">`:`<span class="tz-ri">${({pegada:IC.pe,fezes:IC.fz,som:IC.som,toca:IC.toca,ninho:IC.ninho,sinal:IC.olho})[r[0]]||""}</span>`}<div><b>${({pegada:"Pegada",fezes:"Fezes",som:"Som",toca:"Toca",ninho:"Ninho",sinal:"Sinal"})[r[0]]}</b><p>${esc(r[1])}${sup(keys,r[2])}</p></div></div>`).join("");
  const gr=gruposDe(id);
  return `<div class="tz-hero"><img src="${hero}" alt="${esc(e.n)}"><button class="tz-back tz-back2" data-back>‹ Voltar</button><div class="tz-ht"><small>${esc(e.g)}</small><h2>${esc(e.n)}</h2><p><i>${esc(e.s)}</i></p></div></div>
- <div class="tz-l"><p class="tz-tx">${esc(e.r)}</p>
+ <div class="tz-l">${e.som?`<button class="tz-ouvir" data-ouvir="${e.som[0]}">${IC.som}<span><b>Ouvir ${esc(curto(e.n))}</b><i>gravação real de campo</i></span></button>`:""}<p class="tz-tx">${esc(e.r)}</p>
  ${e.pq?`<div class="tz-pq"><small>PRA QUE SERVE</small><p>${esc(e.pq)}</p></div>`:""}
  ${k("A cadeia "+(pl?"dela":"dele"))}<p class="tz-nota" style="margin-top:0">Toque num círculo para abrir. Os com + são grupos: abrem a lista de espécies.</p>${radial(id)}
  ${bloco(pl?"O que ela usa":"O que "+(pl?"ela":"ele")+" come",L.come,C.come)}${bloco("Quem ajuda "+(pl?"ela":"ele"),L.ajudado,C.ajuda)}${bloco((pl?"Ela":"Ele")+" ajuda",L.ajuda,C.ajuda)}${bloco("Quem come "+(pl?"ela":"ele"),L.comido,C.comido)}
  ${gr.length?`<p class="tz-nota">Faz parte do grupo ${gr.map(g=>`<button class="tz-lk" data-abre="${g}">${esc(G(g).n)}</button>`).join(", ")}.</p>`:""}
  ${!pl&&ras?k("Rastros: como saber que passou por aqui")+ras:""}
  ${pl&&e.rec?k("Como reconhecer")+`<ul class="tz-rec">${e.rec.map(r=>`<li>${esc(r)}</li>`).join("")}</ul>`:""}
+ ${e.et?k("Ciclo de vida")+`<div class="tz-et">${e.et.map((s,i)=>`<div class="tz-es"><div class="tz-en">${i+1}</div>${s[3]?`<img src="${s[3]}" alt="" loading="lazy">`:`<span class="tz-ei">${IC[s[4]]||""}</span>`}<div><b>${esc(s[0])}</b><p>${esc(s[1])}${sup(keys,s[2])}</p></div></div>`).join(`<div class="tz-ea">↓</div>`)}<div class="tz-ea">↺ e começa de novo</div></div>`:""}
+ ${gx.length?k("O que o grupo dele faz")+`<p class="tz-nota" style="margin-top:0">Estudos que falam do grupo todo, sem separar a espécie:</p><ul class="tz-ul">${gx.map(x=>`<li><button class="tz-li" data-abre="${x.o}"><b>${esc(G(x.g).n)} ${x.tp==="come"?"comem":"ajudam"}: ${esc(nome(x.o))}</b><span>${esc(x.l[3])}${sup(keys,x.l[4])}</span></button></li>`).join("")}</ul>`:""}
  ${k("O ano "+(pl?"dela":"dele"))}<div class="tz-rodaw">${rd.svg}</div>${rd.eventos?`<ul class="tz-evs">${rd.eventos}</ul>`:""}
  <p class="tz-nota">A roda mostra em que mês as pessoas mais ${pl?"fotografaram a planta com flor e com fruto":"encontraram e fotografaram o bicho"} no Brasil${rd.pico?` (mais em ${rd.pico})`:""}${sup(keys,"GBIF")}. O pontinho vermelho é o mês de hoje.</p>
  ${k("Onde vive")}<div class="tz-mapw">${mapa(id)}</div><p class="tz-nota">Cada ponto é um lugar com observação confirmada por foto. O Cerrado é a mancha amarela.${sup(keys,"GBIF")}</p>
- <div class="tz-cr"><img src="${real(id)}" alt="" loading="lazy"><p>Foto real: ${esc(e.f[1])}, ${esc(e.f[2])}${e.aq||e.gr?". Desenhos: ilustração feita para o app":""}.</p></div>
+ <div class="tz-cr"><img src="${real(id)}" alt="" loading="lazy"><p>Foto real: ${esc(e.f[1])}, ${esc(e.f[2])}${e.aq||e.gr?". Desenhos: ilustração feita para o app":""}.${(e.ex||[]).length?` Fotos do ciclo: ${e.ex.map(x=>esc(x[1])+" ("+x[2]+")").join(", ")}.`:""}${e.som?` Som: ${esc(e.som[1])}, ${esc(e.som[2])}, via iNaturalist/xeno-canto.`:""}</p></div>
  ${fontes(keys)}${pl&&e.fo?`<p class="tz-nota">Ficha da planta: ${esc(e.fo)}.</p>`:""}</div>`}
 
 function grupo(gid){const g=G(gid);const L=lig(gid);
@@ -160,7 +163,7 @@ function grupo(gid){const g=G(gid);const L=lig(gid);
  ${fontes(keys)}</div>`}
 
 function macro(sel){
- const W=390,band=[["#f3e7e1","#8b4a3c"],["#f1e9dc","#8c6646"],["#f4ece0","#b7885c"],["#f6f0dc","#a9821f"],["#e9efe0","#5e7048"]];
+ const W=390,pal=[["#f3e7e1","#8b4a3c"],["#f1e9dc","#8c6646"],["#f4ece0","#b7885c"],["#f6f0dc","#a9821f"],["#e6eef3","#3f6a86"],["#efe6dc","#7a5a3a"],["#f3efe0","#8a7a2f"]],band=D.FX.map((f,i)=>f[0]==="Plantas"?["#e9efe0","#5e7048"]:pal[i%pal.length]);
  let y=10,pos={},fx="";const ids=[];
  D.FX.forEach((f,b)=>{const lst=f[1];const rows=lst.length>5?Math.ceil(lst.length/7):1;const h=rows>1?56+rows*62:118;
   fx+=`<rect x="6" y="${y}" width="${W-12}" height="${h}" rx="16" fill="${band[b][0]}"/><text x="20" y="${y+20}" font-size="10" letter-spacing="1.6" fill="${band[b][1]}" font-weight="700">${f[0].toUpperCase()}</text>`;
@@ -177,13 +180,18 @@ function macro(sel){
  return topo("Visão de cima",sel?`Tocou em ${esc(E(sel).n)}: só as ligações dele ficam fortes.`:"Toque num bicho ou planta: os outros ficam clarinhos.",C.noite)+`<div class="tz-l">
  ${sel?`<button class="tz-bt" data-esp="${sel}">Abrir ${esc(E(sel).n)} ›</button><button class="tz-bt2" data-sel="">Ver tudo de novo</button>`:""}
  <div class="tz-lg" style="margin-top:12px"><span><i style="background:${C.come}"></i>come</span><span><i style="background:${C.comido}"></i>é comido</span><span><i class="tz-tr" style="border-color:${C.ajuda}"></i>ajuda</span></div>
- ${svg}<p class="tz-nota">Aqui só aparecem as ligações diretas entre os 40 do lote. As ligações com grupos (ratos, insetos, abelhas) estão dentro de cada ficha.</p></div>`}
+ ${svg}<p class="tz-nota">Aqui só aparecem as ligações diretas entre os bichos e plantas dos lotes. As ligações com grupos (ratos, insetos, abelhas) estão dentro de cada ficha.</p></div>`}
 
+let aud=null,audBt=null;
+function ouvir(src,bt){if(aud&&!aud.paused&&audBt===bt){aud.pause();bt.classList.remove("on");return}
+ if(aud){aud.pause();audBt&&audBt.classList.remove("on")}aud=new Audio(src);aud.setAttribute("playsinline","");audBt=bt;bt.classList.add("on");aud.onended=()=>bt.classList.remove("on");aud.play().catch(()=>bt.classList.remove("on"))}
+function para(){if(aud){aud.pause();aud=null}}
 const TELAS={inicio,floresta,aguas,macro};
 function vai(fn,arg){pilha.push([fn,arg]);pinta()}
 function volta(){pilha.pop();if(!pilha.length){raiz.remove();raiz=null;return}pinta()}
-function pinta(){const [fn,arg]=pilha[pilha.length-1];const c=raiz.querySelector(".tz-c");c.innerHTML=fn(arg);raiz.scrollTo(0,0);liga(c)}
-function liga(c){c.onclick=ev=>{const t=ev.target.closest("[data-back],[data-go],[data-esp],[data-abre],[data-sel]");if(!t)return;const d=t.dataset;
+function pinta(){para();const [fn,arg]=pilha[pilha.length-1];const c=raiz.querySelector(".tz-c");c.innerHTML=fn(arg);raiz.scrollTo(0,0);liga(c)}
+function liga(c){c.onclick=ev=>{const t=ev.target.closest("[data-back],[data-go],[data-esp],[data-abre],[data-sel],[data-ouvir]");if(!t)return;const d=t.dataset;
+ if(d.ouvir)return ouvir(d.ouvir,t);
  if(d.back!=null)return volta();
  if(d.go)return vai(TELAS[d.go]);
  if(d.esp)return vai(esp,d.esp);
@@ -201,6 +209,8 @@ const IC={
  som:`<svg viewBox="0 0 48 48"><path d="M12 20v8h6l8 7V13l-8 7z" fill="#1f2a38"/><path d="M31 17c3 4 3 10 0 14M35 13c5 6 5 16 0 22" stroke="#1f2a38" stroke-width="2.4" fill="none" stroke-linecap="round"/></svg>`,
  toca:`<svg viewBox="0 0 48 48"><rect y="22" width="48" height="26" fill="#a47a52"/><ellipse cx="24" cy="28" rx="10" ry="7" fill="#3b2a1c"/></svg>`,
  ninho:`<svg viewBox="0 0 48 48"><path d="M8 26c4 12 28 12 32 0z" fill="#8c6646"/><ellipse cx="20" cy="24" rx="4" ry="3" fill="#f3ecdc"/><ellipse cx="28" cy="24" rx="4" ry="3" fill="#f3ecdc"/></svg>`,
+ ovo:`<svg viewBox="0 0 48 48"><path d="M4 30L44 14" stroke="#6b4e35" stroke-width="4" stroke-linecap="round"/><ellipse cx="20" cy="23.6" rx="3" ry="1.6" fill="#f3ecdc" transform="rotate(-22 20 23.6)"/><ellipse cx="27" cy="20.8" rx="3" ry="1.6" fill="#f3ecdc" transform="rotate(-22 27 20.8)"/><ellipse cx="34" cy="18" rx="3" ry="1.6" fill="#f3ecdc" transform="rotate(-22 34 18)"/></svg>`,
+ solo:`<svg viewBox="0 0 48 48"><rect width="48" height="14" fill="#e7dcc6"/><rect y="14" width="48" height="34" fill="#8c6646"/><path d="M24 14v30M24 24l-10 12M24 28l9 14" stroke="#f1dfb5" stroke-width="2" fill="none"/><ellipse cx="31" cy="33" rx="4" ry="6" fill="#c9965a"/></svg>`,
  olho:`<svg viewBox="0 0 48 48"><path d="M4 24c10-14 30-14 40 0-10 14-30 14-40 0z" fill="#fffaf1" stroke="#1f2a38" stroke-width="2.4"/><circle cx="24" cy="24" r="6" fill="#1f2a38"/></svg>`};
 
 const CSS=`.tz{position:fixed;inset:0;z-index:10001;background:${C.papel};color:#1f2a38;overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Inter,-apple-system,system-ui,sans-serif}
@@ -239,6 +249,8 @@ const CSS=`.tz{position:fixed;inset:0;z-index:10001;background:${C.papel};color:
 .tz-bt{display:block!important;width:100%;margin-top:14px;background:${C.noite}!important;color:#fff!important;border-radius:14px;padding:14px!important;text-align:center!important;font-size:15px}
 .tz-bt2{display:block!important;width:100%;margin-top:8px;border:1px solid #cfc5b4!important;border-radius:14px;padding:11px!important;text-align:center!important;font-size:14px}
 .tz-ou{list-style:none;padding:0;margin:0}.tz-ou li{background:${C.cart};border-radius:12px;padding:9px 14px;margin:6px 0;font-size:14px}.tz-ou i{color:#7b7263;font-size:12.5px}
+.tz-ouvir{display:flex!important;gap:12px;align-items:center;width:100%;background:#1f2a38!important;color:#fff!important;border-radius:16px;padding:10px 14px!important;margin:14px 0 0}.tz-ouvir svg{width:34px;height:34px;background:#f4eee4;border-radius:50%;padding:4px}.tz-ouvir b{display:block;color:#fff;font-size:15px}.tz-ouvir i{font-style:normal;font-size:12px;opacity:.75}.tz-ouvir.on{background:#c0562f!important}
+.tz-et{background:#fffaf1;border-radius:18px;padding:12px}.tz-es{display:flex;gap:12px;align-items:flex-start;position:relative}.tz-en{position:absolute;left:-4px;top:-4px;width:22px;height:22px;border-radius:50%;background:#c0562f;color:#fff;font-size:12px;font-weight:700;display:flex;align-items:center;justify-content:center;z-index:1}.tz-es img,.tz-ei{flex:0 0 92px;height:92px;border-radius:12px;object-fit:cover;background:#efe5d2;display:block}.tz-ei svg{width:100%;height:100%}.tz-es b{font-size:14.5px}.tz-es p{margin:3px 0 0;font-size:13.5px;line-height:1.45;color:#3d3a34}.tz-ea{text-align:center;color:#c0562f;font-size:15px;margin:4px 0;font-weight:600}
 .tz-full{width:100%;height:auto;display:block}
 @media (min-width:900px){.tz-grid{grid-template-columns:repeat(6,1fr)}.tz-hero{height:380px;border-radius:0 0 22px 22px}.tz-top{border-radius:0 0 22px 22px}.tz-l{padding:6px 28px}}`;
 
@@ -247,7 +259,7 @@ function abrir(id){D=window.TEIA_DADOS;if(!D){console.warn("teia: dados não car
  raiz&&raiz.remove();raiz=document.createElement("div");raiz.className="tz";raiz.innerHTML=`<div class="tz-c"></div>`;document.body.appendChild(raiz);
  guardaFotos();
  pilha=[[inicio]];if(id&&E(id))pilha.push([esp,id]);else if(id&&TELAS[id])pilha.push([TELAS[id]]);pinta()}
-function guardaFotos(){if(!("caches" in window))return;const u=new Set();Object.values(D.E).forEach(e=>{[e.f[0],e.aq,e.gr].concat(e.ras.map(r=>r[3])).forEach(x=>x&&u.add(new URL(x,location.href).href))});
+function guardaFotos(){if(!("caches" in window))return;const u=new Set();Object.values(D.E).forEach(e=>{[e.f[0],e.aq,e.gr,e.som&&e.som[0]].concat((e.et||[]).map(s=>s[3])).concat(e.ras.map(r=>r[3])).forEach(x=>x&&u.add(new URL(x,location.href).href))});
  caches.open("pausa-biomas-fotos-2").then(c=>u.forEach(x=>c.match(x).then(h=>h||fetch(x).then(r=>r.ok&&c.put(x,r)).catch(()=>{})))).catch(()=>{})}
 window.teiaAbrir=abrir;
 })();

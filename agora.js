@@ -189,14 +189,17 @@ function pauta(k,hl){const ns=FRASE[k];const W=360,H=118,top=30,ls=8,x0=58,dx=(W
  return g+`</svg>`;
 }
 let actx=null,tocando=false;
-function som(){if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;actx=new A()}if(actx.state==="suspended")actx.resume();return actx}
+/* iPhone: no modo silencioso o Safari cala o Web Audio. Pedir sessão de "playback" e tocar um áudio mudo de verdade destrava. */
+let destrava=null;function iosSom(){try{if(navigator.audioSession&&navigator.audioSession.type!=="playback")navigator.audioSession.type="playback"}catch(e){}
+ if(!destrava){destrava=new Audio("data:audio/wav;base64,UklGRrQBAABXQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YZABAACAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICAgICA");destrava.setAttribute("playsinline","");destrava.loop=true;destrava.volume=0.01}destrava.play().catch(()=>{})}
+function som(){iosSom();if(!actx){const A=window.AudioContext||window.webkitAudioContext;if(!A)return null;actx=new A()}if(actx.state==="suspended")actx.resume();return actx}
 function nota(ac,f,t0,dur){const o=ac.createOscillator(),g=ac.createGain();o.type="triangle";o.frequency.value=f;g.gain.setValueAtTime(0,t0);g.gain.linearRampToValueAtTime(.28,t0+.02);g.gain.exponentialRampToValueAtTime(.001,t0+dur*.95);o.connect(g).connect(ac.destination);o.start(t0);o.stop(t0+dur)}
 function tocar(partes,raizEl,bpm=92){const ac=som();if(!ac||tocando)return;tocando=true;const b=60/bpm;let t=ac.currentTime+.15;const marcas=[];
  partes.forEach(k=>FRASE[k].forEach(([n,d],i)=>{nota(ac,NT[n][0],t,d*b);marcas.push([t,k,i]);t+=d*b}));
  marcas.forEach(([tt,k,i])=>setTimeout(()=>{raizEl.querySelectorAll(".ag-nh.on").forEach(x=>{x.classList.remove("on");x.setAttribute("fill","#1f2530")});const el=raizEl.querySelector(`[data-nh="${k}-${i}"]`);if(el){el.classList.add("on");el.setAttribute("fill","#c0392b")}},(tt-ac.currentTime)*1000));
- setTimeout(()=>{tocando=false;raizEl.querySelectorAll(".ag-nh.on").forEach(x=>{x.classList.remove("on");x.setAttribute("fill","#1f2530")})},(t-ac.currentTime)*1000+100);
+ setTimeout(()=>{tocando=false;destrava&&destrava.pause();raizEl.querySelectorAll(".ag-nh.on").forEach(x=>{x.classList.remove("on");x.setAttribute("fill","#1f2530")})},(t-ac.currentTime)*1000+100);
 }
-function tom(f,d=1.2){const ac=som();if(ac)nota(ac,f,ac.currentTime+.05,d)}
+function tom(f,d=1.2){const ac=som();if(ac)nota(ac,f,ac.currentTime+.05,d);setTimeout(()=>{if(!tocando&&destrava)destrava.pause()},d*1000+400)}
 const MUS={id:"musica",n:"Peixe Vivo",
  c:[
   `<p>Canção do <b>folclore de Minas</b>, sem autor conhecido. Toque e acompanhe a bolinha vermelha andando pelas notas.</p><div data-pautas></div><button class="ag-bt" data-toca="A,A,B,A,A2">▶ Tocar a música inteira</button><p class="ag-nota">Cante a letra que você conhece junto. A melodia muda um pouco de região para região.</p>`,
@@ -242,7 +245,7 @@ function devidos(){const o=st(),h=hoje();return BICHOS.concat([MUS]).filter(b=>o
 let pilha=[],raiz=null;
 function vai(fn,arg){pilha.push([fn,arg]);pinta()}
 function volta(){pilha.pop();if(!pilha.length){raiz.remove();raiz=null;return}pinta()}
-function pinta(){const [fn,arg]=pilha[pilha.length-1];const c=raiz.querySelector(".ag-c");c.innerHTML=fn(arg);c.scrollTop=0;raiz.scrollTo(0,0);liga(c)}
+function pinta(){if(audB){audB.pause();audB=null}const [fn,arg]=pilha[pilha.length-1];const c=raiz.querySelector(".ag-c");c.innerHTML=fn(arg);c.scrollTop=0;raiz.scrollTo(0,0);liga(c)}
 
 const topo=(titulo,sub,cor,voltar=true)=>`<div class="ag-top" style="background:${cor}">${voltar?`<button class="ag-back" data-back>‹ Voltar</button>`:""}<h2>${titulo}</h2>${sub?`<p>${sub}</p>`:""}</div>`;
 const linha=(ic,cor,rot,txt,acao,extra="")=>`<button class="ag-row" ${acao}><span class="ag-ic" style="background:${cor}">${ic}</span><span class="ag-rt"><b>${rot}</b><span>${txt}</span></span>${extra}<i>›</i></button>`;
@@ -260,7 +263,7 @@ function telaInicio(){
  ${linha(IC.tempo,C.tempo,"Tempo",J.linhas.tempo,'data-go="tempo"')}
  ${linha(IC.terra,C.terra,"Terra",J.linhas.terra,'data-go="terra"',dv?`<em class="ag-badge">${dv}</em>`:"")}
  ${linha(IC.mesa,C.mesa,"Mesa",J.linhas.mesa,'data-go="mesa"')}
- ${linha(IC.musica,C.musica,"Música","Peixe Vivo: ler a partitura do zero",'data-go="musica"')}
+ ${linha(IC.musica,C.musica,"Música","Partitura do zero, treino de ouvido e o Peixe Vivo",'data-go="musica"')}
  ${linha(IC.artes,C.artes,"Artes",J.linhas.artes,'data-go="artes"')}
  <button class="ag-q" data-go="pergunta"><small>Pergunta da semana</small>${J.pergunta[0]}<span>Toque para a resposta ›</span></button>
  ${dv?`<button class="ag-rev" data-go="revisar">🔁 ${dv} ${dv>1?"bichos para revisar":"bicho para revisar"} hoje ›</button>`:""}
@@ -316,10 +319,12 @@ function telaPlanta(id){const p=planta(id);if(!p)return topo("Planta","",C.terra
  ${window.biomasAbrir?`<button class="ag-bt2" data-bio>Ficha completa nos Biomas ›</button>`:""}
  <p class="ag-fonte">Ficha: ${esc(p.fo)}. Créditos das fotos na ficha completa dos Biomas.</p>${credito([id+"-g",id+"-a"])}</div>`}
 
+const SOMB={"lobo": ["agora/s-lobo.mp3", "Celso Henrique Varela Rios", "CC BY 4.0"], "seriema": ["agora/s-seriema.mp3", "Kauã Neves", "CC0"], "tamandua": ["agora/s-tamandua.mp3", "João Vitor de Almeida-Santos", "CC BY-NC 4.0"], "sapo": ["agora/s-sapo.mp3", "Rony Ristow", "CC BY 4.0"]};
+let audB=null;
 function telaBicho(id){const b=BICHOS.find(x=>x.id===id),o=st();const n=Math.min(o.cam[id]||0,4);
  const lay=CAM.map((t,j)=>{const feito=j<(o.cam[id]||0),aberta=j<=n;return `<button class="ag-lay ${feito?"ok":aberta?"now":"off"}" ${aberta?`data-cam="${id}:${j}"`:"disabled"}><span class="ag-dot">${feito?"✓":j+1}</span><span><b>${t}</b><span>${["Foto, marcas e pegada","Lugar e horário","A razão de ele viver assim","Céu, chuva, mesa e perigos","3 perguntas que voltam em 1, 3 e 7 dias"][j]}</span></span></button>`}).join("");
  return `<div class="ag-fhero">${img(b.id+"-g","ag-fimg",b.n)}<button class="ag-back ag-back2" data-back>‹ Voltar</button><div class="ag-fht"><h2>${b.n}</h2><p><i>${b.s}</i></p></div></div>
- <div class="ag-l"><h3 class="ag-h3">Camadas</h3><p class="ag-nota" style="margin-top:0">Cada uma abre a próxima.</p><div class="ag-lays">${lay}</div>${img(b.id+"-a","ag-img ag-aqf","Aquarela: as marcas para reconhecer")}<p class="ag-fonte">${b.fonte}</p>${credito([b.id+"-g",b.id+"-a",b.f])}</div>`}
+ <div class="ag-l">${SOMB[id]?`<button class="ag-bt" data-ouvir="${SOMB[id][0]}">▶ Ouvir (gravação real de campo)</button><p class="ag-fonte" style="margin-top:6px">Som: ${esc(SOMB[id][1])}, ${SOMB[id][2]}, via iNaturalist.</p>`:""}<h3 class="ag-h3">Camadas</h3><p class="ag-nota" style="margin-top:0">Cada uma abre a próxima.</p><div class="ag-lays">${lay}</div>${img(b.id+"-a","ag-img ag-aqf","Aquarela: as marcas para reconhecer")}<p class="ag-fonte">${b.fonte}</p>${credito([b.id+"-g",b.id+"-a",b.f])}</div>`}
 
 function telaCamada(arg){const [id,js]=arg.split(":"),j=+js,b=ITEM(id);const NC=id==="musica"?CAMM:CAM;
  if(j===b.c.length)return telaQuiz(id);
@@ -335,10 +340,10 @@ function telaRevisar(){const d=devidos();if(!d.length)return topo("Revisar","",C
 function telaMusica(){const o=st(),id="musica",b=MUS;const n=Math.min(o.cam[id]||0,b.c.length);const feitoN=o.cam[id]||0;const pct=Math.round(100*Math.min(feitoN,b.c.length+1)/(b.c.length+1));
  const lay=CAMM.map((t,j)=>{const feito=j<feitoN,aberta=j<=n;return `<button class="ag-lay ${feito?"ok":aberta?"now":"off"}" ${aberta?`data-cam="${id}:${j}"`:"disabled"}><span class="ag-dot">${feito?"✓":j+1}</span><span><b>${t}</b><span>${SUBM[j]}</span></span></button>`}).join("");
  return topo("Música","Do fácil ao difícil, sabendo onde você está",C.musica)+`<div class="ag-l">
- <div class="ag-nivel"><div><b>Você está no nível 1 de ${NIVM.length}</b><span>${NIVM[0][0]} · ${pct}% feito</span></div><div class="ag-barra"><i style="width:${pct}%"></i></div></div>
+ ${window.musicaAbrir?`<button class="ag-bt" data-mzs="1">Música do zero ao avançado ›</button><p class="ag-nota">Trilha de partitura com teclado, treino de ouvido (nome da nota e distância entre notas) e as artes liberais em cada lição.</p>`:""}
+ <div class="ag-nivel"><div><b>Peixe Vivo, a música da estação</b><span>${pct}% feito</span></div><div class="ag-barra"><i style="width:${pct}%"></i></div></div>
  <h3 class="ag-h3">Peixe Vivo</h3><p class="ag-nota" style="margin-top:0">${NIVM[0][1]}. Cada camada abre a próxima.</p><div class="ag-lays">${lay}</div>
- <h3 class="ag-h3">A trilha</h3><div class="ag-trm">${NIVM.map(([t,d],i)=>`<div class="${i===0?"now":"off"}"><span class="ag-dot">${i+1}</span><span><b>${t}</b><span>${d}</span></span></div>`).join("")}</div>
- <p class="ag-nota">O nível 2 abre quando você terminar as 6 camadas do Peixe Vivo. Os próximos níveis entram no app um por vez.</p>
+
  ${window.artesAbrir?`<button class="ag-bt2" data-artes>Música nas Artes liberais ›</button>`:""}
  <p class="ag-fonte">${b.fonte}</p></div>`}
 
@@ -362,6 +367,8 @@ function fora(fn){raiz&&raiz.remove();raiz=null;pilha=[];fn()}
 function liga(c){
  c.querySelectorAll("[data-pautas]").forEach(el=>{el.innerHTML=[["A","Parte A"],["B","Parte B"],["A2","Parte A' (final)"]].map(([k,l])=>`<p class="ag-plab">${l}</p>${pauta(k)}`).join("")});
  c.onclick=e=>{const t=e.target.closest("button");if(!t)return;const d=t.dataset;
+  if(d.mzs)return window.musicaAbrir&&window.musicaAbrir();
+  if(d.ouvir){if(audB&&!audB.paused){audB.pause();audB=null;return}audB=new Audio(d.ouvir);audB.setAttribute("playsinline","");audB.play().catch(()=>{});return}
   if(d.toca)return tocar(d.toca.split(","),c);
   if(d.tom)return tom(+d.tom);
   if(d.x!=null)return fora(()=>{});
@@ -475,7 +482,7 @@ function abrir(tela){
  guardaFotos();
 }
 // guarda as fotos desta tela no aparelho (para abrir sem internet)
-function guardaFotos(){if(!("caches" in window))return;const urls=Object.values(FOTO).map(f=>new URL(f[0],location.href).href);
+function guardaFotos(){if(!("caches" in window))return;const urls=Object.values(FOTO).concat(Object.values(SOMB)).map(f=>new URL(f[0],location.href).href);
  caches.open("pausa-biomas-fotos-2").then(c=>urls.forEach(u=>c.match(u).then(h=>h||fetch(u).then(r=>r.ok&&c.put(u,r)).catch(()=>{})))).catch(()=>{})}
 window.agoraAbrir=abrir;
 
