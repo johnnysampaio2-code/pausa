@@ -15,7 +15,7 @@ function ac(){if(!AC){const C=window.AudioContext||window.webkitAudioContext;if(
 function tom(f,dur,quando,vol,tipo){const a=ac();if(!a)return;const t=a.currentTime+(quando||0),o=a.createOscillator(),g=a.createGain();o.type=tipo||"triangle";o.frequency.value=f;g.gain.setValueAtTime(0.0001,t);g.gain.exponentialRampToValueAtTime(vol||0.25,t+0.02);g.gain.exponentialRampToValueAtTime(0.0001,t+dur);o.connect(g);g.connect(a.destination);o.start(t);o.stop(t+dur+0.05)}
 
 /* ---------- desenhos (SVG próprio, fundo carvão) ---------- */
-const BG="#3a2419",LN="#f7efe4",RU="#c7643a",OU="#d9a441",AZ="#8fbde0",VE="#8fc27a",CI="#9a8d7d";
+const BG="#263245",LN="#f7efe4",RU="#c7643a",OU="#d9a441",AZ="#8fbde0",VE="#8fc27a",CI="#9a8d7d";
 const S=(w,h,b)=>`<svg class="ar-fig" viewBox="0 0 ${w} ${h}" role="img"><rect width="${w}" height="${h}" rx="18" fill="${BG}"/>${b}</svg>`;
 const T=(x,y,s,o)=>{o=o||{};return `<text x="${x}" y="${y}" fill="${o.c||LN}" font-size="${o.s||13}" font-family="Georgia,serif" text-anchor="${o.a||"middle"}"${o.b?' font-weight="700"':""}>${s}</text>`};
 const Lh=(x1,y1,x2,y2,c,w,d)=>`<line x1="${x1}" y1="${y1}" x2="${x2}" y2="${y2}" stroke="${c||LN}" stroke-width="${w||1.6}"${d?' stroke-dasharray="5 4"':""}/>`;
@@ -440,7 +440,7 @@ function abaFer(el){const L=[["mono","Monocórdio"],["harm","Harmônicos"],["fil
  el.innerHTML=`<p class="ar-n">Todas as ferramentas da trilha num lugar só. Funcionam sem internet. Para ouvir o som, tire o iPhone do silencioso.</p><div class="ar-tools">${L.map(l=>`<div><h4 class="ar-h">${l[1]}</h4><div data-fer="${l[0]}"></div></div>`).join("")}</div>`;
  el.querySelectorAll("[data-fer]").forEach(d=>FER[d.dataset.fer](d))}
 
-function render(box){
+function renderVelho(box){
  if(!document.getElementById("ar-css")){const s=document.createElement("style");s.id="ar-css";s.textContent=CSS;document.head.appendChild(s)}
  box.innerHTML=`<div class="ar ar-root"><div class="ar-top"><h1>Artes<br>liberais</h1><span class="ar-top-b">${capa(0)}</span></div><p class="ar-lead">As sete artes como os antigos estudavam, com o que a ciência confirmou. Tudo sem internet, com desenho e exercício.</p><div class="ar-sub"><button data-s="roda">A roda · mapa</button><button data-s="trilha">Trilha</button><button data-s="rev">Revisar</button><button data-s="fer">Ferramentas</button></div><div data-ac class="ar" ></div></div>`;
  const c=box.querySelector("[data-ac]");
@@ -449,6 +449,129 @@ function render(box){
   {const o=ld();if(o.sub!==s&&s!=="fer"){o.sub=s;sv(o)}}if(s==="trilha")abaTrilha(d,arg);else if(s==="roda")abaRoda(d,i=>{vai("trilha",i)});else if(s==="rev")abaRev(d);else abaFer(d);atualizaBadge()};
  aplicaTam();box.querySelector(".ar-sub").onclick=e=>{const b=e.target.closest("[data-s]");if(b)vai(b.dataset.s)};
  if(IR!=null&&DE(IR)>=0){const i=DE(IR);IR=null;vai("trilha",i)}else vai(ld().sub==="trilha"?"trilha":"roda")}
+
+/* ---------- visual limpo: toca e vai entrando (aprovado pelo Johnny em 01/01/2027) ---------- */
+const P2={ceu1:"#7f9bbd",ceu2:"#8ea8c6",ceu3:"#a3b6cc",ceu4:"#b9c6d3",mt:"#4f6890",neve:"#e6d3cf",ch:"#2a3246",ch2:"#263245",pap:"#f1ece3",ver:"#b8463a",cas:"#2a1d1f"};
+const TRI={Gramática:"TRIVIUM",Lógica:"TRIVIUM",Retórica:"TRIVIUM",Música:"QUADRIVIUM",Aritmética:"QUADRIVIUM",Geometria:"QUADRIVIUM",Astronomia:"QUADRIVIUM"};
+const GR=[
+ {k:"comece",n:"Comece aqui",s:"O mapa das artes e como estudar",c:"#b0733f",m:"roda",t:["A roda das sete artes","Número, espaço e tempo","Como estudar: ler, meditar, guardar"]},
+ {k:"gram",n:"Gramática",c:"#b8463a",m:"letra",t:["As 10 classes de palavras","Sujeito e predicado","O verbo manda: o que ele pede","Complementos e adjuntos","Orações que se juntam","Crase, concordância e as armadilhas","Raízes: de onde vêm as palavras"]},
+ {k:"log",n:"Lógica",c:"#c98a5a",m:"quad",t:["Argumento válido","O quadrado das oposições","Falácias e distorções cognitivas"]},
+ {k:"ret",n:"Retórica",c:"#8a7fa8",m:"tri",t:["Retórica: convencer com honestidade"]},
+ {k:"mus",n:"Música",c:"#c9a23a",m:"corda",t:["O monocórdio: música é proporção","Harmônicos: por que soa bonito","Pitágoras e a lenda dos martelos","Boécio e a música das esferas"]},
+ {k:"ari",n:"Aritmética",c:"#6f8a6a",m:"pontos",t:["Números que têm forma","Girassol, Fibonacci e o mito do número de ouro"]},
+ {k:"geo",n:"Geometria",c:"#4f6890",m:"comp",t:["Régua e compasso","Medir a Terra com uma sombra","Platão, o Timeu e os cinco sólidos"]},
+ {k:"ast",n:"Astronomia",c:"#2a3246",m:"const",noite:1,t:["O que é uma onda","O espectro: rádio, luz e raio X são a mesma coisa","A cor da estrela é um termômetro","Cada átomo tem uma impressão digital","Órbitas em ritmo","A Lua, o calendário e a Páscoa","Do epiciclo à elipse","Kepler: da harmonia à lei"]},
+ {k:"rad",n:"Rádio",s:"Ouvir radioamadores, do zero",c:"#7a5c4a",m:"antena",noite:1,t:["Como o rádio chega longe","Ouvir radioamadores pela internet","Fonético e código Q","Antena: a mesma conta da corda","Código Morse"]}];
+GR.forEach(g=>{g.ix=g.t.map(IX).filter(i=>i>=0);const r=ROTA.find(x=>x.n===g.n);if(r){g.cl=r.cl;g.x=r.x}});
+const GDE=i=>GR.find(g=>g.ix.includes(i));
+function motivo(m,x,y,cor){const w=`stroke="${cor}" stroke-width="2.2" fill="none" stroke-linecap="round" stroke-linejoin="round"`;
+ switch(m){case"roda":return `<circle cx="${x}" cy="${y}" r="26" ${w}/><circle cx="${x}" cy="${y}" r="9" fill="${cor}"/>`+[0,1,2,3,4,5,6].map(i=>{const a=i/7*6.283-1.57;return `<circle cx="${x+26*Math.cos(a)}" cy="${y+26*Math.sin(a)}" r="4" fill="${cor}"/>`}).join("");
+ case"letra":return `<text x="${x}" y="${y+18}" font-family="Georgia,serif" font-size="58" fill="${cor}" text-anchor="middle" font-style="italic">A</text>`;
+ case"quad":return `<rect x="${x-24}" y="${y-24}" width="48" height="48" ${w}/><path d="M${x-24} ${y-24}L${x+24} ${y+24}M${x+24} ${y-24}L${x-24} ${y+24}" ${w}/>`;
+ case"tri":return `<path d="M${x} ${y-28}L${x+28} ${y+20}L${x-28} ${y+20}Z" ${w}/><circle cx="${x}" cy="${y+4}" r="5" fill="${cor}"/>`;
+ case"corda":return `<path d="M${x-34} ${y+14}H${x+34}" ${w}/><path d="M${x-34} ${y+14}Q${x} ${y-26} ${x+34} ${y+14}" ${w} opacity=".7"/><path d="M${x-34} ${y+14}Q${x-17} ${y-6} ${x} ${y+14}T${x+34} ${y+14}" ${w} opacity=".5"/>`;
+ case"pontos":return [[0,0],[-1,1],[1,1],[-2,2],[0,2],[2,2]].map(p=>`<circle cx="${x+p[0]*11}" cy="${y-16+p[1]*15}" r="5" fill="${cor}"/>`).join("");
+ case"comp":return `<path d="M${x} ${y-30}L${x-20} ${y+22}M${x} ${y-30}L${x+20} ${y+22}" ${w}/><circle cx="${x}" cy="${y-30}" r="4" fill="${cor}"/><path d="M${x-30} ${y+22}A34 34 0 0 1 ${x+30} ${y+22}" ${w} opacity=".6"/>`;
+ case"const":return `<path d="M${x-30} ${y-6}L${x-6} ${y-16}L${x+12} ${y+8}M${x-6} ${y-16}L${x-14} ${y+14}M${x-6} ${y+2}L${x+6} ${y+1}" stroke="${cor}" stroke-width="1.2" opacity=".8"/>`+[[-30,-6],[-6,-16],[12,8],[-14,14],[-5,2],[0,1.5],[5,1]].map(p=>`<circle cx="${x+p[0]}" cy="${y+p[1]}" r="${p[0]===12||p[0]===-30?3.4:2.4}" fill="${cor}"/>`).join("");
+ case"antena":return `<path d="M${x} ${y+26}V${y-20}M${x-22} ${y-20}H${x+22}" ${w}/>`+[14,24,34].map(r=>`<path d="M${x+r} ${y-34}A${r} ${r} 0 0 1 ${x+r} ${y-6}" ${w} opacity=".55"/>`).join("")}return""}
+function cena(g,h){h=h||300;const n=g&&g.noite,W=390;let b="";
+ const c=n?["#1f2740","#232c48","#27314f","#34406a"]:[P2.ceu1,P2.ceu2,P2.ceu3,P2.ceu4],hb=h*0.6/4;c.forEach((k,i)=>b+=`<rect y="${i*hb}" width="${W}" height="${hb+1}" fill="${k}"/>`);
+ [[300,34],[250,20],[330,70],[60,30],[120,62],[190,18]].forEach((p,i)=>b+=`<circle cx="${p[0]}" cy="${p[1]*h/300}" r="${i%2?1.4:2}" fill="#fff" opacity="${n?.95:.7}"/>`);
+ const hy=h*0.62;b+=`<path d="M0 ${hy} L150 ${hy-h*.22} L232 ${hy-h*.1} L${W} ${hy-h*.28} L${W} ${hy+12} L0 ${hy+12}Z" fill="${n?"#34406a":P2.mt}"/>`;
+ if(!n)b+=`<path d="M232 ${hy-h*.1} L${W} ${hy-h*.28} L${W} ${hy-h*.19} L270 ${hy-h*.06}Z" fill="${P2.neve}"/>`;
+ b+=`<rect y="${hy+10}" width="${W}" height="${h*.07}" fill="${P2.ch}"/><rect y="${hy+10+h*.07}" width="${W}" height="${h}" fill="${n?"#8a7fa8":"#d9c4c4"}"/>`;
+ const cy=hy+10;b+=`<rect x="56" y="${cy-24}" width="52" height="24" fill="${P2.ver}"/><path d="M50 ${cy-22} L82 ${cy-42} L114 ${cy-22}Z" fill="${P2.cas}"/><rect x="88" y="${cy-18}" width="8" height="18" fill="${P2.cas}"/>`;
+ if(g)b+=motivo(g.m,290,h*0.26,n?"#ffe9c9":"#fff");
+ return `<svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%">${b}</svg>`}
+const CSS2=`.al{--al-tam:16px;font-family:Inter,system-ui,-apple-system,sans-serif;color:#1d2230;background:#eceef0;border-radius:26px;overflow:hidden;max-width:760px;margin:0 auto;min-height:70vh;display:flex;flex-direction:column}
+.al *{box-sizing:border-box}.al h1,.al h2{font-family:Inter,system-ui,-apple-system,sans-serif!important}.al button{font-family:inherit;cursor:pointer}
+.al-hero{height:250px;position:relative}.al-hero.p{height:190px}.al-back{position:absolute;top:14px;left:14px;border:0;background:#0003;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;backdrop-filter:blur(4px)}
+.al-top{padding:22px 26px 6px}.al-top small{font-size:11.5px;letter-spacing:.14em;color:#5a6479;font-weight:600}.al-top h1{font-weight:500;font-size:32px;letter-spacing:-.02em;margin:6px 0 0;line-height:1.1}.al-top p{font-size:14.5px;color:#4b5266;margin:8px 0 0;line-height:1.45}
+.al-list{padding:6px 18px 18px}.al-row{display:flex;align-items:center;gap:14px;padding:15px 8px;border:0;border-bottom:1px solid #d6dade;background:none;width:100%;text-align:left;color:#1d2230}
+.al-row i{width:11px;height:11px;border-radius:50%;flex:none}.al-row b{font-weight:500;font-size:16.5px;flex:1;line-height:1.25}.al-row span{font-size:12px;color:#7a8396;white-space:nowrap}.al-row em{font-style:normal;color:#9aa2b2;font-size:20px}
+.al-row.fut{opacity:.5}.al-row .ag{color:#b8463a;font-weight:600}.al-sep{font-size:11.5px;letter-spacing:.14em;color:#7a8396;font-weight:600;padding:20px 8px 4px}
+.al-bar{height:4px;background:#d6dade;border-radius:4px;margin:14px 26px 0;overflow:hidden}.al-bar div{height:100%;background:#b8463a;border-radius:4px}
+.al-cont{margin:6px 18px 0;background:#263245;color:#fff;border:0;border-radius:20px;padding:16px 18px;text-align:left;display:flex;align-items:center;gap:12px;width:calc(100% - 36px)}.al-cont small{display:block;font-size:11px;letter-spacing:.12em;opacity:.7}.al-cont b{font-weight:500;font-size:16px}.al-cont em{margin-left:auto;font-style:normal;font-size:22px}
+.al-cl{margin:14px 26px 0;font:italic 15px/1.5 Georgia,serif;color:#4b5266;border-left:3px solid #c9ccd3;padding-left:12px}.al-cl small{display:block;font:11px Inter,sans-serif;color:#8a92a3;margin-top:4px;font-style:normal}
+.al-pg{flex:1;display:flex;flex-direction:column;background:#f1efee}.al-pbar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0;font-size:14px;color:#5a6479}.al-pbar button{border:0;background:none;color:#5a6479;font-size:14px;padding:6px 0}
+.al-dots{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}.al-dots i{width:7px;height:7px;border-radius:4px;background:#c3c8cf}.al-dots i.on{background:#1d2230;width:20px}
+.al-sl{flex:1;padding:14px 24px 10px;display:flex;flex-direction:column;gap:14px;font-size:var(--al-tam);line-height:1.55;color:#3b4254}
+.al-sl .k{font-size:11.5px;letter-spacing:.14em;color:#b8463a;font-weight:700}.al-sl h2{font-weight:500;font-size:26px;line-height:1.22;color:#1d2230;margin:0;letter-spacing:-.01em}
+.al-sl p,.al-sl ul,.al-sl ol{margin:0}.al-sl ul,.al-sl ol{padding-left:20px;display:flex;flex-direction:column;gap:6px}.al-sl b{color:#1d2230}
+.al-sl .ar-fig{width:100%;height:auto;border-radius:20px;display:block}.al-card{background:#fff;border-radius:20px;padding:16px 18px}
+.al-lem{background:#e7efdf;border-radius:20px;padding:16px 18px}.al-lem .k{color:#4f7a3a}.al-lem ol{margin-top:6px}
+.al-pr{background:#fff;border-radius:20px;padding:16px 18px;border-left:4px solid #b0733f}.al-f{font-size:11.5px;color:#8a92a3;line-height:1.45}
+.al-go{margin:8px 20px 22px;border:0;background:#1d2230;color:#fff;border-radius:18px;padding:17px;font-weight:600;font-size:15.5px}.al-go.ok{background:#4f7a3a}.al-go2{margin:-12px 20px 22px;border:0;background:none;color:#5a6479;font-size:14px;padding:8px}
+.al-tm{border:0;background:#e3e0dd;border-radius:14px;padding:5px 11px;color:#3b4254;font-size:13px}
+.al .ar-q{background:#fff;border-radius:20px}.al .ar-tool{border-radius:20px}.al .ar-b2{border-radius:14px}
+.al-sel{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:20px;padding:3px 9px;color:#fff;align-self:flex-start}
+@media (min-width:900px){.al{border-radius:30px;margin-top:6px}.al-hero{height:300px}.al-sl{padding:18px 48px}.al-list{padding:6px 34px 24px}.al-top{padding:26px 42px 6px}.al-bar,.al-cl{margin-left:42px;margin-right:42px}}`;
+const feitoI=i=>!!(ld().feitas||{})[TODOS[i].id];
+function slidesDe(i){const p=TODOS[i].p,r=RES[p.t],sl=[];
+ const tmp=document.createElement("div");tmp.innerHTML=p.x;const bl=[...tmp.children];
+ const txt=tmp.textContent.replace(/\s+/g," ").trim();const frase=r?r[0]:(txt.match(/^.{20,200}?[.!?](\s|$)/)||[txt.slice(0,160)])[0].trim();
+ sl.push(`<span class="k">EM UMA FRASE</span><h2>${esc(frase)}</h2>${p.fig?p.fig():""}<span class="al-sel" style="background:${SEL[p.sel][1]}">${SEL[p.sel][0]}</span>`);
+ let cur=[],n=0;bl.forEach(e=>{const L=e.textContent.length;if(cur.length&&n+L>430){sl.push(cur.join(""));cur=[];n=0}cur.push(e.outerHTML);n+=L});if(cur.length)sl.push(cur.join(""));
+ if(p.fer)sl.push(`<span class="k">MÃO NA MASSA</span><div data-fer="${p.fer}"></div>`);
+ if(p.q)sl.push(`<span class="k">TESTE SEM OLHAR</span>${quizHTML(p.q,i)}`);
+ if(p.links)sl[sl.length-1]+=`<div class="ar-row">${p.links.map(l=>`<a class="ar-b2" href="${l[1]}" target="_blank" rel="noopener">${esc(l[0])} ↗</a>`).join("")}</div><p class="al-f">Precisa de internet.</p>`;
+ if(p.lnk==="bib")sl[sl.length-1]+=`<button class="ar-b2" data-bib>Abrir o guia de rádio na Biblioteca</button>`;
+ sl.push(`${r?`<div class="al-lem"><span class="k">LEMBRE</span><ol>${r[1].map(x=>`<li>${esc(x)}</li>`).join("")}</ol></div>`:""}${p.pr?`<div class="al-pr"><b>Prática:</b> ${esc(p.pr)}</div>`:""}<p class="al-f"><b>FONTE</b> ${esc(p.f)}</p>`);
+ return sl}
+function render(box){
+ if(!document.getElementById("ar-css")){const s=document.createElement("style");s.id="ar-css";s.textContent=CSS;document.head.appendChild(s)}
+ if(!document.getElementById("al-css")){const s=document.createElement("style");s.id="al-css";s.textContent=CSS2;document.head.appendChild(s)}
+ const root=document.createElement("div");root.className="al";box.innerHTML="";box.appendChild(root);
+ const cu=box.closest(".cu");const topo=()=>{if(!cu)return;const y=root.getBoundingClientRect().top-cu.getBoundingClientRect().top+cu.scrollTop-10;cu.scrollTo(0,Math.max(0,y))};
+ const tam=()=>root.style.setProperty("--al-tam",(ld().tam||16)+"px");tam();
+ let pilha=[];
+ const vai=(v,semPilha)=>{if(!semPilha&&atual)pilha.push(atual);atual=v;desenha();topo()};
+ const volta=()=>{atual=pilha.pop()||{t:"home"};desenha();topo()};
+ let atual=null;
+ const lista=g=>{const f=ld().feitas||{},prox=g.ix.find(i=>!f[TODOS[i].id]);return g.ix.map(i=>{const d=!!f[TODOS[i].id],ag=i===prox;return `<button class="al-row${!d&&!ag?" fut":""}" data-pi="${i}"><i style="background:${d?"#6f8a6a":ag?"#b8463a":"#9aa2b2"}"></i><b>${esc(TODOS[i].p.t)}</b><span class="${ag?"ag":""}">${d?"✓":ag?"agora":""}</span><em>›</em></button>`}).join("")};
+ function home(){const f=ld().feitas||{},prox=TODOS.findIndex(t=>!f[t.id]),nrev=revDevidas().length,tot=Object.keys(f).filter(k=>IX(k)>=0).length;
+  root.innerHTML=`<div class="al-hero">${cena(null,250)}</div><div class="al-top"><small>ARTES LIBERAIS · ${tot} DE ${TODOS.length} PASSOS</small><h1>Por onde começar?</h1></div>
+  ${prox>=0?`<button class="al-cont" data-pi="${prox}"><span><small>CONTINUAR</small><b>${esc(TODOS[prox].p.t)}</b></span><em>→</em></button>`:""}
+  <div class="al-list">${GR.map(g=>{const d=g.ix.filter(i=>f[TODOS[i].id]).length;return `<button class="al-row" data-g="${g.k}"><i style="background:${g.c}"></i><b>${g.n}</b><span>${d?d+" de ":""}${g.ix.length} passo${g.ix.length>1?"s":""}</span><em>›</em></button>`}).join("")}
+  <div class="al-sep">PARA ESTUDAR</div>
+  <button class="al-row" data-v="rev"><i style="background:#4f7a3a"></i><b>Revisar</b><span class="${nrev?"ag":""}">${nrev?nrev+" para hoje":"em dia"}</span><em>›</em></button>
+  <button class="al-row" data-v="roda"><i style="background:#b0733f"></i><b>A roda e as artes das mãos</b><span>mapa</span><em>›</em></button>
+  <button class="al-row" data-v="fer"><i style="background:#5a6479"></i><b>Ferramentas</b><span>13</span><em>›</em></button></div>`}
+ function arte(k){const g=GR.find(x=>x.k===k),f=ld().feitas||{},d=g.ix.filter(i=>f[TODOS[i].id]).length;
+  root.innerHTML=`<div class="al-hero">${cena(g,250)}<button class="al-back" data-bk>‹ Artes</button></div><div class="al-top"><small>${TRI[g.n]?TRI[g.n]+" · ":""}${d} DE ${g.ix.length}</small><h1>${g.n}</h1><p>${esc(g.x||g.s||"")}</p></div>
+  ${g.cl?`<div class="al-cl">${g.cl}<small>Cassiodoro, Instituições II (c. 560), tradução livre</small></div>`:""}
+  <div class="al-bar"><div style="width:${Math.round(100*d/g.ix.length)}%"></div></div><div class="al-list">${lista(g)}
+  ${g.k==="ast"?`<div class="al-sep">NO CÉU, COM OS OLHOS</div><button class="al-row" data-ceu="const"><i style="background:#263245"></i><b>Constelações</b><em>›</em></button><button class="al-row" data-ceu="agora"><i style="background:#263245"></i><b>Agora no céu</b><em>›</em></button><button class="al-row" data-ceu="comece"><i style="background:#263245"></i><b>Comece por aqui do Céu</b><em>›</em></button>`:""}</div>`}
+ function passo(i,s){const sl=slidesDe(i),N=sl.length;s=Math.max(0,Math.min(N-1,s||0));atual.s=s;const g=GDE(i),fe=feitoI(i),ult=s===N-1;
+  root.innerHTML=`<div class="al-pg"><div class="al-pbar"><button data-bk>‹ ${g?g.n:"Artes"}</button><span><button class="al-tm" data-tam="-1">A−</button> <button class="al-tm" data-tam="1">A+</button> &nbsp;${s+1} / ${N}</span></div>
+  <div class="al-dots">${sl.map((_,k)=>`<i class="${k===s?"on":""}"></i>`).join("")}</div><div style="padding:6px 24px 0;font-size:13px;color:#7a8396">${esc(TODOS[i].p.t)}</div>
+  <div class="al-sl ar">${sl[s]}</div>
+  ${ult?(fe?`<button class="al-go ok" data-prox>✓ Feito · próximo passo →</button><button class="al-go2" data-desf>Desmarcar</button>`:`<button class="al-go ok" data-ok>Consegui ✓ · abrir o próximo</button>`):`<button class="al-go" data-nx>Continuar →</button>`}${s>0?`<button class="al-go2" data-pv>← voltar</button>`:""}</div>`;
+  root.querySelectorAll("[data-fer]").forEach(d=>FER[d.dataset.fer](d))}
+ function proximo(i){const g=GDE(i);const f=ld().feitas||{};let n=g?g.ix.find(x=>!f[TODOS[x].id]):undefined;if(n==null)n=TODOS.findIndex(t=>!f[t.id]);return n}
+ function tela(tit,fn){root.innerHTML=`<div class="al-pg"><div class="al-pbar"><button data-bk>‹ Artes</button><span></span></div><div class="al-top" style="padding-top:8px"><h1>${tit}</h1></div><div class="al-sl ar" style="padding-top:4px"></div></div>`;fn(root.querySelector(".al-sl"))}
+ function desenha(){const v=atual;if(v.t==="home")home();else if(v.t==="arte")arte(v.k);else if(v.t==="passo")passo(v.i,v.s);else if(v.t==="rev")tela("Revisar",abaRev);else if(v.t==="fer")tela("Ferramentas",abaFer);else if(v.t==="roda")tela("A roda",el=>abaRoda(el,i=>vai({t:"passo",i,s:0})))}
+ root.onclick=e=>{const q=s=>e.target.closest(s);let b;
+  if(q("[data-bk]"))return volta();
+  if(b=q("[data-g]"))return vai({t:"arte",k:b.dataset.g});
+  if(b=q(".al-row[data-pi],.al-cont[data-pi]"))return vai({t:"passo",i:+b.dataset.pi,s:0});
+  if(b=q("[data-v]"))return vai({t:b.dataset.v});
+  if(b=q(".al-row[data-ceu]")){const t=cu&&cu.querySelector(`.cu-tabs [data-a="${b.dataset.ceu}"]`);if(t)t.click();return}
+  if(b=q(".al-tm")){const o=ld();o.tam=Math.max(14,Math.min(22,(o.tam||16)+(+b.dataset.tam)));sv(o);tam();return}
+  if(atual&&atual.t==="passo"){const i=atual.i;
+   if(q("[data-nx]")){atual.s++;desenha();topo();return}
+   if(q("[data-pv]")){atual.s--;desenha();topo();return}
+   if(q("[data-ok]")){const o=ld();o.feitas=o.feitas||{};o.feitas[TODOS[i].id]=Date.now();sv(o);const n=proximo(i);if(n>=0&&n!=null){atual={t:"passo",i:n,s:0};desenha();topo()}else volta();return}
+   if(q("[data-prox]")){const n=proximo(i);if(n>=0&&n!=null&&n!==i){atual={t:"passo",i:n,s:0};desenha();topo()}else volta();return}
+   if(q("[data-desf]")){const o=ld();if(o.feitas)delete o.feitas[TODOS[i].id];sv(o);desenha();return}
+   if(q("[data-bib]")){if(window.bibliotecaPreparo)window.bibliotecaPreparo();return}
+   const op=q("[data-op]");if(op){const bx=op.closest("[data-qz]");if(bx.dataset.feito)return;bx.dataset.feito=1;const [pi,k]=bx.dataset.qz.split("-").map(Number),qq=TODOS[pi].p.q[k],j=+op.dataset.op,ok=j===qq[2];
+    op.classList.add(ok?"ar-ok":"ar-no");if(!ok)bx.querySelectorAll("[data-op]")[qq[2]].classList.add("ar-ok");marcaRev(TODOS[pi].id,k,ok);const ex=bx.querySelector(".ar-exp");ex.hidden=false;ex.textContent=(ok?"Certo. ":"Quase. Esta pergunta volta em Revisar amanhã. ")+qq[3]}}};
+ /* deslizar o dedo troca de tela no passo */
+ let x0=null;root.addEventListener("touchstart",e=>{if(atual&&atual.t==="passo"&&!e.target.closest("input,textarea,.ar-tool"))x0=e.touches[0].clientX},{passive:true});
+ root.addEventListener("touchend",e=>{if(x0==null)return;const dx=e.changedTouches[0].clientX-x0;x0=null;if(Math.abs(dx)<60)return;const N=slidesDe(atual.i).length;if(dx<0&&atual.s<N-1)atual.s++;else if(dx>0&&atual.s>0)atual.s--;else return;desenha();topo()});
+ if(IR!=null&&DE(IR)>=0){const i=DE(IR);IR=null;atual={t:"home"};pilha=[];vai({t:"passo",i,s:0})}else{atual={t:"home"};desenha()}}
 
 /* ---------- encaixe na tela Céu ---------- */
 function encaixa(m){if(!m||m.dataset.artes)return;const tabs=m.querySelector(".cu-tabs"),c=m.querySelector("[data-c]");if(!tabs||!c)return;m.dataset.artes=1;
