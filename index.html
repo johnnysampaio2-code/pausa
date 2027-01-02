@@ -1835,6 +1835,7 @@ go("hoje");
 <script src="teia-mapa.js"></script>
 <script src="teia-dados.js"></script>
 <script src="teia.js"></script>
+<script src="hoje.js"></script>
 <script>if("serviceWorker" in navigator){const tinha=!!navigator.serviceWorker.controller;let rec=false;
 navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinha&&!rec){rec=true;location.reload()}});
 window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}))}</script>
