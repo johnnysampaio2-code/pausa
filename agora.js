@@ -60,6 +60,7 @@ const FOTO={
  "murici-a":["agora/murici-a.jpg","Ilustração feita para o app","aquarela",""],
  "lobeira-g":["agora/lobeira-g.jpg","Ilustração feita para o app","gravura",""],
  "lobeira-a":["agora/lobeira-a.jpg","Ilustração feita para o app","aquarela",""],
+ "croqui":["agora/croqui.jpg","Ilustração feita para o app","croqui",""],
  "nuvem-1":["agora/nuvem-1.jpg","Toby Hudson","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Cumulus_humilis_clouds.jpg"],
  "nuvem-2":["agora/nuvem-2.jpg","Bidgee","CC BY-SA 3.0","https://commons.wikimedia.org/wiki/File:Cumulus_congestus_cloud.jpg"],
  "nuvem-3":["agora/nuvem-3.jpg","Shellparakeet","CC0","https://commons.wikimedia.org/wiki/File:08-30-2020_Cumululonimbus_cloud.jpg"]
@@ -250,10 +251,10 @@ const sec=(t,b)=>`<div class="ag-sec"><h4>${t}</h4><div>${b}</div></div>`;
 function telaInicio(){
  const d=new Date(),m=d.getMonth(),o=st();
  const dv=devidos().length;
- if(m!==0&&!o.verJan)return `<div class="ag-hero">${HERO()}<div class="ag-ht"><div class="ag-d">${SEM[d.getDay()]} · ${d.getDate()} de ${MESES[m]}</div><h1>${MESES[m][0].toUpperCase()+MESES[m].slice(1)}</h1><p>Esta estação ainda está sendo montada.</p></div><button class="ag-x" data-x>✕</button></div>
+ if(m!==0&&!o.verJan)return `<div class="ag-hero ag-cq"><img class="ag-cqi" src="agora/croqui.jpg" alt="Croqui do Cerrado ao entardecer: pequizeiro, buriti, lobo-guará e nuvem de chuva"><div class="ag-ht"><div class="ag-d">${SEM[d.getDay()]} · ${d.getDate()} de ${MESES[m]}</div><h1>${MESES[m][0].toUpperCase()+MESES[m].slice(1)}</h1><p>Esta estação ainda está sendo montada.</p></div><button class="ag-x" data-x>✕</button></div>
   <div class="ag-l"><div class="ag-card"><p>Janeiro no Cerrado está pronto. Os outros meses entram um por vez, conferidos em fonte.</p><button class="ag-bt" data-verjan>Ver janeiro no Cerrado</button></div></div>`;
  const J=JAN;
- return `<div class="ag-hero">${HERO()}<div class="ag-ht"><div class="ag-d">${m===0?`${SEM[d.getDay()]} · ${d.getDate()} de janeiro`:"Janeiro"}</div><h1>${J.titulo}</h1><p>${J.sub}</p></div><button class="ag-x" data-x>✕</button></div>
+ return `<div class="ag-hero ag-cq"><img class="ag-cqi" src="agora/croqui.jpg" alt="Croqui do Cerrado ao entardecer: pequizeiro, buriti, lobo-guará e nuvem de chuva"><div class="ag-ht"><div class="ag-d">${m===0?`${SEM[d.getDay()]} · ${d.getDate()} de janeiro`:"Janeiro"}</div><h1>${J.titulo}</h1><p>${J.sub}</p></div><button class="ag-x" data-x>✕</button></div>
  <div class="ag-l">
  ${linha(IC.ceu,C.noite,"Céu",J.linhas.ceu,'data-go="ceu"')}
  ${linha(IC.tempo,C.tempo,"Tempo",J.linhas.tempo,'data-go="tempo"')}
@@ -393,7 +394,7 @@ function liga(c){
 const CSS=`.ag{position:fixed;inset:0;z-index:9999;background:${C.papel};color:${C.tinta};overflow-y:auto;-webkit-overflow-scrolling:touch;font-family:Inter,-apple-system,system-ui,sans-serif}
 .ag *{box-sizing:border-box}.ag-c{max-width:760px;margin:0 auto;padding-bottom:40px}
 .ag button{font:inherit;color:inherit;cursor:pointer}
-.ag-hero{position:relative;height:290px;overflow:hidden;background:#1c2638}.ag-hsvg{position:absolute;left:0;bottom:0;width:100%}
+.ag-hero{position:relative;height:290px;overflow:hidden;background:#1c2638}.ag-cq{background:#efe7d6}.ag-cq::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,rgba(242,235,222,.95) 0%,rgba(242,235,222,.85) 38%,rgba(242,235,222,0) 62%)}.ag-cq .ag-ht,.ag-cq .ag-x{z-index:2}.ag-cqi{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;object-position:60% 100%}.ag-cq .ag-ht{color:#2b2418}.ag-cq .ag-d{opacity:.7}.ag-cq .ag-x{color:#2b2418!important;background:rgba(255,250,240,.7)!important}.ag-hsvg{position:absolute;left:0;bottom:0;width:100%}
 .ag-ht{position:absolute;left:24px;top:calc(env(safe-area-inset-top,0px) + 36px);color:#f4eee4}
 .ag-d{font-size:12.5px;letter-spacing:.12em;text-transform:uppercase;opacity:.75}
 .ag-ht h1{font-size:32px;font-weight:650;margin:6px 0 0;letter-spacing:-.01em}.ag-ht p{font-size:14px;opacity:.85;margin:4px 0 0}
@@ -458,7 +459,7 @@ const CSS=`.ag{position:fixed;inset:0;z-index:9999;background:${C.papel};color:$
 .ag-hojecard{display:flex;align-items:center;gap:12px;width:100%;margin:0 0 12px;padding:12px 14px;border-radius:16px;border:0;background:${C.noite};color:#f1e6d2;text-align:left;font:inherit;cursor:pointer}
 .ag-hojecard b{display:block;font-size:11px;letter-spacing:.12em;text-transform:uppercase;opacity:.7}.ag-hojecard span{display:block;font-size:15px;margin-top:2px}.ag-hojecard i{margin-left:auto;font-style:normal;font-size:22px;opacity:.7}
 @media (min-width:900px){
- .ag-hero{height:340px}.ag-hsvg{height:340px!important}.ag-ht{left:max(24px,calc(50% - 360px))}
+ .ag-hero{height:340px}.ag-cqi{object-position:50% 80%}.ag-hsvg{height:340px!important}.ag-ht{left:max(24px,calc(50% - 360px))}
  .ag-c{padding:0 0 60px}.ag-top{border-radius:0 0 22px 22px}
  .ag-l{display:block}.ag-grid{grid-template-columns:repeat(4,1fr)}.ag-cdi{height:140px}
  .ag-tri{display:grid;grid-template-columns:repeat(3,1fr);gap:12px}.ag-tri .ag-img img{height:200px}
