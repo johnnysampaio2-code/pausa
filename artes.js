@@ -559,7 +559,7 @@ function render(box){
  const cu=box.closest(".cu");document.querySelectorAll(".al-tela").forEach(x=>x.remove());
  const tela0=document.createElement("div");tela0.className="al-tela";const root=document.createElement("div");root.className="al";tela0.appendChild(root);document.body.appendChild(tela0);
  box.innerHTML=`<div style="padding:30px;text-align:center"><button class="ar-b" data-reabre>Abrir as Artes liberais</button></div>`;box.querySelector("[data-reabre]").onclick=()=>render(box);
- const fecha=aba=>{tela0.remove();const o=ld();o.ultima=0;sv(o);if(cu){const t=cu.querySelector(`.cu-tabs [data-a="${aba||"comece"}"]`);if(t)t.click()}};
+ const fecha=aba=>{tela0.remove();const o=ld();o.ultima=0;sv(o);if(cu){const v=!aba&&cu.querySelector("[data-volta]");if(v){const at=cu.querySelector(".ar-tab");if(at)at.classList.remove("on");v.click();return}const t=cu.querySelector(`.cu-tabs [data-a="${aba||"comece"}"]`);if(t)t.click()}};
  const topo=()=>tela0.scrollTo(0,0);
  const tam=()=>root.style.setProperty("--al-tam",(ld().tam||16)+"px");tam();
  let pilha=[];
