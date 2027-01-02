@@ -817,7 +817,7 @@ const CSS=`.cu{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6
 .cu.cl .tr-poster{background:#1f2a44;border-radius:20px}.cu.cl .tr-h{font-family:Inter,-apple-system,system-ui,sans-serif!important;font-weight:600;letter-spacing:0}.cu.cl .tr-k{font-family:Inter,-apple-system,system-ui,sans-serif;letter-spacing:.14em}
 .cu.cl .tr-poster .cu-b{background:#f1e3c2;color:#1d2433}.cu.cl .tr-op{background:#fff;border-color:#d9d8d2;font-family:Inter,-apple-system,system-ui,sans-serif}.cu.cl .tr-qh{font-family:Inter,-apple-system,system-ui,sans-serif;color:#c0473b;letter-spacing:.1em;align-items:center}
 .cu.cl .tr-q{font-size:20px!important;font-weight:600;line-height:1.25}
-@media (min-width:900px){.cl-home{margin:0 -32px}.cl-hero .cl-pais{height:340px}.cl-body{max-width:560px;margin:0 auto}}
+@media (min-width:900px){.cl-home{margin:0 -32px}.cl-hero .cl-pais{height:280px}.cl-body{max-width:560px;margin:0 auto}}
 @media (min-width:900px){.cu>div{max-width:880px;padding-left:32px;padding-right:32px}.cu .cu-kv{grid-template-columns:repeat(4,1fr)}.cu .cu-dias{grid-template-columns:repeat(4,1fr)}.cu svg{max-height:340px}.cu iframe{height:480px}.cu .cu-b{max-width:420px}}`;
 
 /* ---------- TELAS ---------- */
@@ -978,7 +978,7 @@ function abaPrev(el){
 }
 
 const SEC={comece:["Trilha do zero ao avançado","#c0473b"],agora:["Agora no céu","#1d2433"],const:["Constelações","#4a5f8f"],artes:["Artes liberais","#b0733f"],prev:["Previsão e mapa","#6f8f6a"],pontos:["Pontos","#c98d4a"],licoes:["Lições da semana","#8d7ea6"]};
-function paisagem(h,tipo){const W=390,cz=tipo!=="dia";let g=`<svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid slice" class="cl-pais" aria-hidden="true">`;
+function paisagem(h,tipo){const W=390,cz=tipo!=="dia";let g=`<svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMax slice" class="cl-pais" aria-hidden="true">`;
  const faixas=cz?["#1f2a44","#27345a","#33436d","#46557f"]:["#7f9cc2","#93abcb","#a9bcd6","#c3cfdf"];const fh=h*0.78/faixas.length;faixas.forEach((c,i)=>g+=`<rect y="${(i*fh).toFixed(1)}" width="${W}" height="${(fh+1).toFixed(1)}" fill="${c}"/>`);
  if(cz){[[40,.12],[96,.3],[150,.08],[300,.1],[340,.34],[250,.22],[20,.45],[190,.4]].forEach(([x,y])=>g+=`<circle cx="${x}" cy="${(y*h).toFixed(1)}" r="1.2" fill="#fff" opacity=".8"/>`);
   const cx=W*0.66,cy=h*0.2,s=h/330;g+=`<g stroke="#f1e3c2" stroke-width="1" opacity=".85"><line x1="${cx}" y1="${cy}" x2="${cx-5*s}" y2="${cy+34*s}"/><line x1="${cx-18*s}" y1="${cy+16*s}" x2="${cx+10*s}" y2="${cy+20*s}"/></g><circle cx="${cx}" cy="${cy}" r="2.3" fill="#ffb27a"/><circle cx="${cx-5*s}" cy="${cy+34*s}" r="2.7" fill="#f1e3c2"/><circle cx="${cx-18*s}" cy="${cy+16*s}" r="2.2" fill="#f1e3c2"/><circle cx="${cx+10*s}" cy="${cy+20*s}" r="1.7" fill="#f1e3c2"/><circle cx="${cx-56*s}" cy="${cy+38*s}" r="2.8" fill="#f1e3c2"/><circle cx="${cx-40*s}" cy="${cy+30*s}" r="2.2" fill="#f1e3c2"/>`}
