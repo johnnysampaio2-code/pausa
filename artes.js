@@ -452,7 +452,7 @@ const ROTA=[
  {n:"Geometria",i:13,cl:"“A geometria é a disciplina da grandeza imóvel e das formas.”",x:"O número no espaço: régua e compasso, medir a Terra com uma sombra.",b:[["Régua e compasso",13],["Medir a Terra",14]]},
  {n:"Astronomia",i:18,cl:"“A astronomia é a disciplina que contempla os cursos dos astros do céu e todas as suas figuras.”",x:"O número no espaço e no tempo. Aqui a trilha se liga ao Céu: as constelações e as lições de lá são a parte prática desta arte.",b:[["Ondas: do átomo às estrelas",18],["Órbitas em ritmo",22],["Lua e Páscoa","A Lua, o calendário e a Páscoa"],["Do epiciclo à elipse","Do epiciclo à elipse"]],ceu:1}];
 const MEC=[["Tecelagem","roupa, abrigo e tudo que cobre","bib","Como se cobrir e abrigo"],["Armaria","ferramentas e construção","bib","Coisas para construir"],["Agricultura","plantas, terra e colheita","bio","Biomas"],["Caça","comida e o preparo do alimento","coz","Cozinha"],["Navegação","viagem, orientação e comércio","ceu","Céu: Comece por aqui"],["Medicina","saúde do corpo","corpo","Corpo e Treinos"],["Teatro","jogos, festa e esporte","xadrez","Xadrez"]];
-function abaRoda(el,irPara){const box=el.closest(".cu");
+function abaRoda(el,irPara){const box=[...document.querySelectorAll(".cu")].pop();
  el.innerHTML=`<p>Este é o <b>mapa</b> da trilha, a roda do <i>Hortus Deliciarum</i>. No centro, a Filosofia; em volta, as sete artes. Toque numa arte para ver o que ela estuda e ir direto às lições dela.</p><div data-rd>${roda(1)}</div><div data-pn class="ar-tool"><p class="ar-n">Toque numa das sete artes acima.</p></div>
  <h3 class="ar-sec">As 7 artes mecânicas</h3><p class="ar-n">Hugo de São Vítor (<i>Didascalicon</i> II.20–27) pôs ao lado das sete artes liberais sete artes das mãos, as que cuidam do corpo e da vida. No seu app, cada uma já tem lugar. Toque para abrir.</p><div class="ar-mec">${MEC.map((m,i)=>`<button data-mec="${m[2]}"><b>${m[0]}</b><small>${m[1]}</small><i>${m[3]} →</i></button>`).join("")}</div>
  <details class="ar-niv"><summary>A iluminura original (c. 1180)</summary><figure style="margin:8px 0 0;display:flex;flex-direction:column;gap:6px"><img src="artes/hortus.jpg" alt="As sete artes liberais no Hortus Deliciarum" style="width:100%;max-width:560px;border-radius:12px;margin:0 auto;display:block" loading="lazy"><figcaption class="ar-n">Herrad de Landsberg, <i>Hortus Deliciarum</i>, c. 1180. No alto, a Gramática; em sentido horário, Retórica, Dialética (lógica), Música, Aritmética, Geometria e Astronomia. Embaixo, quatro poetas ou “magos” fora da roda, inspirados por pássaros negros: o saber sem a filosofia. O manuscrito queimou em 1870; esta é a reconstrução publicada depois. Domínio público (Wikimedia Commons).</figcaption></figure></details>
@@ -462,8 +462,8 @@ function abaRoda(el,irPara){const box=el.closest(".cu");
   pn.innerHTML=`<b style="color:${cor}">${r.n} · ${ARTES[k][1]}</b><p>${r.x}</p><p class="ar-cl">${r.cl}<small>Cassiodoro, Instituições II (c. 560), tradução livre</small></p><div class="ar-row">${r.b.map(b=>`<button class="ar-b2" data-go="${DE(b[1])}">${f[DE(b[1])]?"✓ ":""}${b[0]}</button>`).join("")}${r.ceu?`<button class="ar-b2" data-ceu="const">Constelações do Céu</button><button class="ar-b2" data-ceu="comece">Comece por aqui do Céu</button>`:""}</div>`};
  el.querySelector("[data-rd]").onclick=e=>{const g=e.target.closest("[data-arte]");if(g)mostra(+g.dataset.arte)};
  el.querySelector(".ar-mec").onclick=e=>{const b=e.target.closest("[data-mec]");if(!b)return;const k=b.dataset.mec,W=window;
-  if(k==="ceu"){const t=box&&box.querySelector('.cu-tabs [data-a="comece"]');if(t)t.click();return}
-  const fecha=()=>{if(box)box.remove()};
+  if(k==="ceu"){document.querySelectorAll(".al-tela").forEach(x=>x.remove());const t=box&&box.querySelector('.cu-tabs [data-a="comece"]');if(t)t.click();return}
+  const fecha=()=>{document.querySelectorAll(".al-tela").forEach(x=>x.remove());if(box)box.remove()};
   const fn={bib:W.bibliotecaPreparo,bio:W.biomasAbrir,coz:W.cozinhaAbrir,corpo:W.corpoAbrir}[k];
   if(fn){fecha();fn();return}
   fecha();const t=document.querySelector(`[data-k="${k}"]`)||document.getElementById("t-"+k);if(t)t.click()};
@@ -517,9 +517,10 @@ function cena(g,h){h=h||300;const n=g&&g.noite,W=390;let b="";
  const cy=hy+10;b+=`<rect x="56" y="${cy-24}" width="52" height="24" fill="${P2.ver}"/><path d="M50 ${cy-22} L82 ${cy-42} L114 ${cy-22}Z" fill="${P2.cas}"/><rect x="88" y="${cy-18}" width="8" height="18" fill="${P2.cas}"/>`;
  if(g)b+=motivo(g.m,290,h*0.26,n?"#ffe9c9":"#fff");
  return `<svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid slice" style="display:block;width:100%;height:100%">${b}</svg>`}
-const CSS2=`.al{--al-tam:16px;font-family:Inter,system-ui,-apple-system,sans-serif;color:#1d2230;background:#eceef0;border-radius:26px;overflow:hidden;max-width:760px;margin:0 auto;min-height:70vh;display:flex;flex-direction:column}
+const CSS2=`.al-tela{position:fixed;inset:0;z-index:10001;background:#eceef0;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.al{--al-tam:16px;font-family:Inter,system-ui,-apple-system,sans-serif;color:#1d2230;background:#eceef0;max-width:760px;margin:0 auto;min-height:100%;display:flex;flex-direction:column}
 .al *{box-sizing:border-box}.al h1,.al h2{font-family:Inter,system-ui,-apple-system,sans-serif!important}.al button{font-family:inherit;cursor:pointer}
-.al-hero{height:250px;position:relative}.al-hero.p{height:190px}.al-back{position:absolute;top:14px;left:14px;border:0;background:#0003;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;backdrop-filter:blur(4px)}
+.al-hero{height:250px;position:relative}.al-hero.p{height:190px}.al-back{position:absolute;top:max(14px,env(safe-area-inset-top));left:14px;border:0;background:#0003;color:#fff;border-radius:20px;padding:8px 14px;font-size:14px;backdrop-filter:blur(4px)}
 .al-top{padding:22px 26px 6px}.al-top small{font-size:11.5px;letter-spacing:.14em;color:#5a6479;font-weight:600}.al-top h1{font-weight:500;font-size:32px;letter-spacing:-.02em;margin:6px 0 0;line-height:1.1}.al-top p{font-size:14.5px;color:#4b5266;margin:8px 0 0;line-height:1.45}
 .al-list{padding:6px 18px 18px}.al-row{display:flex;align-items:center;gap:14px;padding:15px 8px;border:0;border-bottom:1px solid #d6dade;background:none;width:100%;text-align:left;color:#1d2230}
 .al-row i{width:11px;height:11px;border-radius:50%;flex:none}.al-row b{font-weight:500;font-size:16.5px;flex:1;line-height:1.25}.al-row span{font-size:12px;color:#7a8396;white-space:nowrap}.al-row em{font-style:normal;color:#9aa2b2;font-size:20px}
@@ -527,7 +528,7 @@ const CSS2=`.al{--al-tam:16px;font-family:Inter,system-ui,-apple-system,sans-ser
 .al-bar{height:4px;background:#d6dade;border-radius:4px;margin:14px 26px 0;overflow:hidden}.al-bar div{height:100%;background:#b8463a;border-radius:4px}
 .al-cont{margin:6px 18px 0;background:#263245;color:#fff;border:0;border-radius:20px;padding:16px 18px;text-align:left;display:flex;align-items:center;gap:12px;width:calc(100% - 36px)}.al-cont small{display:block;font-size:11px;letter-spacing:.12em;opacity:.7}.al-cont b{font-weight:500;font-size:16px}.al-cont em{margin-left:auto;font-style:normal;font-size:22px}
 .al-cl{margin:14px 26px 0;font:italic 15px/1.5 Georgia,serif;color:#4b5266;border-left:3px solid #c9ccd3;padding-left:12px}.al-cl small{display:block;font:11px Inter,sans-serif;color:#8a92a3;margin-top:4px;font-style:normal}
-.al-pg{flex:1;display:flex;flex-direction:column;background:#f1efee}.al-pbar{display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0;font-size:14px;color:#5a6479}.al-pbar button{border:0;background:none;color:#5a6479;font-size:14px;padding:6px 0}
+.al-pg{flex:1;display:flex;flex-direction:column;background:#f1efee}.al-pbar{padding-top:max(16px,env(safe-area-inset-top))!important;display:flex;justify-content:space-between;align-items:center;padding:16px 20px 0;font-size:14px;color:#5a6479}.al-pbar button{border:0;background:none;color:#5a6479;font-size:14px;padding:6px 0}
 .al-dots{display:flex;gap:6px;justify-content:center;margin:12px 0 4px}.al-dots i{width:7px;height:7px;border-radius:4px;background:#c3c8cf}.al-dots i.on{background:#1d2230;width:20px}
 .al-sl{flex:1;padding:14px 24px 10px;display:flex;flex-direction:column;gap:14px;font-size:var(--al-tam);line-height:1.55;color:#3b4254}
 .al-sl .k{font-size:11.5px;letter-spacing:.14em;color:#b8463a;font-weight:700}.al-sl h2{font-weight:500;font-size:26px;line-height:1.22;color:#1d2230;margin:0;letter-spacing:-.01em}
@@ -539,7 +540,7 @@ const CSS2=`.al{--al-tam:16px;font-family:Inter,system-ui,-apple-system,sans-ser
 .al-tm{border:0;background:#e3e0dd;border-radius:14px;padding:5px 11px;color:#3b4254;font-size:13px}
 .al .ar-q{background:#fff;border-radius:20px}.al .ar-tool{border-radius:20px}.al .ar-b2{border-radius:14px}
 .al-sel{display:inline-block;font-size:10.5px;font-weight:700;letter-spacing:.06em;border-radius:20px;padding:3px 9px;color:#fff;align-self:flex-start}
-@media (min-width:900px){.al{border-radius:30px;margin-top:6px}.al-hero{height:300px}.al-sl{padding:18px 48px}.al-list{padding:6px 34px 24px}.al-top{padding:26px 42px 6px}.al-bar,.al-cl{margin-left:42px;margin-right:42px}}`;
+@media (min-width:900px){.al{box-shadow:0 0 0 1px #d6dade}.al-hero{height:300px}.al-sl{padding:18px 48px}.al-list{padding:6px 34px 24px}.al-top{padding:26px 42px 6px}.al-bar,.al-cl{margin-left:42px;margin-right:42px}}`;
 const feitoI=i=>!!(ld().feitas||{})[TODOS[i].id];
 function slidesDe(i){const p=TODOS[i].p,r=RES[p.t],sl=[];
  const tmp=document.createElement("div");tmp.innerHTML=p.x;const bl=[...tmp.children];
@@ -555,8 +556,11 @@ function slidesDe(i){const p=TODOS[i].p,r=RES[p.t],sl=[];
 function render(box){
  if(!document.getElementById("ar-css")){const s=document.createElement("style");s.id="ar-css";s.textContent=CSS;document.head.appendChild(s)}
  if(!document.getElementById("al-css")){const s=document.createElement("style");s.id="al-css";s.textContent=CSS2;document.head.appendChild(s)}
- const root=document.createElement("div");root.className="al";box.innerHTML="";box.appendChild(root);
- const cu=box.closest(".cu");const topo=()=>{if(!cu)return;const y=root.getBoundingClientRect().top-cu.getBoundingClientRect().top+cu.scrollTop-10;cu.scrollTo(0,Math.max(0,y))};
+ const cu=box.closest(".cu");document.querySelectorAll(".al-tela").forEach(x=>x.remove());
+ const tela0=document.createElement("div");tela0.className="al-tela";const root=document.createElement("div");root.className="al";tela0.appendChild(root);document.body.appendChild(tela0);
+ box.innerHTML=`<div style="padding:30px;text-align:center"><button class="ar-b" data-reabre>Abrir as Artes liberais</button></div>`;box.querySelector("[data-reabre]").onclick=()=>render(box);
+ const fecha=aba=>{tela0.remove();const o=ld();o.ultima=0;sv(o);if(cu){const t=cu.querySelector(`.cu-tabs [data-a="${aba||"comece"}"]`);if(t)t.click()}};
+ const topo=()=>tela0.scrollTo(0,0);
  const tam=()=>root.style.setProperty("--al-tam",(ld().tam||16)+"px");tam();
  let pilha=[];
  const vai=(v,semPilha)=>{if(!semPilha&&atual)pilha.push(atual);atual=v;desenha();topo()};
@@ -564,7 +568,7 @@ function render(box){
  let atual=null;
  const lista=g=>{const f=ld().feitas||{},prox=g.ix.find(i=>!f[TODOS[i].id]);return g.ix.map(i=>{const d=!!f[TODOS[i].id],ag=i===prox;return `<button class="al-row${!d&&!ag?" fut":""}" data-pi="${i}"><i style="background:${d?"#6f8a6a":ag?"#b8463a":"#9aa2b2"}"></i><b>${esc(TODOS[i].p.t)}</b><span class="${ag?"ag":""}">${d?"✓":ag?"agora":""}</span><em>›</em></button>`}).join("")};
  function home(){const f=ld().feitas||{},prox=TODOS.findIndex(t=>!f[t.id]),nrev=revDevidas().length,tot=Object.keys(f).filter(k=>IX(k)>=0).length;
-  root.innerHTML=`<div class="al-hero">${cena(null,250)}</div><div class="al-top"><small>ARTES LIBERAIS · ${tot} DE ${TODOS.length} PASSOS</small><h1>Por onde começar?</h1></div>
+  root.innerHTML=`<div class="al-hero">${cena(null,250)}<button class="al-back" data-fecha>‹ Céu</button></div><div class="al-top"><small>ARTES LIBERAIS · ${tot} DE ${TODOS.length} PASSOS</small><h1>Por onde começar?</h1></div>
   ${prox>=0?`<button class="al-cont" data-pi="${prox}"><span><small>CONTINUAR</small><b>${esc(TODOS[prox].p.t)}</b></span><em>→</em></button>`:""}
   <div class="al-list">${GR.map(g=>{const d=g.ix.filter(i=>f[TODOS[i].id]).length;return `<button class="al-row" data-g="${g.k}"><i style="background:${g.c}"></i><b>${g.n}</b><span>${d?d+" de ":""}${g.ix.length} passo${g.ix.length>1?"s":""}</span><em>›</em></button>`}).join("")}
   <div class="al-sep">PARA ESTUDAR</div>
@@ -587,10 +591,11 @@ function render(box){
  function desenha(){const v=atual;if(v.t==="home")home();else if(v.t==="arte")arte(v.k);else if(v.t==="passo")passo(v.i,v.s);else if(v.t==="rev")tela("Revisar",abaRev);else if(v.t==="fer")tela("Ferramentas",abaFer);else if(v.t==="roda")tela("A roda",el=>abaRoda(el,i=>vai({t:"passo",i,s:0})))}
  root.onclick=e=>{const q=s=>e.target.closest(s);let b;
   if(q("[data-bk]"))return volta();
+  if(q("[data-fecha]"))return fecha();
   if(b=q("[data-g]"))return vai({t:"arte",k:b.dataset.g});
   if(b=q(".al-row[data-pi],.al-cont[data-pi]"))return vai({t:"passo",i:+b.dataset.pi,s:0});
   if(b=q("[data-v]"))return vai({t:b.dataset.v});
-  if(b=q(".al-row[data-ceu]")){const t=cu&&cu.querySelector(`.cu-tabs [data-a="${b.dataset.ceu}"]`);if(t)t.click();return}
+  if(b=q(".al-row[data-ceu]"))return fecha(b.dataset.ceu);
   if(b=q(".al-tm")){const o=ld();o.tam=Math.max(14,Math.min(22,(o.tam||16)+(+b.dataset.tam)));sv(o);tam();return}
   if(atual&&atual.t==="passo"){const i=atual.i;
    if(q("[data-nx]")){atual.s++;desenha();topo();return}
@@ -598,7 +603,7 @@ function render(box){
    if(q("[data-ok]")){const o=ld();o.feitas=o.feitas||{};o.feitas[TODOS[i].id]=Date.now();sv(o);const n=proximo(i);if(n>=0&&n!=null){atual={t:"passo",i:n,s:0};desenha();topo()}else volta();return}
    if(q("[data-prox]")){const n=proximo(i);if(n>=0&&n!=null&&n!==i){atual={t:"passo",i:n,s:0};desenha();topo()}else volta();return}
    if(q("[data-desf]")){const o=ld();if(o.feitas)delete o.feitas[TODOS[i].id];sv(o);desenha();return}
-   if(q("[data-bib]")){if(window.bibliotecaPreparo)window.bibliotecaPreparo();return}
+   if(q("[data-bib]")){tela0.remove();if(window.bibliotecaPreparo)window.bibliotecaPreparo();return}
    const op=q("[data-op]");if(op){const bx=op.closest("[data-qz]");if(bx.dataset.feito)return;bx.dataset.feito=1;const [pi,k]=bx.dataset.qz.split("-").map(Number),qq=TODOS[pi].p.q[k],j=+op.dataset.op,ok=j===qq[2];
     op.classList.add(ok?"ar-ok":"ar-no");if(!ok)bx.querySelectorAll("[data-op]")[qq[2]].classList.add("ar-ok");marcaRev(TODOS[pi].id,k,ok);const ex=bx.querySelector(".ar-exp");ex.hidden=false;ex.textContent=(ok?"Certo. ":"Quase. Esta pergunta volta em Revisar amanhã. ")+qq[3]}}};
  /* deslizar o dedo troca de tela no passo */
