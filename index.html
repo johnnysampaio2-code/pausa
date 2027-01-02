@@ -1722,7 +1722,7 @@ function semIdeia(el){const pp=el.querySelector(".pp"),b=document.createElement(
   if(!L.length){bx.innerHTML=`<p class="vz">Você ainda não guardou nenhuma oração. Adicione a primeira e ela aparece aqui sempre que precisar.</p><div class="ac"><button data-o="add">+ Adicionar oração</button><button data-o="fecha">Fechar</button></div>`;return}
   if(L.length>1){let n;do n=Math.floor(Math.random()*L.length);while(n===at);at=n}else at=0;const o=L[at];
   bx.innerHTML=`<div class="tx">${escO(o.t)}</div>${o.a?`<div class="au">${escO(o.a)}</div>`:""}<div class="ac">${L.length>1?'<button data-o="outra">Outra</button>':""}<button data-o="add">+ Adicionar</button><button data-o="lista">Minhas orações (${L.length})</button><button data-o="fecha">Fechar</button></div>`};
- b.onclick=mostra;
+ b.onclick=()=>window.oracoesAbrir?window.oracoesAbrir():mostra();
  bx.onclick=e=>{const a=e.target.dataset&&e.target.dataset.o;if(!a)return;if(a==="fecha"){bx.hidden=true;b.hidden=false}else if(a==="outra")mostra();else if(a==="add")oracaoNova(mostra);else if(a==="lista")oracoesLista(mostra)}}
 function oracaoNova(depois){const m=sheet(`<h2>Adicionar oração</h2><p>Cole o texto como está na fonte. Fica guardada só neste aparelho.</p>
   <label>ORAÇÃO</label><textarea class="cz-ota" rows="9" placeholder="Cole aqui o texto da oração"></textarea>
@@ -1831,6 +1831,8 @@ go("hoje");
 <script src="disciplinas.js"></script>
 <script src="completas-dados.js"></script>
 <script src="completas.js"></script>
+<script src="oracoes-salmos.js"></script>
+<script src="oracoes.js"></script>
 <script>if("serviceWorker" in navigator){const tinha=!!navigator.serviceWorker.controller;let rec=false;
 navigator.serviceWorker.addEventListener("controllerchange",()=>{if(tinha&&!rec){rec=true;location.reload()}});
 window.addEventListener("load",()=>navigator.serviceWorker.register("sw.js",{updateViaCache:"none"}).then(r=>{r.update().catch(()=>{});document.addEventListener("visibilitychange",()=>{if(!document.hidden)r.update().catch(()=>{})})}).catch(()=>{}))}</script>
