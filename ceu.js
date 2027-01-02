@@ -447,37 +447,52 @@ function cruzes(rand){const off=(keys,cx,cy,esc)=>{const c0=keys.reduce((a,k)=>[
  g+=ln(Fo,"avior","markeb",xb,110)+ln(Fo,"alsephina","aspidiske",xb,110)+FF.map(([k,p])=>dot2(p,k,xb,110)).join("");
  g+=TX(tro?255:85,208,rand?(tro?"B":"A"):"Cruzeiro",GO,12)+TX(tro?85:255,208,rand?(tro?"A":"B"):"Falso Cruzeiro",GO,12);
  return{svg:SV(g,220,"Cruzeiro e Falso Cruzeiro"),certo:tro?1:0}}
-function abaTrilha(el,irLicao){
+function abaTrilha(el,irLicao,vw){
  const o=ld(),T=o.tr2||(o.tr2={ok:{},prova:{}}),n=TR.length;let at=0;while(at<n&&T.ok[at])at++;
- const nivelAt=at<n?TR[at].n:NV3.length,provaPend=at>0&&(at>=n||TR[at].n>TR[at-1].n)&&!T.prova[TR[at-1].n];
- const nivDisp=[...new Set(TR.map(l=>l.n))];let h=`<div class="tr-head"><span class="cu-sem">SUA TRILHA · DO ZERO AO AVANÇADO</span><div class="tr-niv">${NV3.map((_,i)=>`<i class="${i<nivelAt?"f":i===nivelAt?"a":""}"></i>`).join("")}</div><p class="cu-n">Objetivo: se guiar pelo céu sem celular. Cada lição só libera a próxima quando você acerta o teste. No fim de cada nível há uma prova na rua.</p></div>`;
- if(provaPend){const ni=TR[at-1].n;h+=`<div class="tr-poster"><span class="tr-k">PROVA DO NÍVEL ${ni+1} · NA RUA</span><h2 class="tr-h">${esc(NV3[ni].toUpperCase())}</h2><p>${esc(PROVA[ni])}</p><p class="tr-dim">Marque só quando conseguir de verdade. Se não der hoje, tente outra noite; as lições continuam abertas para revisar.</p><button class="cu-b" data-prova="${ni}">Consegui na rua ✓</button></div>`}
- else if(at<n)h+=licaoHTML(at,T);
- else h+=`<div class="tr-poster"><span class="tr-k">NÍVEIS 1 A 3 CONCLUÍDOS</span><h2 class="tr-h">VOCÊ JÁ ACHA O SUL</h2><p>De dia pelo Sol e de noite pelo Cruzeiro. Os próximos níveis (Leste e oeste à noite, Lua, Constelações do ano, Hora e lugar, Avançado) entram aqui em breve.</p></div>`;
- h+=`<h3>O CAMINHO</h3>`;NV3.forEach((nv,ni)=>{const it=TR.map((l,i)=>[l,i]).filter(x=>x[0].n===ni);const feitos=it.filter(x=>T.ok[x[1]]).length;
-  h+=`<details${ni===nivelAt?" open":""}><summary>${it.length&&feitos===it.length&&T.prova[ni]?"✓ ":it.length?"":"🔒 "}Nível ${ni+1} · ${esc(nv)} ${it.length?`(${feitos}/${it.length})`:"· em breve"}</summary><div>${it.map(([l,i])=>`<div class="cu-pt"><span style="${i>at?"opacity:.45":""}">${T.ok[i]?"✓":i===at?"→":"🔒"} ${esc(l.t)}</span>${T.ok[i]?`<button class="cu-b2" data-rev="${i}">Rever</button>`:""}</div>`).join("")}${it.length?`<div class="cu-pt"><span style="${T.prova[ni]?"":"opacity:.45"}">${T.prova[ni]?"✓":"🔒"} Prova na rua</span></div>`:""}</div></details>`});
- h+=`<details><summary>Trilha antiga (24 passos, inclui nuvens e vento)</summary><div><button class="cu-b2" data-velha>Abrir a trilha antiga</button></div></details>`;
- el.innerHTML=h;let Lc=null;el.__tr=()=>Lc; // para testes
- const abre=(i,rev)=>{el.querySelector("[data-lic-box]").outerHTML=licaoHTML(i,T,rev)};
+ const lvl=ni=>TR.map((l,i)=>[l,i]).filter(x=>x[0].n===ni),lvDone=ni=>{const it=lvl(ni);return it.length&&it.every(x=>T.ok[x[1]])&&T.prova[ni]};
+ let nAt=0;while(nAt<NV3.length&&lvDone(nAt))nAt++;
+ const provaPend=ni=>{const it=lvl(ni);return it.length&&it.every(x=>T.ok[x[1]])&&!T.prova[ni]};
+ const nivLiberado=ni=>ni<=nAt&&lvl(ni).length>0;
+ vw=vw||{v:"home"};let Lc=null;el.__tr=()=>Lc; // para testes
+ const go=v=>{abaTrilha(el,irLicao,v);const cu=el.closest(".cu");if(cu)cu.scrollTo(0,0)};
+ let h="";
+ if(vw.v==="home"){
+  const pvA=nAt<NV3.length&&provaPend(nAt),cont=pvA?`Fazer a prova do nível ${nAt+1}`:at<n?`Continuar: ${TR[at].t}`:"";
+  h+=`<div class="cl-intro"><span class="cl-k">Sua trilha</span><h2 class="cl-h">Do zero ao avançado</h2><p class="cl-p">Objetivo: se guiar pelo céu sem celular. Cada lição só libera a próxima quando você acerta o teste. No fim de cada nível há uma prova na rua.</p><div class="cl-bar"><i style="width:${Math.round(Object.keys(T.ok).length/n*100)}%"></i></div></div>`;
+  if(cont)h+=`<button class="cl-go" data-cont>${esc(cont)} →</button>`;
+  h+=`<div class="cl-list">${NV3.map((nv,ni)=>{const it=lvl(ni),f=it.filter(x=>T.ok[x[1]]).length,lib=nivLiberado(ni),dn=lvDone(ni);return`<button class="cl-li${lib?"":" off"}" ${lib?`data-niv="${ni}"`:"disabled"}><span class="cl-d" style="background:${dn?"#6f8f6a":lib?"#c0473b":"#c9cad0"}"></span><span class="cl-t"><small>Nível ${ni+1}</small>${esc(nv)}</span><span class="cl-n">${!it.length?"em breve":dn?"✓":lib?f+"/"+it.length:"🔒"}</span><span class="cl-a">${lib?"›":""}</span></button>`}).join("")}</div>`;
+  h+=`<button class="cl-li cl-old" data-velha><span class="cl-d" style="background:#8d7ea6"></span><span class="cl-t">Trilha antiga (24 passos, inclui nuvens e vento)</span><span class="cl-a">›</span></button>`}
+ else if(vw.v==="nivel"){const ni=vw.ni,it=lvl(ni),f=it.filter(x=>T.ok[x[1]]).length;
+  h+=`<button class="cl-back" data-home>‹ Trilha</button><div class="cl-intro"><span class="cl-k">Nível ${ni+1} de ${NV3.length}</span><h2 class="cl-h">${esc(NV3[ni])}</h2><div class="cl-bar"><i style="width:${Math.round(f/it.length*100)}%"></i></div></div><div class="cl-list">`;
+  it.forEach(([l,i])=>{const ok=T.ok[i],cur=i===at,lib=ok||cur;h+=`<button class="cl-li${lib?"":" off"}" ${lib?`data-lic="${i}"`:"disabled"}><span class="cl-d" style="background:${ok?"#6f8f6a":cur?"#c0473b":"#c9cad0"}"></span><span class="cl-t">${esc(l.t)}</span><span class="cl-n${cur?" red":""}">${ok?"✓":cur?"agora":"🔒"}</span><span class="cl-a">${lib?"›":""}</span></button>`});
+  const pl=provaPend(ni)||T.prova[ni];h+=`<button class="cl-li${pl?"":" off"}" ${pl?`data-pv="${ni}"`:"disabled"}><span class="cl-d" style="background:${T.prova[ni]?"#6f8f6a":pl?"#c0473b":"#c9cad0"}"></span><span class="cl-t">Prova na rua</span><span class="cl-n${provaPend(ni)?" red":""}">${T.prova[ni]?"✓":pl?"agora":"🔒"}</span><span class="cl-a">${pl?"›":""}</span></button></div>`}
+ else if(vw.v==="prova"){const ni=vw.ni;h+=`<button class="cl-back" data-niv="${ni}">‹ Nível ${ni+1}</button><div class="tr-poster"><span class="tr-k">PROVA DO NÍVEL ${ni+1} · NA RUA</span><h2 class="tr-h">${esc(NV3[ni].toUpperCase())}</h2><p>${esc(PROVA[ni])}</p><p class="tr-dim">Marque só quando conseguir de verdade. Se não der hoje, tente outra noite; as lições continuam abertas para revisar.</p>${T.prova[ni]?`<p><b>✓ Feita.</b></p>`:`<button class="cu-b" data-prova="${ni}">Consegui na rua ✓</button>`}</div>`}
+ else if(vw.v==="licao"){const i=vw.i,L=TR[i];h+=`<button class="cl-back" data-niv="${L.n}">‹ Nível ${L.n+1}</button>`+licaoHTML(i,T,!!T.ok[i])}
+ el.innerHTML=h;
  el.onclick=e=>{const x=ld();x.tr2=x.tr2||{ok:{},prova:{}};
-  const pv=e.target.closest("[data-prova]");if(pv){x.tr2.prova[+pv.dataset.prova]=Date.now();sv(x);abaTrilha(el,irLicao);el.closest(".cu").scrollTo(0,0);return}
+  if(e.target.closest("[data-home]"))return go({v:"home"});
   if(e.target.closest("[data-velha]"))return abaComeceAntigo(el,irLicao);
-  const rv=e.target.closest("[data-rev]");if(rv){const bx=el.querySelector("[data-lic-box]");const html=licaoHTML(+rv.dataset.rev,x.tr2,true);if(bx)bx.outerHTML=html;else el.querySelector(".tr-head").insertAdjacentHTML("afterend",html);el.querySelector("[data-lic-box]").scrollIntoView({behavior:"smooth"});return}
-  const te=e.target.closest("[data-teste]");if(te){Lc={i:+te.dataset.teste,acertos:0,rev:te.dataset.rv==="1"};return pergunta()}
+  if(e.target.closest("[data-cont]")){if(nAt<NV3.length&&provaPend(nAt))return go({v:"prova",ni:nAt});return go({v:"licao",i:at})}
+  const nv=e.target.closest("[data-niv]");if(nv)return go({v:"nivel",ni:+nv.dataset.niv});
+  const li=e.target.closest("[data-lic]");if(li)return go({v:"licao",i:+li.dataset.lic});
+  const pv0=e.target.closest("[data-pv]");if(pv0)return go({v:"prova",ni:+pv0.dataset.pv});
+  const pv=e.target.closest("[data-prova]");if(pv){x.tr2.prova[+pv.dataset.prova]=Date.now();sv(x);return go({v:"nivel",ni:+pv.dataset.prova})}
+  const te=e.target.closest("[data-teste]");if(te){Lc={i:+te.dataset.teste,acertos:0,rev:te.dataset.rv==="1"};const bx=el.querySelector("[data-lic-box]");if(bx)bx.hidden=true;return pergunta()}
+  if(e.target.closest("[data-verexp]")){const bx=el.querySelector("[data-lic-box]");if(bx){bx.hidden=!bx.hidden;if(!bx.hidden)bx.scrollIntoView({behavior:"smooth"})}return}
   const op=e.target.closest("[data-op]");if(op&&Lc&&Lc.cur&&!Lc.resp){responde(+op.dataset.op===Lc.cur.ok,Lc.cur.exp,op);return}
   const sg=e.target.closest("[data-seg]");if(sg&&Lc){return pergunta()}
-  const nx=e.target.closest("[data-prox]");if(nx){abaTrilha(el,irLicao);el.closest(".cu").scrollTo(0,0);return}
+  const nx=e.target.closest("[data-prox]");if(nx){const y=ld().tr2;let a2=0;while(a2<n&&y.ok[a2])a2++;const ni=TR[Lc.i].n;if(a2<n&&TR[a2].n===ni)return go({v:"licao",i:a2});return go({v:"nivel",ni})}
   const tq=e.target.closest("[data-tq] svg");if(tq&&Lc&&Lc.cur&&Lc.cur.tipo==="toque"&&!Lc.resp){const pt=tq.createSVGPoint();pt.x=e.clientX;pt.y=e.clientY;const p=pt.matrixTransform(tq.getScreenCTM().inverse());const r=Lc.cur.chk(p.x,p.y);
    tq.insertAdjacentHTML("beforeend",`<circle cx="${p.x}" cy="${p.y}" r="6" fill="${r.ok?"#7fe08a":"#ff7a6b"}" stroke="#000" stroke-width=".6"/>`);const c=Lc.cur.resp&&Lc.cur.resp();if(c&&!r.ok)tq.insertAdjacentHTML("beforeend",`<circle cx="${c[0]}" cy="${c[1]}" r="8" fill="none" stroke="#ffd45a" stroke-width="2"/>`);responde(r.ok,r.msg);return}};
  function pergunta(){const L=TR[Lc.i];Lc.cur=L.q();Lc.resp=false;const box=el.querySelector("[data-qbox]");const q=Lc.cur;
-  box.innerHTML=`<div class="tr-qh"><span>PERGUNTA ${Lc.acertos+1} DE 3</span><span>${"●".repeat(Lc.acertos)}${"○".repeat(3-Lc.acertos)}</span></div><p class="tr-q">${q.q}</p>${q.tipo==="toque"?`<div data-tq class="tr-tq">${q.fig}</div>`:`${q.fig||""}<div class="tr-ops">${q.ops.map((t,i)=>`<button class="tr-op" data-op="${i}">${t}</button>`).join("")}</div>`}<div data-fb></div>`;box.scrollIntoView({behavior:"smooth",block:"nearest"})}
+  box.innerHTML=`<div class="tr-qh"><span>TESTE · ${Lc.acertos} DE 3 CERTAS</span><button class="cl-lnk" data-verexp>Rever a explicação</button></div><p class="tr-q">${q.q}</p>${q.tipo==="toque"?`<div data-tq class="tr-tq">${q.fig}</div>`:`${q.fig||""}<div class="tr-ops">${q.ops.map((t,i)=>`<button class="tr-op" data-op="${i}">${t}</button>`).join("")}</div>`}<div data-fb></div>`;const cu=el.closest(".cu");if(cu)box.scrollIntoView({block:"start"})}
  function responde(ok,msg,btn){Lc.resp=true;const fb=el.querySelector("[data-fb]");if(Lc.cur.tipo==="mc")el.querySelectorAll("[data-op]").forEach((b,i)=>{b.disabled=true;if(i===Lc.cur.ok)b.classList.add("ok");else if(b===btn)b.classList.add("err")});
-  if(ok){Lc.acertos++;if(Lc.acertos>=3){const x=ld();x.tr2=x.tr2||{ok:{},prova:{}};const ja=x.tr2.ok[Lc.i];x.tr2.ok[Lc.i]=x.tr2.ok[Lc.i]||Date.now();sv(x);fb.innerHTML=`<p class="tr-fb ok">✓ ${msg}</p><div class="tr-pass"><b>Passou!</b> ${ja||Lc.rev?"Revisão feita.":"Próxima lição liberada."}</div><button class="cu-b" data-prox>Continuar ›</button>`;return}
-   fb.innerHTML=`<p class="tr-fb ok">✓ ${msg}</p><button class="cu-b" data-seg>Próxima pergunta ›</button>`}
-  else{Lc.acertos=0;fb.innerHTML=`<p class="tr-fb err">✗ ${msg}</p><p class="cu-n">Para passar, acerte 3 seguidas. Releia a explicação acima se quiser e tente de novo com perguntas novas.</p><button class="cu-b" data-seg>Tentar de novo</button>`}}
+  if(ok){Lc.acertos++;if(Lc.acertos>=3){const x=ld();x.tr2=x.tr2||{ok:{},prova:{}};const ja=x.tr2.ok[Lc.i];x.tr2.ok[Lc.i]=x.tr2.ok[Lc.i]||Date.now();sv(x);fb.innerHTML=`<p class="tr-fb ok">✓ ${msg}</p><div class="tr-pass"><b>Passou!</b> ${ja||Lc.rev?"Revisão feita.":"Próxima lição liberada."}</div><button class="cu-b" data-prox>Continuar →</button>`;return}
+   fb.innerHTML=`<p class="tr-fb ok">✓ ${msg}</p><button class="cu-b" data-seg>Próxima pergunta →</button>`}
+  else{Lc.acertos=0;fb.innerHTML=`<p class="tr-fb err">✗ ${msg}</p><p class="cu-n">Para passar, acerte 3 seguidas. Toque em "Rever a explicação" se quiser e tente de novo com perguntas novas.</p><button class="cu-b" data-seg>Tentar de novo</button>`}}
 }
 function licaoHTML(i,T,rev){const L=TR[i],tot=TR.length,txt=typeof L.txt==="function"?L.txt():L.txt,fg=L.fig();
- return`<div data-lic-box class="tr-poster"><span class="tr-k">NÍVEL ${L.n+1} · ${esc(NV3[L.n].toUpperCase())} · LIÇÃO ${i+1}</span><h2 class="tr-h">${esc(L.t.toUpperCase())}</h2>${fg}<div class="tr-txt">${txt}</div></div>
+ return`<div data-lic-box class="tr-poster"><span class="tr-k">NÍVEL ${L.n+1} · LIÇÃO ${i+1}</span><h2 class="tr-h">${esc(L.t)}</h2>${fg}<div class="tr-txt">${txt}</div></div>
  <div class="cu-card tr-teste" data-qbox><h4>TESTE${rev?" · REVISÃO":""}</h4><p>Acerte <b>3 perguntas seguidas</b> para ${rev?"revisar":"liberar a próxima lição"}. As perguntas mudam a cada tentativa.</p><button class="cu-b" data-teste="${i}" data-rv="${rev?1:0}">Começar o teste</button></div>`}
 
 const abaComece=(el,irLicao)=>abaTrilha(el,irLicao);
@@ -770,6 +785,39 @@ const CSS=`.cu{position:fixed;inset:0;z-index:10000;background:var(--paper,#efe6
 .cu .tr-fb{font-weight:600}.cu .tr-fb.ok{color:#3c5a2a!important}.cu .tr-fb.err{color:#9b2f25!important}.cu .tr-pass{background:#dfe9d5;border-radius:10px;padding:10px;color:#3c5a2a;font-size:14px}
 
 .cu .cu-sem{font-size:11px;font-weight:700;font-family:var(--f-mono,monospace);color:var(--rust,#b4552f)}
+/* visual limpo (toca e entra) */
+.cu.cl{background:#efeeea;color:#1d2433;font-family:Inter,-apple-system,system-ui,"Segoe UI",sans-serif}
+.cu.cl>div{padding-top:0;gap:0}.cu.cl [data-in]{display:flex;flex-direction:column;gap:12px;padding-top:calc(10px + env(safe-area-inset-top))}
+.cu.cl [data-in][hidden],.cu.cl [data-home][hidden]{display:none}
+.cl-home{margin:0 -16px}.cl-hero{position:relative}.cl-pais{display:block;width:100%;height:auto}.cl-hero .cl-pais{height:300px}
+.cl-x,.cl-x2{position:absolute;top:calc(12px + env(safe-area-inset-top));right:14px;background:#0006;color:#fff;border:0;border-radius:50%;width:34px;height:34px;font-size:15px;cursor:pointer}
+.cl-x2{position:static;background:transparent;color:#5b6475}
+.cl-body{padding:20px 22px}.cl-k{font-size:11px;letter-spacing:.16em;text-transform:uppercase;color:#5b6475}
+.cl-h1{font:600 32px/1.12 Inter,-apple-system,system-ui,sans-serif!important;margin:6px 0 12px!important;letter-spacing:-.01em;color:#1d2433}
+.cl-h{font:600 26px/1.15 Inter,-apple-system,system-ui,sans-serif!important;margin:4px 0 6px!important;color:#1d2433}
+.cl-p{font-size:14px!important;color:#5b6475!important}
+.cl-list{display:flex;flex-direction:column}
+.cl-li{display:flex;align-items:center;gap:12px;padding:15px 2px;border:0;border-bottom:1px solid #d9d8d2;background:none;font:500 17px Inter,-apple-system,system-ui,sans-serif;color:#1d2433;text-align:left;cursor:pointer;width:100%}
+.cl-li.off{color:#a3a7b1;cursor:default}.cl-d{width:9px;height:9px;border-radius:50%;flex:0 0 auto}.cl-t{flex:1;display:flex;flex-direction:column}.cl-t small{font-size:11px;color:#7a8190;letter-spacing:.06em;text-transform:uppercase}
+.cl-n{font-size:13px;color:#7a8190;white-space:nowrap}.cl-n.red{color:#c0473b}.cl-a{color:#9aa0ab;width:10px}.cl-old{margin-top:18px;font-size:14px;border:0}
+.cl-nav{display:flex;justify-content:space-between;align-items:center}.cl-nav button[data-volta],.cl-back{background:none;border:0;font:500 15px Inter,-apple-system,system-ui,sans-serif;color:#1d2433;cursor:pointer;padding:6px 0;align-self:flex-start}
+.cl-ban{display:flex;flex-direction:column;gap:10px}.cl-banpic{border-radius:20px;overflow:hidden}.cl-banpic .cl-pais{height:130px}
+.cl-bt{display:flex;align-items:center;gap:10px;font:600 24px Inter,-apple-system,system-ui,sans-serif!important;margin:0!important;color:#1d2433}.cl-bt span{width:10px;height:10px;border-radius:50%}
+.cl-intro{display:flex;flex-direction:column;gap:6px}.cl-bar{height:4px;background:#d9d8d2;border-radius:2px;overflow:hidden;margin-top:6px}.cl-bar i{display:block;height:100%;background:#c0473b}
+.cl-go{background:#1d2433;color:#fff;border:0;border-radius:14px;padding:16px;font:600 15px Inter,-apple-system,system-ui,sans-serif;cursor:pointer;text-align:left}
+.cl-lnk{background:none;border:0;color:#4a5f8f;font:600 12px Inter,-apple-system,system-ui,sans-serif;cursor:pointer;padding:0}
+.cu.cl .cu-card{background:#fff;border:0;border-radius:16px;box-shadow:0 1px 0 #d9d8d2}
+.cu.cl .cu-b{background:#1d2433;color:#fff;border-radius:14px;font:600 15px Inter,-apple-system,system-ui,sans-serif;padding:15px}
+.cu.cl .cu-b2{border-radius:12px;font:600 13px Inter,-apple-system,system-ui,sans-serif;border-color:#c9cad0}
+.cu.cl h3{font:600 11px Inter,-apple-system,system-ui,sans-serif;letter-spacing:.14em;color:#5b6475}
+.cu.cl h4{font-family:Inter,-apple-system,system-ui,sans-serif;color:#c0473b}
+.cu.cl .cu-sem{font-family:Inter,-apple-system,system-ui,sans-serif;letter-spacing:.14em}
+.cu.cl .cu-seg button{font-family:Inter,-apple-system,system-ui,sans-serif;font-weight:600;border-color:#c9cad0}.cu.cl .cu-seg button.on{background:#1d2433;color:#fff;border-color:#1d2433}
+.cu.cl details{background:#fff;border-radius:16px}.cu.cl summary{font-family:Inter,-apple-system,system-ui,sans-serif}
+.cu.cl .tr-poster{background:#1f2a44;border-radius:20px}.cu.cl .tr-h{font-family:Inter,-apple-system,system-ui,sans-serif!important;font-weight:600;letter-spacing:0}.cu.cl .tr-k{font-family:Inter,-apple-system,system-ui,sans-serif;letter-spacing:.14em}
+.cu.cl .tr-poster .cu-b{background:#f1e3c2;color:#1d2433}.cu.cl .tr-op{background:#fff;border-color:#d9d8d2;font-family:Inter,-apple-system,system-ui,sans-serif}.cu.cl .tr-qh{font-family:Inter,-apple-system,system-ui,sans-serif;color:#c0473b;letter-spacing:.1em;align-items:center}
+.cu.cl .tr-q{font-size:20px!important;font-weight:600;line-height:1.25}
+@media (min-width:900px){.cl-home{margin:0 -32px}.cl-hero .cl-pais{height:280px}.cl-body{max-width:560px;margin:0 auto}}
 @media (min-width:900px){.cu>div{max-width:880px;padding-left:32px;padding-right:32px}.cu .cu-kv{grid-template-columns:repeat(4,1fr)}.cu .cu-dias{grid-template-columns:repeat(4,1fr)}.cu svg{max-height:340px}.cu iframe{height:480px}.cu .cu-b{max-width:420px}}`;
 
 /* ---------- TELAS ---------- */
@@ -929,19 +977,35 @@ function abaPrev(el){
  else if(!o.prev)daCopia().catch(()=>{});
 }
 
+const SEC={comece:["Trilha do zero ao avançado","#c0473b"],agora:["Agora no céu","#1d2433"],const:["Constelações","#4a5f8f"],artes:["Artes liberais","#b0733f"],prev:["Previsão e mapa","#6f8f6a"],pontos:["Pontos","#c98d4a"],licoes:["Lições da semana","#8d7ea6"]};
+function paisagem(h,tipo,dh){const cw=Math.min(window.innerWidth||390,944),W=Math.max(390,Math.round(cw*h/(dh||h))),cz=tipo!=="dia";let g=`<svg viewBox="0 0 ${W} ${h}" preserveAspectRatio="xMidYMid slice" class="cl-pais" aria-hidden="true">`;
+ const faixas=cz?["#1f2a44","#27345a","#33436d","#46557f"]:["#7f9cc2","#93abcb","#a9bcd6","#c3cfdf"];const fh=h*0.78/faixas.length;faixas.forEach((c,i)=>g+=`<rect y="${(i*fh).toFixed(1)}" width="${W}" height="${(fh+1).toFixed(1)}" fill="${c}"/>`);
+ if(cz){[[40,.12],[96,.3],[150,.08],[300,.1],[340,.34],[250,.22],[20,.45],[190,.4]].forEach(([x,y])=>g+=`<circle cx="${x}" cy="${(y*h).toFixed(1)}" r="1.2" fill="#fff" opacity=".8"/>`);
+  const cx=W*0.66,cy=h*0.2,s=h/330;g+=`<g stroke="#f1e3c2" stroke-width="1" opacity=".85"><line x1="${cx}" y1="${cy}" x2="${cx-5*s}" y2="${cy+34*s}"/><line x1="${cx-18*s}" y1="${cy+16*s}" x2="${cx+10*s}" y2="${cy+20*s}"/></g><circle cx="${cx}" cy="${cy}" r="2.3" fill="#ffb27a"/><circle cx="${cx-5*s}" cy="${cy+34*s}" r="2.7" fill="#f1e3c2"/><circle cx="${cx-18*s}" cy="${cy+16*s}" r="2.2" fill="#f1e3c2"/><circle cx="${cx+10*s}" cy="${cy+20*s}" r="1.7" fill="#f1e3c2"/><circle cx="${cx-56*s}" cy="${cy+38*s}" r="2.8" fill="#f1e3c2"/><circle cx="${cx-40*s}" cy="${cy+30*s}" r="2.2" fill="#f1e3c2"/>`}
+ const hy=h*0.8;g+=`<path d="M0 ${hy} L${W*0.3} ${hy-h*0.2} L${W*0.55} ${hy-h*0.06} L${W*0.75} ${hy-h*0.16} L${W} ${hy-h*0.02} V${h} H0Z" fill="${cz?"#1a2238":"#4f6588"}"/><rect y="${hy}" width="${W}" height="${h-hy}" fill="#8d7ea6"/><rect y="${hy-4}" width="${W}" height="6" fill="${cz?"#2a3150":"#3b4a6a"}"/>`;
+ const hx=W*0.17;g+=`<path d="M${hx} ${hy} v-${h*0.07} h${h*0.11} v${h*0.07}z" fill="#c0473b"/><path d="M${hx-h*0.012} ${hy-h*0.068} l${h*0.067} -${h*0.05} l${h*0.067} ${h*0.05}z" fill="#1d1416"/></svg>`;return g}
 function abrir(aba){
  if(!document.getElementById("cu-css")){const s=document.createElement("style");s.id="cu-css";s.textContent=CSS;document.head.appendChild(s)}
- const m=document.createElement("div");m.className="cu";
- m.innerHTML=`<div><button class="cu-x" data-x>FECHAR ✕</button><h2>Céu</h2><p>Ler o tempo e se orientar pelo céu, do zero, um passo de cada vez. Tudo abre sem internet, menos o Windy e o mapa.</p>
- <div class="cu-tabs"><button data-a="comece">Comece por aqui</button><button data-a="const">Constelações</button><button data-a="licoes">Lições</button><button data-a="agora">Agora no céu</button><button data-a="pontos">Pontos</button><button data-a="prev">Previsão e mapa</button></div><div data-c style="display:flex;flex-direction:column;gap:12px"></div></div>`;
+ const m=document.createElement("div");m.className="cu cl";
+ m.innerHTML=`<div><div data-home class="cl-home"><div class="cl-hero">${paisagem(300,"noite",(window.innerWidth||0)>=900?280:300)}<button class="cl-x" data-x aria-label="Fechar">✕</button></div><div class="cl-body"><span class="cl-k">Céu</span><h2 class="cl-h1">O que vamos<br>olhar hoje?</h2><div class="cl-list" data-hl></div><p class="cl-p" style="margin-top:14px">Tudo abre sem internet, menos o Windy e o mapa de ruas.</p></div></div>
+ <div data-in hidden><div class="cl-nav"><button data-volta>‹ Céu</button><button class="cl-x2" data-x aria-label="Fechar">✕</button></div><div class="cl-ban" data-ban></div>
+ <div class="cu-tabs" hidden><button data-a="comece">Comece por aqui</button><button data-a="const">Constelações</button><button data-a="licoes">Lições</button><button data-a="agora">Agora no céu</button><button data-a="pontos">Pontos</button><button data-a="prev">Previsão e mapa</button></div><div data-c style="display:flex;flex-direction:column;gap:12px"></div></div></div>`;
  document.body.appendChild(m);
- const c=m.querySelector("[data-c]");
- const vai=(a,arg)=>{m.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a));c.onclick=null;c.onchange=null;
-  if(a==="comece")abaComece(c,i=>{if(typeof i==="string"){vai("const",i.slice(6));return m.scrollTo(0,0)}m.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a==="licoes"));c.onclick=null;abaLicoes(c,i)});
+ const c=m.querySelector("[data-c]"),tabs=m.querySelector(".cu-tabs"),home=m.querySelector("[data-home]"),din=m.querySelector("[data-in]"),ban=m.querySelector("[data-ban]");
+ const mostra=sec=>{const S=SEC[sec]||[sec,"#1d2433"];home.hidden=true;din.hidden=false;ban.innerHTML=`<div class="cl-banpic">${paisagem(150,sec==="prev"||sec==="pontos"?"dia":"noite",130)}</div><h2 class="cl-bt"><span style="background:${S[1]}"></span>${esc(S[0])}</h2>`};
+ const inicio=()=>{const o=ld(),T=o.tr2||{ok:{},prova:{}};let at=0;while(at<TR.length&&T.ok[at])at++;const niv=at<TR.length?TR[at].n+1:3;
+  const it=[["comece",`nível ${niv}`],["agora",""],["const",Object.keys(CONS).length],...(tabs.querySelector(".ar-tab")?[["artes",""]]:[]),["prev",""],["pontos",(o.pontos||[]).length||""],["licoes","52"]];
+  m.querySelector("[data-hl]").innerHTML=it.map(([k,nn])=>`<button class="cl-li" data-sec="${k}"><span class="cl-d" style="background:${SEC[k][1]}"></span><span class="cl-t">${esc(SEC[k][0])}</span><span class="cl-n">${nn}</span><span class="cl-a">›</span></button>`).join("");
+  din.hidden=true;home.hidden=false;m.scrollTo(0,0)};
+ const vai=(a,arg)=>{tabs.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a===a));c.onclick=null;c.onchange=null;mostra(a);
+  if(a==="comece")abaComece(c,i=>{if(typeof i==="string"){vai("const",i.slice(6));return m.scrollTo(0,0)}tabs.querySelectorAll("[data-a]").forEach(b=>b.classList.toggle("on",b.dataset.a==="licoes"));mostra("licoes");c.onclick=null;abaLicoes(c,i)});
   else if(a==="licoes")abaLicoes(c,arg);else if(a==="const")abaConst(c,arg);else ({agora:abaAgora,pontos:abaPontos,prev:abaPrev}[a])(c);const o=ld();o.aba=a;sv(o)};
- m.querySelector(".cu-tabs").onclick=e=>{const b=e.target.closest("[data-a]");if(b){vai(b.dataset.a);m.scrollTo(0,0)}};
- m.querySelector("[data-x]").onclick=()=>m.remove();
- const o0=ld(),fim=Object.keys(o0.trilha||{}).length>=TRI.length;vai(aba||(!fim?"comece":(o0.aba||"comece")));
+ tabs.onclick=e=>{const b=e.target.closest("[data-a]");if(b){vai(b.dataset.a);m.scrollTo(0,0)}};
+ // outra parte do app (Artes) pode marcar a aba dela como ativa: mostra o conteúdo
+ new MutationObserver(()=>{if(tabs.querySelector(".ar-tab.on"))mostra("artes")}).observe(tabs,{attributes:true,subtree:true,attributeFilter:["class"]});
+ m.onclick=e=>{if(e.target.closest("[data-x]"))return m.remove();if(e.target.closest("[data-volta]"))return inicio();const ir=e.target.closest("[data-sec]");if(ir){const k=ir.dataset.sec;if(k==="artes"){const b=tabs.querySelector(".ar-tab");if(b)b.click();mostra("artes")}else vai(k);m.scrollTo(0,0)}};
+ if(aba&&aba!=="artes")vai(aba);else inicio();
+ setTimeout(()=>{if(!home.hidden)inicio()},0); // a aba das Artes entra logo depois de abrir
 }
 window.ceuAbrir=abrir;
 window.ceuCalc={sol,lua,altaz,faseLua,eventosSol,EST,carta,rumo,dist}; // para testes
