@@ -509,7 +509,7 @@ function motivo(m,x,y,cor){const w=`stroke="${cor}" stroke-width="2.2" fill="non
  case"const":return `<path d="M${x-30} ${y-6}L${x-6} ${y-16}L${x+12} ${y+8}M${x-6} ${y-16}L${x-14} ${y+14}M${x-6} ${y+2}L${x+6} ${y+1}" stroke="${cor}" stroke-width="1.2" opacity=".8"/>`+[[-30,-6],[-6,-16],[12,8],[-14,14],[-5,2],[0,1.5],[5,1]].map(p=>`<circle cx="${x+p[0]}" cy="${y+p[1]}" r="${p[0]===12||p[0]===-30?3.4:2.4}" fill="${cor}"/>`).join("");
  case"antena":return `<path d="M${x} ${y+26}V${y-20}M${x-22} ${y-20}H${x+22}" ${w}/>`+[14,24,34].map(r=>`<path d="M${x+r} ${y-34}A${r} ${r} 0 0 1 ${x+r} ${y-6}" ${w} opacity=".55"/>`).join("")}return""}
 function cena(g,h){h=h||300;const n=g&&g.noite,W=390;let b="";
- const c=n?["#1f2740","#232c48","#27314f","#34406a"]:[P2.ceu1,P2.ceu2,P2.ceu3,P2.ceu4],hb=h*0.6/4;c.forEach((k,i)=>b+=`<rect y="${i*hb}" width="${W}" height="${hb+1}" fill="${k}"/>`);
+ const c=n?["#1f2740","#232c48","#27314f","#34406a"]:[P2.ceu1,P2.ceu2,P2.ceu3,P2.ceu4],hb=h*0.6/4;c.forEach((k,i)=>b+=`<rect y="${i*hb}" width="${W}" height="${i===3?h*0.5:hb+1}" fill="${k}"/>`);
  [[300,34],[250,20],[330,70],[60,30],[120,62],[190,18]].forEach((p,i)=>b+=`<circle cx="${p[0]}" cy="${p[1]*h/300}" r="${i%2?1.4:2}" fill="#fff" opacity="${n?.95:.7}"/>`);
  const hy=h*0.62;b+=`<path d="M0 ${hy} L150 ${hy-h*.22} L232 ${hy-h*.1} L${W} ${hy-h*.28} L${W} ${hy+12} L0 ${hy+12}Z" fill="${n?"#34406a":P2.mt}"/>`;
  if(!n)b+=`<path d="M232 ${hy-h*.1} L${W} ${hy-h*.28} L${W} ${hy-h*.19} L270 ${hy-h*.06}Z" fill="${P2.neve}"/>`;
