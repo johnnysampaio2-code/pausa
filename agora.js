@@ -299,7 +299,7 @@ function telaOlho(){const o=st();const ord=[2,0,1];const k=o.olho||0;const i=ord
  <div class="ag-opts">${["Tempo bom","Crescendo: atenção","Tempestade chegando"].map((t,j)=>`<button class="ag-op" data-olho="${j}" data-certo="${i}">${t}</button>`).join("")}</div><div data-fb></div></div>`}
 
 function telaTerra(aba){aba=aba||st().aba||"bichos";const o=st();
- const tabs=`<div class="ag-tabs">${[["plantas","Plantas"],["bichos","Bichos"],["sinais","Sinais"]].map(([k,t])=>`<button class="${k===aba?"on":""}" data-tab="${k}">${t}</button>`).join("")}</div>`;
+ const tabs=`<div class="ag-tabs">${[["plantas","Plantas"],["bichos","Bichos"],["sinais","Sinais"]].concat(window.teiaAbrir?[["teia","A teia"]]:[]).map(([k,t])=>`<button class="${k===aba?"on":""}" data-tab="${k}">${t}</button>`).join("")}</div>`;
  let corpo="";
  if(aba==="plantas"){corpo=`<div class="ag-grid">${JAN.plantas.map(id=>{const p=planta(id);if(!p)return"";return `<button class="ag-cd" data-pl="${id}"><span class="ag-cdi ag-aq"><img src="${FOTO[id+"-a"][0]}" alt="${esc(p.n)}" loading="lazy"></span><b>${esc(p.n.split(" (")[0])}</b><span>${p.c?"Na época · se come":p.tox?"Não se come":"Na época"}</span></button>`}).join("")}</div><p class="ag-fonte">${JAN.fontePl}</p>`}
  else if(aba==="bichos"){corpo=`<div class="ag-grid">${BICHOS.map(b=>{const n=(o.cam[b.id]||0);return `<button class="ag-cd" data-bi="${b.id}"><span class="ag-cdi ag-aq"><img src="${FOTO[b.id+"-a"][0]}" alt="${esc(b.n)}" loading="lazy"></span><b>${b.n}</b><span>${b.curto}</span><span class="ag-pg">${[0,1,2,3,4].map(j=>`<i class="${j<n?"ok":""}"></i>`).join("")}</span></button>`}).join("")}</div><p class="ag-nota">Cada bicho tem 5 camadas. Uma abre a próxima.</p>`}
@@ -368,6 +368,7 @@ function liga(c){
   if(d.back!=null)return volta();
   if(d.verjan!=null){const o=st();o.verJan=1;sv(o);return pinta()}
   if(d.go)return vai(TELAS[d.go]);
+  if(d.tab==="teia")return window.teiaAbrir();
   if(d.tab){const o=st();o.aba=d.tab;sv(o);pilha[pilha.length-1]=[telaTerra,d.tab];return pinta()}
   if(d.pl)return vai(telaPlanta,d.pl);
   if(d.bi)return vai(telaBicho,d.bi);
